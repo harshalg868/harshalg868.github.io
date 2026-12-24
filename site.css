@@ -215,3 +215,10 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
 /* body text: justified, with hyphenation so narrow screens don't get wide gaps */
 .blk .lede,.proj p,.about-main p,.hero .sub,.hero .intro-p,.ch p,.ch li,.say p,.plain p,.next p,.card p,.hob-l span,.blk > .wrap > p{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
 .ch p.tag,.ch p.part,.blk p.num{text-align:left}
+
+/* phones: a solid top bar, so nothing behind it shows through, and tap targets of at least 44 px */
+@media(max-width:760px){
+  nav{background:#0c0e11;padding:12px 0}
+  nav.paper{background:var(--paper)}
+  .menu,nav a.cta{min-height:44px}
+}

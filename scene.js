@@ -434,18 +434,26 @@ if (HERO) {
 }
 const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eul = new THREE.Euler(), right = new THREE.Vector3();
 addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-let W = 1, H = 1, portrait = false, phoneHero = false;
+let W = 1, H = 1, portrait = false, phoneHero = false, phoneFit = 1;
+// the board, parts included, fits in a sphere of this radius around its centre, at any turn or flip
+const BOARD_R = 5.62 + 0.36 + 0.05; // board and tallest parts, plus the gap between the board centre and the camera target, plus the bob
 function resize() {
-  // home page on a phone held upright: the board gets its own box at the top of the screen, and the name sits below it
+  // home page on a phone held upright: the board gets its own box under the top bar, and the name sits below it
   phoneHero = HERO && innerWidth <= 800 && innerWidth < innerHeight * 0.9;
-  W = innerWidth; H = phoneHero ? Math.round(innerHeight * 0.4) : innerHeight;
+  const nav = document.getElementById('nav'), top = phoneHero && nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+  W = innerWidth; H = phoneHero ? Math.round(Math.min(340, Math.max(200, innerHeight * 0.36))) : innerHeight;
   portrait = !phoneHero && W < H * 0.9;
+  canvas.style.top = phoneHero ? top + 'px' : '';
   canvas.style.height = phoneHero ? H + 'px' : '';
-  if (phoneHero) document.documentElement.style.setProperty('--boardh', H + 'px'); else document.documentElement.style.removeProperty('--boardh');
+  if (phoneHero) document.documentElement.style.setProperty('--boardh', (top + H) + 'px'); else document.documentElement.style.removeProperty('--boardh');
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
   camera.fov = phoneHero ? 42 : portrait ? 48 : 32;
   camera.updateProjectionMatrix();
+  if (phoneHero) { // move the camera back just far enough that the whole sphere fits the box, with a small margin
+    const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    phoneFit = (BOARD_R / Math.sin(Math.min(vf, hf) / 2)) * 1.06 / keys[0].p.distanceTo(keys[0].t);
+  } else phoneFit = 1;
 }
 addEventListener('resize', resize);
 resize();
@@ -533,7 +541,7 @@ function frame() {
 
   camera.position.copy(cur.p);
   if (!reduce && !HERO) { camera.position.x += Math.sin(t * 0.21) * 0.16; camera.position.y += Math.cos(t * 0.17) * 0.1; }
-  if (HERO) { camera.position.sub(cur.t).multiplyScalar((intro.zoom || 1) * (phoneHero ? 1.12 : 1)).add(cur.t); camera.position.y += (window.scrollY / innerHeight) * 3; }
+  if (HERO) { camera.position.sub(cur.t).multiplyScalar((intro.zoom || 1) * phoneFit).add(cur.t); if (!phoneHero) camera.position.y += (window.scrollY / innerHeight) * 3; }
   camera.lookAt(cur.t);
   renderer.render(scene, camera);
 }
