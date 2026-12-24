@@ -32,6 +32,10 @@
 .clubhead{display:flex;align-items:center;gap:26px;margin-bottom:18px}.clubhead img{width:110px;height:auto;border-radius:18px;background:#000;flex:none}.clubhead h2{margin-bottom:0}
 @media(max-width:560px){.clubhead{flex-direction:column;align-items:flex-start;gap:16px}.clubhead img{width:84px}}
 #robocon .gal img{max-height:560px;object-fit:cover}
+.gal.media video{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--rule);background:#000}
+.gal.media figure:not(.wide) img,.gal.media figure:not(.wide) video{aspect-ratio:3/4;object-fit:cover;height:auto}
+.gal.media figcaption{color:var(--mut)}
+.blk .credit{margin-top:14px;font-size:13px;color:var(--mut);text-align:left}
 .ch ul.tl{padding-left:0;margin-left:6px}.ch ul.tl li{margin:0}
 </style>
 <script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
@@ -69,6 +73,13 @@
 <div><strong>3</strong><span>Robocon seasons, 2024 to 2026</span></div>
 </div>
 <figure class="team rv"><img src="./img/rtf-team.jpg" alt="The Robo-Tech Forum team in club jerseys with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy"><figcaption>The Robo-Tech Forum team with both robots at DD Robocon 2025</figcaption></figure>
+<div class="gal media rv" style="margin-top:28px">
+<figure class="wide"><img src="./img/robocon-2026-display.jpg" alt="Two Robo-Tech Forum robots on display at DD Robocon 2026, IIT Delhi: a tall black frame with angled plates and mecanum wheels, and a frame with four wrapped air tanks and blue pneumatic tubing" width="1600" height="984" loading="lazy"><figcaption>Both of our robots on display at DD Robocon 2026, IIT Delhi.</figcaption></figure>
+<figure><img src="./img/robocon-2026-bot.jpg" alt="Close view of a Robo-Tech Forum robot at DD Robocon 2026: a black frame with a Team RTF sign, a clear plate, pneumatic grippers and the electronics deck at the base" width="900" height="1195" loading="lazy"><figcaption>One robot up close at the event, with the electronics deck at its base.</figcaption></figure>
+<figure><video src="./media/rtf-gripper.mp4" poster="./img/gripper-poster.jpg" width="360" height="640" muted loop playsinline preload="none" aria-label="A pneumatic gripper on a club robot opening and closing during a test in the lab"></video><figcaption>A gripper test in the club lab.</figcaption></figure>
+<figure class="wide"><video src="./media/rtf-r2-nav.mp4" poster="./img/r2-nav-poster.jpg" width="536" height="360" muted loop playsinline preload="none" aria-label="A simulation of a robot driving and climbing across raised blocks on the contest field"></video><figcaption>R2 Autonomous Navigation V1: a simulation of the robot finding its way across the field, sped up 8 times.</figcaption></figure>
+</div>
+<p class="credit rv">Photos and clips: The Robo-Tech Forum.</p>
 <p class="rv" style="margin-top:24px"><a class="btn solid" href="https://therobotechforum.in/">Visit the club's site <span aria-hidden="true">↗</span></a></p>
 </div></section>
 
@@ -195,5 +206,8 @@ function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;c
     g.font='500 14px Geist, sans-serif';g.fillStyle='#4a4944';g.fillText('heading error '+(b.h*180/Math.PI).toFixed(1)+'°',24,300)});
 }
 </script>
+<script>(function(){var vs=document.querySelectorAll('.gal.media video');if(!('IntersectionObserver' in window)){return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(v.preload==='none'){v.preload='auto'}var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{rootMargin:'120px'});
+vs.forEach(function(v){io.observe(v)})})();</script>
 </body>
 </html>
