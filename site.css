@@ -222,3 +222,20 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
   nav.paper{background:var(--paper)}
   .menu,nav a.cta{min-height:44px}
 }
+
+/* phones: figures keep readable labels (wide diagrams scroll sideways), roomier panels, smaller tables */
+@media(max-width:600px){
+  body .fig{padding:14px 12px;border-radius:14px}
+  body .fig:has(> svg){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body .fig > svg{min-width:520px}
+  body .fig:has(> svg)::after{content:"Swipe sideways to see the whole figure";display:block;margin-top:8px;font:500 12px var(--mono);color:var(--mut)}
+  body .say{padding:24px 20px;border-radius:18px}body .say p{font-size:16.5px}
+  body .plain{padding:14px 16px}
+  body .eq{font-size:13.5px;padding:10px 12px}
+  body .tbl{font-size:14.5px}body .tbl th,body .tbl td{padding:10px 12px}body .tbl th{width:38%}
+  body .ctl{gap:8px 14px}body .ctl output{min-width:0}body .ctl input{min-width:150px}
+  body .ch h3{font-size:clamp(28px,8vw,40px)}
+  body .ch p,body .ch li{font-size:16.5px;line-height:1.7}
+  body .hero .sub{font-size:16.5px}
+  body .back{min-height:44px;display:inline-flex;align-items:center}
+}
