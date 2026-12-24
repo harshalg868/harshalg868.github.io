@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a three-wheel holonomic robot: a dark hero with an animated top view of the robot sliding in any direction, then a short blog on holonomic motion, omni wheels, the 120 degree layout and working out the three wheel speeds, with an interactive drive pad.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225c">
-<link rel="stylesheet" href="./blog.css?v=20261225c">
+<link rel="stylesheet" href="./site.css?v=20261225d">
+<link rel="stylesheet" href="./blog.css?v=20261225d">
 <style>
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
 #stage canvas{position:absolute;right:0;top:0;width:62vw;height:100%}
@@ -39,7 +39,7 @@
 <header class="hero" id="top"><div class="wrap">
 <div class="hero-copy">
 <a class="back" href="./index.html#projects">← All projects</a>
-<p class="who">Robot · Year <span class="tbv">TBV</span></p>
+<p class="who">Robot</p>
 <h1>Holonomic<br><em>robot</em></h1>
 <p class="sub">A base on three omni wheels set 120° apart. It can slide sideways, drive diagonally or spin on the spot, all without turning to face where it is going first.</p>
 <div class="acts"><a class="pri" href="#theory">Read how it works ↓</a><a href="#h-ik">Try the drive pad →</a></div>
@@ -134,21 +134,21 @@
 <article class="ch rv" id="h-bot">
 <p class="tag s">Chapter 5 · My build</p>
 <h3>The robot</h3>
-<p>My base uses three omni wheels at 120°, each on its own DC motor, with a microcontroller working out the three speeds from the sum above. <span class="tbv">motors, wheel size, driver and controller TBV</span></p>
-<p class="note">Photos, the purpose it was built for and what I learned are still to come. <span class="tbv">TBV</span></p>
+<p>My base uses three omni wheels at 120°, each on its own DC motor, with a microcontroller working out the three speeds from the sum above.</p>
+
 </article>
 </div></div>
 </div></section>
 
 <section class="blk" id="specs"><div class="wrap">
 <h2 class="rv">Key specs</h2>
-<p class="lede rv">Values not yet confirmed are marked TBV.</p>
+
 <div class="tbl-wrap rv"><table class="tbl">
 <tr><th>Drive</th><td>Three omni wheels, 120° apart (kiwi drive)</td></tr>
-<tr><th>Motors</th><td>One DC motor per wheel <span class="tbv">type TBV</span></td></tr>
-<tr><th>Motor driver</th><td><span class="tbv">TBV</span></td></tr>
-<tr><th>Controller</th><td>Microcontroller running the wheel-speed sums <span class="tbv">board TBV</span></td></tr>
-<tr><th>Power</th><td><span class="tbv">battery TBV</span></td></tr>
+<tr><th>Motors</th><td>One DC motor per wheel</td></tr>
+
+<tr><th>Controller</th><td>Microcontroller running the wheel-speed sums</td></tr>
+
 <tr><th>Motion</th><td>Any direction on the floor, and turning, at the same time</td></tr>
 </table></div>
 </div></section>
@@ -170,7 +170,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225c"></script>
+<script src="./site.js?v=20261225d"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};

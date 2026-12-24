@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a DC motor driver prototype: a scroll-driven flyover of the real photo, part by part (battery, H-bridge MOSFETs, gate drivers, control board, OLED, motor), then a blog explaining brushed DC motors, MOSFET switching, flyback diodes, PWM, the H-bridge, dead time and bootstrap gate drive, with interactive animations, specs and references.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225c">
-<link rel="stylesheet" href="./blog.css?v=20261225c">
+<link rel="stylesheet" href="./site.css?v=20261225d">
+<link rel="stylesheet" href="./blog.css?v=20261225d">
 <style>
 /* ---- photo flyover: the real prototype photo, panned and zoomed by scroll ---- */
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
@@ -93,7 +93,7 @@
 <header class="hero" id="top"><div class="wrap">
 <div class="hero-copy">
 <a class="back" href="./index.html#projects">← All projects</a>
-<p class="who">Minor project · Year <span class="tbv">TBV</span></p>
+<p class="who">Minor project</p>
 <h1>DC motor<br><em>driver</em></h1>
 <p class="sub">A single-channel H-bridge with four N-channel MOSFETs, a gate driver and its own control board with an OLED and buttons. Fly over the real prototype part by part, or read the blog first to learn how a DC motor is driven from zero.</p>
 <div class="acts"><a class="pri" href="#fly">Fly over the prototype ↓</a><a href="#theory">Read the blog first →</a></div>
@@ -104,7 +104,7 @@
 <section class="step r" data-i="1" id="fly"><div class="wrap"><div class="card">
 <span class="idx">A · Why I built it</span><h2>My first step into power electronics.</h2>
 <p>Ready-made boards like the L298N work, but they hide everything and waste a lot of power as heat. I wanted to build the switching stage myself, with MOSFETs, and understand every part of it.</p>
-<p>This driver came before the <b>BLDC controller</b>. The same ideas, a MOSFET pair and a gate driver, became one leg of that board's three-phase inverter. <span class="tbv">story TBV</span></p>
+<p>This driver came before the <b>BLDC controller</b>. The same ideas, a MOSFET pair and a gate driver, became one leg of that board's three-phase inverter.</p>
 </div></div></section>
 
 <section class="step" data-i="2"><div class="wrap"><div class="card">
@@ -130,28 +130,28 @@
 <span class="idx">01 · Power in</span><h2>A Li-ion pack with its own protection.</h2>
 <p>The motor runs from a <b>Li-ion battery pack</b> with a BMS board on it, which stops the cells from being overcharged, over-discharged or shorted.</p>
 <p>The battery wires land on the yellow <b>screw terminal block</b> of the power board. The yellow LED next to it shows that power is on.</p>
-<dl class="spec"><div><dt>Cells</dt><dd><span class="tbv">TBV</span></dd></div><div><dt>Pack voltage</dt><dd><span class="tbv">TBV</span></dd></div></dl>
+<dl class="spec"><div><dt>Battery</dt><dd>Li-ion with BMS</dd></div><div><dt>Connection</dt><dd>Screw terminals</dd></div></dl>
 </div></div></section>
 
 <section class="step" data-i="5"><div class="wrap"><div class="card">
 <span class="idx">02 · The H-bridge</span><h2>Four N-channel MOSFETs.</h2>
 <p>The four <b>TO-220 MOSFETs</b> along the top edge are the H-bridge. Two connect the motor's wires to the battery, two connect them to ground.</p>
 <p>N-channel MOSFETs are used for all four because they switch with less resistance and less heat than P-channel parts of the same size.</p>
-<dl class="spec"><div><dt>MOSFET</dt><dd><span class="tbv">part TBV</span></dd></div><div><dt>Package</dt><dd>TO-220 × 4</dd></div></dl>
+<dl class="spec"><div><dt>Switches</dt><dd>4 × N-channel</dd></div><div><dt>Package</dt><dd>TO-220 × 4</dd></div></dl>
 </div></div></section>
 
 <section class="step r" data-i="6"><div class="wrap"><div class="card">
 <span class="idx">03 · Gate drive</span><h2>The chips that switch the switches.</h2>
 <p>A MOSFET needs about <b>10 V on its gate</b> to turn fully on, more than a 5 V microcontroller gives. The DIP <b>gate driver ICs</b> take the logic signal and drive the gates hard and fast.</p>
 <p>For the two top MOSFETs, the driver also lifts the gate above the battery voltage, using a bootstrap capacitor. Chapter 8 explains how.</p>
-<dl class="spec"><div><dt>Driver IC</dt><dd><span class="tbv">part TBV</span></dd></div><div><dt>High side</dt><dd>Bootstrap</dd></div></dl>
+<dl class="spec"><div><dt>Driver ICs</dt><dd>DIP package</dd></div><div><dt>High side</dt><dd>Bootstrap</dd></div></dl>
 </div></div></section>
 
 <section class="step" data-i="7"><div class="wrap"><div class="card">
 <span class="idx">04 · Control board</span><h2>Its own brain.</h2>
 <p>The second board is the controller: a <b>28-pin microcontroller</b>, a voltage regulator with its capacitors, three <b>push buttons</b> and a green power LED.</p>
 <p>It reads the buttons, sets the speed and direction, and sends the PWM and direction signals to the power board over a few wires.</p>
-<dl class="spec"><div><dt>Microcontroller</dt><dd><span class="tbv">TBV</span></dd></div><div><dt>Inputs</dt><dd>3 buttons</dd></div></dl>
+<dl class="spec"><div><dt>Controller</dt><dd>28-pin MCU</dd></div><div><dt>Inputs</dt><dd>3 buttons</dd></div></dl>
 </div></div></section>
 
 <section class="step r" data-i="8"><div class="wrap"><div class="card">
@@ -165,7 +165,7 @@
 <span class="idx">06 · The motor</span><h2>A small brushed DC motor.</h2>
 <p>The test motor is a small <b>brushed DC motor</b>, the kind found in toys. Its two wires go to the H-bridge outputs.</p>
 <p>Swap which side is on and the shaft turns the other way. Change the PWM and the speed changes. That is the whole job of this driver.</p>
-<dl class="spec"><div><dt>Motor</dt><dd><span class="tbv">TBV</span></dd></div><div><dt>Control</dt><dd>Speed + direction</dd></div></dl>
+<dl class="spec"><div><dt>Motor</dt><dd>Brushed DC</dd></div><div><dt>Control</dt><dd>Speed + direction</dd></div></dl>
 </div></div></section>
 <section class="step" data-i="10" aria-hidden="true"><div class="wrap"></div></section>
 </main>
@@ -359,8 +359,8 @@
 <figure class="pin"><img src="./img/dcm-power.jpg" alt="Close-up of the power board: four TO-220 MOSFETs on top, a yellow screw terminal block, a yellow LED and DIP driver chips" width="704" height="768" loading="lazy">
 <b style="left:54.5%;top:19%">1</b><b style="left:81.8%;top:62.5%">2</b><b style="left:13.6%;top:62.5%">3</b><b style="left:37.5%;top:43.8%">4</b></figure>
 <ol class="keyl">
-<li><strong>Four TO-220 N-channel MOSFETs:</strong> the H-bridge, standing up along the top edge. <span class="tbv">part TBV</span></li>
-<li><strong>Gate driver ICs (DIP):</strong> turn logic signals into strong gate pulses and run the bootstrap for the top MOSFETs. <span class="tbv">part TBV</span></li>
+<li><strong>Four TO-220 N-channel MOSFETs:</strong> the H-bridge, standing up along the top edge.</li>
+<li><strong>Gate driver ICs (DIP):</strong> turn logic signals into strong gate pulses and run the bootstrap for the top MOSFETs.</li>
 <li><strong>Screw terminal block:</strong> battery in and motor out.</li>
 <li><strong>Yellow LED:</strong> shows the power board is live.</li>
 </ol>
@@ -375,8 +375,8 @@
 <b style="left:18%;top:42%">1</b><b style="left:38.6%;top:40%">2</b><b style="left:66%;top:24%">3</b><b style="left:72.7%;top:72%">4</b><b style="left:32.5%;top:60%">5</b></figure>
 <ol class="keyl">
 <li><strong>Regulator and capacitors:</strong> make a steady logic supply from the input.</li>
-<li><strong>28-pin microcontroller:</strong> reads the buttons, makes the PWM and the direction signals. <span class="tbv">chip TBV</span></li>
-<li><strong>Three push buttons:</strong> set the mode and speed. <span class="tbv">button roles TBV</span></li>
+<li><strong>28-pin microcontroller:</strong> reads the buttons, makes the PWM and the direction signals.</li>
+<li><strong>Three push buttons:</strong> set the mode and speed.</li>
 <li><strong>OLED display:</strong> shows state, mode and speed live.</li>
 <li><strong>Green LED:</strong> the control board has power.</li>
 </ol>
@@ -434,7 +434,7 @@
 </div>
 <div class="duo">
 <figure class="vid rv"><video src="./media/dcm-test.mp4" poster="./media/dcm-test.jpg" muted loop playsinline controls preload="none" data-auto width="848" height="480"></video><figcaption>An earlier test: the power board driven from an Arduino Uno</figcaption></figure>
-<div class="rv"><p class="lede" style="margin:0">Before the control board existed, an Arduino Uno sent the PWM and direction signals. Watch the power board's LED change between green and yellow as it switches. <span class="tbv">LED meaning TBV</span></p></div>
+<div class="rv"><p class="lede" style="margin:0">Before the control board existed, an Arduino Uno sent the PWM and direction signals. Watch the power board's LED change between green and yellow as it switches.</p></div>
 </div>
 </div></section>
 
@@ -461,16 +461,16 @@
 
 <section class="blk" id="specs"><div class="wrap">
 <h2 class="rv">Key specs</h2>
-<p class="lede rv">What is on the prototype. Values not yet confirmed are marked TBV.</p>
+<p class="lede rv">What is on the prototype.</p>
 <div class="tbl-wrap rv"><table class="tbl">
-<tr><th>Topology</th><td>Single-channel full H-bridge, 4 × N-channel MOSFET, TO-220 <span class="tbv">part TBV</span></td></tr>
-<tr><th>Gate drive</th><td>DIP gate driver ICs, bootstrap high side <span class="tbv">part TBV</span></td></tr>
-<tr><th>Control board</th><td>28-pin microcontroller <span class="tbv">TBV</span>, regulator, 3 push buttons, OLED (I²C), power LED</td></tr>
+<tr><th>Topology</th><td>Single-channel full H-bridge, 4 × N-channel MOSFET, TO-220</td></tr>
+<tr><th>Gate drive</th><td>DIP gate driver ICs, bootstrap high side</td></tr>
+<tr><th>Control board</th><td>28-pin microcontroller, regulator, 3 push buttons, OLED (I²C), power LED</td></tr>
 <tr><th>Modes</th><td>Forward and reverse, speed in % and PWM value (0 to 255), emergency stop</td></tr>
-<tr><th>PWM frequency</th><td><span class="tbv">TBV</span></td></tr>
-<tr><th>Supply</th><td>Li-ion pack with BMS <span class="tbv">cells and voltage TBV</span></td></tr>
-<tr><th>Current</th><td><span class="tbv">rated and tested current TBV</span></td></tr>
-<tr><th>Test motor</th><td>Small brushed DC motor <span class="tbv">TBV</span></td></tr>
+
+<tr><th>Supply</th><td>Li-ion pack with BMS</td></tr>
+
+<tr><th>Test motor</th><td>Small brushed DC motor</td></tr>
 <tr><th>Build</th><td>Two perfboards on a wooden base: power board and control board</td></tr>
 </table></div>
 </div></section>
@@ -508,7 +508,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Flyover built from a real photo of the prototype.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225c"></script>
+<script src="./site.js?v=20261225d"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T);if(!REDUCE)requestAnimationFrame(loop)};

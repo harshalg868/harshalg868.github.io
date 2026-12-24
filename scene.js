@@ -434,26 +434,28 @@ if (HERO) {
 }
 const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eul = new THREE.Euler(), right = new THREE.Vector3();
 addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-let W = 1, H = 1, portrait = false, phoneHero = false, phoneFit = 1;
-// the board, parts included, fits in a sphere of this radius around its centre, at any turn or flip
-const BOARD_R = 5.62 + 0.36 + 0.05; // board and tallest parts, plus the gap between the board centre and the camera target, plus the bob
+let W = 1, H = 1, portrait = false, phoneHero = false, phoneFit = 1, phoneOy = 0;
+// Projected extent of the board (parts included) from the home camera, as tan of the view angle, worked out over a full turn
+// around the vertical axis with the bob, and no tilt or flip: half-width, lowest and highest point.
+const PH_X = 0.2716, PH_Y0 = -0.1450, PH_Y1 = 0.1172, PH_M = 0.008;
 function resize() {
-  // home page on a phone held upright: the board gets its own box under the top bar, and the name sits below it
+  // home page on a phone held upright: the board gets its own box under the top bar, as wide as the screen and only as tall as it needs
   phoneHero = HERO && innerWidth <= 800 && innerWidth < innerHeight * 0.9;
   const nav = document.getElementById('nav'), top = phoneHero && nav ? Math.round(nav.getBoundingClientRect().height) : 0;
-  W = innerWidth; H = phoneHero ? Math.round(Math.min(340, Math.max(200, innerHeight * 0.36))) : innerHeight;
+  W = innerWidth;
+  const hT = PH_X / 0.96, vT = PH_Y1 + PH_M, vB = PH_Y0 - PH_M;
+  H = phoneHero ? Math.round(W * (vT - vB) / (2 * hT)) : innerHeight;
   portrait = !phoneHero && W < H * 0.9;
   canvas.style.top = phoneHero ? top + 'px' : '';
   canvas.style.height = phoneHero ? H + 'px' : '';
   if (phoneHero) document.documentElement.style.setProperty('--boardh', (top + H) + 'px'); else document.documentElement.style.removeProperty('--boardh');
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
-  camera.fov = phoneHero ? 42 : portrait ? 48 : 32;
+  camera.fov = phoneHero ? THREE.MathUtils.radToDeg(2 * Math.atan((vT - vB) / 2)) : portrait ? 48 : 32;
   camera.updateProjectionMatrix();
-  if (phoneHero) { // move the camera back just far enough that the whole sphere fits the box, with a small margin
-    const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-    phoneFit = (BOARD_R / Math.sin(Math.min(vf, hf) / 2)) * 1.06 / keys[0].p.distanceTo(keys[0].t);
-  } else phoneFit = 1;
+  phoneFit = 1;
+  phoneOy = phoneHero ? -((vT + vB) / 2) / (vT - vB) : 0; // centre the board's full range in the box
+  if (phoneHero) cur.oy = phoneOy;
 }
 addEventListener('resize', resize);
 resize();
@@ -477,7 +479,7 @@ function frame() {
   }
   sample(pr);
   // on a tall phone screen the card sits low, so the board moves up instead of sideways
-  if (phoneHero) { tgt.ox = 0; tgt.oy = 0; }
+  if (phoneHero) { tgt.ox = 0; tgt.oy = phoneOy; cur.ox = 0; }
   else if (portrait) { tgt.oy = Math.abs(tgt.ox) > 0.05 ? 0.16 : 0.06; tgt.ox = 0; } else tgt.oy = 0;
   const k = reduce ? 1 : 1 - Math.exp(-dt * 3.4);
   cur.p.lerp(tgt.p, k); cur.t.lerp(tgt.t, k);
@@ -496,7 +498,7 @@ function frame() {
       const p = intro.ready ? clamp01((t - intro.t0) / 5.2) : 0;
       const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
       iy = -(1 - inOut(p)) * Math.PI * 1.6;
-      ifl = Math.sin(Math.PI * clamp01((p - 0.28) / 0.5));
+      ifl = phoneHero ? 0 : Math.sin(Math.PI * clamp01((p - 0.28) / 0.5));
       iz = 1 + 0.85 * Math.pow(1 - clamp01(p / 0.4), 3);
       if (p >= 1) intro.done = true;
     }
@@ -512,7 +514,7 @@ function frame() {
     eul.set(0, cur.ry + drag.spin + drag.yaw + iy + sway + mouse.sx * 0.12, ease(clamp01(ifl)) * Math.PI, 'YXZ');
     qA.setFromEuler(eul);
     camera.updateMatrixWorld(); right.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
-    qB.setFromAxisAngle(right, drag.pitch + mouse.sy * 0.06);
+    qB.setFromAxisAngle(right, phoneHero ? 0 : drag.pitch + mouse.sy * 0.06);
     model.quaternion.copy(qB.multiply(qA));
   }
   model.position.y = reduce ? 0 : Math.sin(t * 0.55) * 0.045;

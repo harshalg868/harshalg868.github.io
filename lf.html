@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a PID line-following robot that won first place at Guideline X: a dark hero with a photo of the robot, then a short blog on IR reflectance sensors, finding the line position, differential drive and PID control, with an interactive simulation where the visitor tunes Kp, Ki and Kd and watches a robot follow a track.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225c">
-<link rel="stylesheet" href="./blog.css?v=20261225c">
+<link rel="stylesheet" href="./site.css?v=20261225d">
+<link rel="stylesheet" href="./blog.css?v=20261225d">
 <style>
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
 #stage img{position:absolute;right:0;top:50%;height:118vh;width:auto;max-width:none;transform:translate(6%,-50%);animation:drift 26s ease-in-out infinite alternate;opacity:.95}
@@ -152,7 +152,7 @@
 <li>Raise the <strong>speed</strong>, then repeat steps 1 and 2, because faster needs more of both.</li>
 <li>Add a little <strong>Ki</strong> only if the robot keeps sitting off to one side on straights.</li>
 </ol>
-<p class="note">The firmware and the gains on my robot: <span class="tbv">values TBV</span></p>
+
 <div class="plain"><b>In plain words</b><p>Turn up the steering until it wobbles, add damping until it stops, go faster, repeat.</p></div>
 </article>
 
@@ -166,15 +166,15 @@
 <b style="left:71%;top:78%">1</b><b style="left:42%;top:30%">2</b><b style="left:45%;top:51%">3</b><b style="left:60%;top:52%">4</b><b style="left:21%;top:66%">5</b></figure>
 <ol class="keyl">
 <li><strong>RLS-08 sensor array:</strong> eight IR channels, each with its own sensitivity trimmer.</li>
-<li><strong>Controller board:</strong> a microcontroller module on a perfboard, running the PID loop. <span class="tbv">board TBV</span></li>
-<li><strong>Power switch, connector and motor driver:</strong> a toggle switch and XT60 battery plug, with a Cytron motor driver underneath. <span class="tbv">driver model TBV</span></li>
-<li><strong>LiPo battery:</strong> strapped between the boards and the sensor bar. <span class="tbv">cells TBV</span></li>
+<li><strong>Controller board:</strong> a microcontroller module on a perfboard, running the PID loop.</li>
+<li><strong>Power switch, connector and motor driver:</strong> a toggle switch and XT60 battery plug, with a Cytron motor driver underneath.</li>
+<li><strong>LiPo battery:</strong> strapped between the boards and the sensor bar.</li>
 <li><strong>Geared DC motors and wheels:</strong> one each side, with a caster in front for balance.</li>
 </ol>
 <div class="say">
 <p class="k">The result</p>
 <h3>First place at Guideline X</h3>
-<p>The robot won first place in the line follower event at Guideline X, part of Tech-Carvaan 2025 at GCOE Jalgaon, and came home with the trophy, medals and certificate. <span class="tbv">track details TBV</span></p>
+<p>The robot won first place in the line follower event at Guideline X, part of Tech-Carvaan 2025 at GCOE Jalgaon, and came home with the trophy, medals and certificate.</p>
 </div>
 <figure class="pin" style="max-width:560px"><img src="./img/lf-prize.jpg" alt="Three team members holding the National Winner trophy, a Tech-Carvaan 2025 certificate from Government College of Engineering, Jalgaon, and their medals" width="1100" height="1465" loading="lazy"></figure>
 <p class="note" style="margin-top:-12px">The team with the National Winner trophy and the Tech-Carvaan 2025 certificate from GCOE Jalgaon.</p>
@@ -185,13 +185,13 @@
 
 <section class="blk" id="specs"><div class="wrap">
 <h2 class="rv">Key specs</h2>
-<p class="lede rv">Values not yet confirmed are marked TBV.</p>
+
 <div class="tbl-wrap rv"><table class="tbl">
 <tr><th>Sensing</th><td>SmartElex RLS-08, 8 × IR reflectance (TCRT5000), 15 mm pitch</td></tr>
-<tr><th>Control</th><td>PID on the weighted line position <span class="tbv">gains TBV</span></td></tr>
-<tr><th>Controller</th><td>Microcontroller module on a perfboard <span class="tbv">TBV</span></td></tr>
-<tr><th>Drive</th><td>Two geared DC motors, differential drive, front caster; Cytron motor driver <span class="tbv">model TBV</span></td></tr>
-<tr><th>Power</th><td>LiPo battery, XT60 plug, toggle switch <span class="tbv">cells TBV</span></td></tr>
+<tr><th>Control</th><td>PID on the weighted line position</td></tr>
+<tr><th>Controller</th><td>Microcontroller module on a perfboard</td></tr>
+<tr><th>Drive</th><td>Two geared DC motors, differential drive, front caster; Cytron motor driver</td></tr>
+<tr><th>Power</th><td>LiPo battery, XT60 plug, toggle switch</td></tr>
 <tr><th>Chassis</th><td>Clear acrylic plates</td></tr>
 <tr><th>Result</th><td>First place, Guideline X, Tech-Carvaan 2025, GCOE Jalgaon</td></tr>
 </table></div>
@@ -214,7 +214,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225c"></script>
+<script src="./site.js?v=20261225d"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};

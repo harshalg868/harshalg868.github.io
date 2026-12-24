@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Page about the Robo-Tech Forum, the robotics club at GCOE Amravati, and three seasons of DD Robocon: a dark hero over the team photo, the club's results, then a short blog on what Robocon asks of a robot, how a robot's electronics are laid out, and closing the loop with sensors, with an animated diagram and a heading-hold demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225c">
-<link rel="stylesheet" href="./blog.css?v=20261225c">
+<link rel="stylesheet" href="./site.css?v=20261225d">
+<link rel="stylesheet" href="./blog.css?v=20261225d">
 <style>
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
 #stage img{position:absolute;right:0;top:50%;height:100vh;width:auto;max-width:none;transform:translate(14%,-50%);opacity:.7;animation:drift 30s ease-in-out infinite alternate}
@@ -64,7 +64,7 @@
 <p class="lede rv">The Robo-Tech Forum builds robots for national contests. On its electronics team I work on PCBs, motor drivers, battery systems and robot control hardware.</p>
 <div class="figs light rv" style="margin-top:28px">
 <div><strong>AIR 12</strong><span>DD Robocon 2025 national finals</span></div>
-<div><strong>AIR 1</strong><span>DD Robocon 2026, Stages 1 and 2, joint club result <span class="tbv">my part TBV</span></span></div>
+<div><strong>AIR 1</strong><span>DD Robocon 2026, Stages 1 and 2, joint club result</span></div>
 <div><strong>1st</strong><span>Guideline X line follower, GCOE Jalgaon</span></div>
 <div><strong>3</strong><span>Robocon seasons, 2024 to 2026</span></div>
 </div>
@@ -116,7 +116,7 @@
 <g font-size="13" fill="var(--mut)"><text x="20" y="140">red: power</text><text x="20" y="160">blue: control</text><text x="20" y="180">green: sensing</text></g>
 </svg><figcaption>The three paths in a typical Robocon robot. Moving dashes show the direction of power and signals.</figcaption></figure>
 <div class="gal" style="margin:26px 0">
-<figure><img src="./img/robocon-bot-2.jpg" alt="A Robo-Tech Forum robot in the club lab: mecanum wheels, an aluminium lift, a clear guide plate, blue pneumatic tubes and an electronics deck with driver and controller boards" width="899" height="1599" loading="lazy"><figcaption>One of our Robocon robots in the club lab: mecanum wheels, pneumatics in blue tubing, and the electronics deck. <span class="tbv">season TBV</span></figcaption></figure>
+<figure><img src="./img/robocon-bot-2.jpg" alt="A Robo-Tech Forum robot in the club lab: mecanum wheels, an aluminium lift, a clear guide plate, blue pneumatic tubes and an electronics deck with driver and controller boards" width="899" height="1599" loading="lazy"><figcaption>One of our Robocon robots in the club lab: mecanum wheels, pneumatics in blue tubing, and the electronics deck.</figcaption></figure>
 <figure><img src="./img/robocon-bot-1.jpg" alt="The same style of robot from behind: a black frame, four wrapped tanks marked RTF, a red emergency stop and the electronics deck" width="899" height="1599" loading="lazy"><figcaption>From the other side: the red emergency stop, the battery and the boards that drive every motor.</figcaption></figure>
 </div>
 <p>Most of the electronics team's work is making these paths clean and tough: wiring that survives a crash, drivers that don't overheat in a long match, and power that stays steady when every motor starts at once.</p>
@@ -142,9 +142,9 @@
 <h3>2024 to 2026</h3>
 <div class="two">
 <ul class="tl">
-<li><b>2024</b><span>My first Robocon season with the club's electronics team. <span class="tbv">game and result TBV</span></span></li>
-<li><b>2025</b><span>All India Rank 12 at the DD Robocon national finals. <span class="tbv">my part TBV</span></span></li>
-<li><b>2026</b><span>All India Rank 1, joint, in Stages 1 and 2, as a club. <span class="tbv">my part TBV</span></span></li>
+<li><b>2024</b><span>My first Robocon season with the club's electronics team.</span></li>
+<li><b>2025</b><span>All India Rank 12 at the DD Robocon national finals.</span></li>
+<li><b>2026</b><span>All India Rank 1, joint, in Stages 1 and 2, as a club.</span></li>
 <li><b>2027</b><span>The next robot is in design now.</span></li>
 </ul>
 <figure class="gal" style="display:block;margin:0"><img src="./img/robocon-2024-harshal.jpg" alt="Harshal in the club polo and contest badge in front of the Robocon 2024 backdrop" width="720" height="857" loading="lazy"><figcaption>Me at Robocon 2024, my first season.</figcaption></figure>
@@ -169,7 +169,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225c"></script>
+<script src="./site.js?v=20261225d"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};

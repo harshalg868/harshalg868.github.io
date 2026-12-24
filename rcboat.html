@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a small RC airboat built for a competition: a dark hero with an animated side view of the boat skimming water, then a short blog on how airboats work, thrust from a BLDC motor and propeller with a throttle slider, steering with air rudders with a rudder slider, scaling the hull plan, and the parts.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225c">
-<link rel="stylesheet" href="./blog.css?v=20261225c">
+<link rel="stylesheet" href="./site.css?v=20261225d">
+<link rel="stylesheet" href="./blog.css?v=20261225d">
 <style>
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
 #stage canvas{position:absolute;right:0;top:0;width:64vw;height:100%}
@@ -119,26 +119,26 @@
 <li><strong>Motor and propeller:</strong> Readytosky MT2204 2300 KV with a 5-inch propeller, on a 3D-printed bolt-on mount.</li>
 <li><strong>ESC:</strong> Cyclone 35 A running BLHeli_S, fixed to the side of the motor mount so the air cools it.</li>
 <li><strong>Radio:</strong> FlySky FS-i6 transmitter and its receiver, driving the ESC and the rudder servo.</li>
-<li><strong>Battery:</strong> a 2S lithium pack. <span class="tbv">capacity TBV</span></li>
+<li><strong>Battery:</strong> a 2S lithium pack.</li>
 </ol>
-<p class="note">How the receiver gets its power, the final weight, photos and the competition result are still to come. <span class="tbv">TBV</span></p>
+
 </article>
 </div></div>
 </div></section>
 
 <section class="blk" id="specs"><div class="wrap">
 <h2 class="rv">Key specs</h2>
-<p class="lede rv">Values not yet confirmed are marked TBV.</p>
+
 <div class="tbl-wrap rv"><table class="tbl">
 <tr><th>Design</th><td>Paper Replika 18 ft Sportsman airboat plan, scaled down</td></tr>
 <tr><th>Hull</th><td>5 mm Depron, up to 300 mm long</td></tr>
 <tr><th>Motor</th><td>Readytosky MT2204, 2300 KV</td></tr>
 <tr><th>Propeller</th><td>5-inch, on a 3D-printed bolt-on mount</td></tr>
 <tr><th>ESC</th><td>Cyclone 35 A, BLHeli_S</td></tr>
-<tr><th>Battery</th><td>2S lithium <span class="tbv">capacity TBV</span></td></tr>
+<tr><th>Battery</th><td>2S lithium</td></tr>
 <tr><th>Radio</th><td>FlySky FS-i6 with its receiver</td></tr>
-<tr><th>Steering</th><td>Air rudders behind the propeller, on a servo <span class="tbv">servo TBV</span></td></tr>
-<tr><th>Status</th><td>In build <span class="tbv">TBV</span></td></tr>
+<tr><th>Steering</th><td>Air rudders behind the propeller, on a servo</td></tr>
+<tr><th>Status</th><td>In build</td></tr>
 </table></div>
 </div></section>
 
@@ -158,7 +158,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225c"></script>
+<script src="./site.js?v=20261225d"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};

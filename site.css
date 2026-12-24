@@ -191,8 +191,8 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
 
 /* phone hero: the 3D board has its own box at the top (scene.js sizes it and sets --boardh); name and intro start below it */
 @media(max-width:800px) and (orientation:portrait){
-  .home .hero{align-items:flex-start;min-height:auto;padding:calc(var(--boardh,40svh) + 14px) 0 64px}
-  .home .hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--boardh,40svh) - 40px),rgba(12,14,17,.9) var(--boardh,40svh),#0c0e11 100%)}
+  .home .hero{align-items:flex-start;min-height:auto;padding:calc(var(--boardh,40svh) + 8px) 0 56px}
+  .home .hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--boardh,40svh) - 24px),rgba(12,14,17,.9) var(--boardh,40svh),#0c0e11 100%)}
   .home .hero h1{font-size:clamp(54px,16.5vw,96px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
   .home .hero .who{margin-bottom:14px}
   .home .hero .intro-p{font-size:16.5px;line-height:1.6;padding:14px 16px 14px 18px;margin-top:20px;max-width:none}

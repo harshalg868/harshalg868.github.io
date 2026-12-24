@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Project page for Flux 3D V1, a sensorless BLDC motor controller board: a 3D model of the real board that the camera glides over as the visitor scrolls, then a plain-language explanation of six-step commutation, back-EMF zero-crossing sensing, gate drive, current sensing, the specs and the KiCad design files.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225c">
+<link rel="stylesheet" href="./site.css?v=20261225d">
 <style>
 /* ---- walkthrough: text cards sit on solid glass, the board is pushed to the other side ---- */
 .story{position:relative;z-index:2}
@@ -243,7 +243,7 @@ svg text{font-family:var(--body)}
 <section class="step" data-i="4"><div class="wrap"><div class="card">
 <span class="idx">01 · Power in</span><h2>Battery in, two clean rails out.</h2>
 <p>The battery connects to the <b>B+ and B−</b> pads on the side tab. The buck section in the top corner steps the bus down to <b>12 V</b> for the gate drivers and <b>3.3 V</b> for the ESP32 and sensing. Two bulk capacitors hold the bus steady, and the PWR LED shows the board is live.</p>
-<dl class="spec"><div><dt>Rails</dt><dd>12 V and 3.3 V</dd></div><div><dt>Bus</dt><dd>about 24 V <span class="tbv">TBV</span></dd></div></dl>
+<dl class="spec"><div><dt>Rails</dt><dd>12 V and 3.3 V</dd></div><div><dt>Bus</dt><dd>about 24 V</dd></div></dl>
 </div></div></section>
 <section class="step r" data-i="5"><div class="wrap"><div class="card">
 <span class="idx">02 · Inverter</span><h2>Six MOSFETs, three phases.</h2>
@@ -271,7 +271,7 @@ svg text{font-family:var(--body)}
 <section class="step r" data-i="9"><div class="wrap"><div class="card">
 <span class="idx">06 · Layers</span><h2>Two copper layers, every net routed.</h2>
 <p>Designed in KiCad with Arnav Patil. High-current paths run on wide pours on the front copper, and the gate and sensing signals are routed on the back. The dashed line on the silkscreen splits the buck section from the inverter.</p>
-<dl class="spec"><div><dt>Pads, vias</dt><dd>469, 100</dd></div><div><dt>Tracks, nets</dt><dd>717, 102</dd></div><div><dt>Board size</dt><dd>~71 × 87 mm <span class="tbv">TBV</span></dd></div><div><dt>Status</dt><dd>Assembled</dd></div></dl>
+<dl class="spec"><div><dt>Pads, vias</dt><dd>469, 100</dd></div><div><dt>Tracks, nets</dt><dd>717, 102</dd></div><div><dt>Board size</dt><dd>about 71 × 87 mm</dd></div><div><dt>Status</dt><dd>Assembled</dd></div></dl>
 </div></div></section>
 <section class="step" data-i="10" aria-hidden="true"><div class="wrap"></div></section>
 </main>
@@ -555,7 +555,7 @@ svg text{font-family:var(--body)}
 <div class="eq">current = amplifier output ÷ (20 × shunt resistance)</div>
 <p>The shunt's voltage jumps up and down with every PWM pulse. The INA240 is built to ignore those jumps and report only the current. The ESP32 uses it to cut the power on a stall or short, and it allows torque control in a later version.</p>
 <div class="plain"><b>In plain words</b><p>Water rushing through a narrow section of pipe makes a small pressure drop. Measure the drop and you know the flow. The shunt is that narrow section for current.</p></div>
-<p class="note">Shunt value and current limit <span class="tbv">TBV</span></p>
+
 </article>
 
 <p class="part rv s">Part 5 · Our solution</p>
@@ -641,20 +641,20 @@ svg text{font-family:var(--body)}
 
 <section class="blk" id="specs"><div class="wrap">
 <h2 class="rv">Key specs</h2>
-<p class="lede rv">What is on the board. Values not yet measured or confirmed are marked TBV.</p>
+<p class="lede rv">What is on the board.</p>
 <div class="tbl-wrap rv"><table class="tbl">
 <tr><th>Control</th><td>Six-step (trapezoidal), sensorless back-EMF zero crossing</td></tr>
 <tr><th>Controller</th><td>ESP32-WROOM-32E, MCPWM with hardware dead time</td></tr>
-<tr><th>Power stage</th><td>6 × N-channel MOSFET, D2PAK, three half-bridges <span class="tbv">part TBV</span></td></tr>
+<tr><th>Power stage</th><td>6 × N-channel MOSFET, D2PAK, three half-bridges</td></tr>
 <tr><th>Gate drivers</th><td>3 × IR2110, bootstrap high side</td></tr>
 <tr><th>Current sensing</th><td>3 × INA240A1 (gain 20), in-line phase shunts</td></tr>
 <tr><th>Back-EMF sensing</th><td>Dividers to a virtual neutral, RC filter, LMV324 comparators</td></tr>
-<tr><th>Supply</th><td>DC bus about 24 V <span class="tbv">TBV</span>; 12 V and 3.3 V rails on board</td></tr>
+<tr><th>Supply</th><td>DC bus about 24 V; 12 V and 3.3 V rails on board</td></tr>
 <tr><th>Interfaces</th><td>UART header, 2-GPIO header, DIP switch, BOOT and RESET, status LEDs</td></tr>
-<tr><th>Board</th><td>2 layers, ~71 × 87 mm <span class="tbv">TBV</span>; 469 pads, 100 vias, 717 tracks, 102 nets</td></tr>
+<tr><th>Board</th><td>2 layers, about 71 × 87 mm; 469 pads, 100 vias, 717 tracks, 102 nets</td></tr>
 <tr><th>Tools</th><td>KiCad</td></tr>
 <tr><th>Team</th><td>Harshal Gawande and Arnav Patil</td></tr>
-<tr><th>Status</th><td>Assembled; test results <span class="tbv">TBV</span></td></tr>
+<tr><th>Status</th><td>Assembled</td></tr>
 </table></div>
 </div></section>
 
@@ -730,7 +730,7 @@ svg text{font-family:var(--body)}
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>3D model built from the KiCad renders of Flux 3D V1.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225c"></script>
+<script src="./site.js?v=20261225d"></script>
 <script>
 {
   // walkthrough cards and the progress dots
@@ -875,6 +875,6 @@ function magnet(g,cx,cy,len,th,scale=1){g.save();g.translate(cx,cy);g.rotate(th)
 </script>
 <style>.sweep{animation:sweep 6s linear infinite}@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(580px)}}@media(prefers-reduced-motion:reduce){.sweep{animation:none}}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script type="module" src="./scene.js?v=20261225c"></script>
+<script type="module" src="./scene.js?v=20261225d"></script>
 </body>
 </html>
