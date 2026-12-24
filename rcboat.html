@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a small RC airboat built for a competition: a dark hero with an animated side view of the boat skimming water, then a short blog on how airboats work, thrust from a BLDC motor and propeller with a throttle slider, steering with air rudders with a rudder slider, scaling the hull plan, and the parts.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225d">
-<link rel="stylesheet" href="./blog.css?v=20261225d">
+<link rel="stylesheet" href="./site.css?v=20261225e">
+<link rel="stylesheet" href="./blog.css?v=20261225e">
 <style>
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
 #stage canvas{position:absolute;right:0;top:0;width:64vw;height:100%}
@@ -158,7 +158,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225d"></script>
+<script src="./site.js?v=20261225e"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};

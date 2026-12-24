@@ -240,3 +240,5 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
   body .back{min-height:44px;display:inline-flex;align-items:center}
   body nav a.cta{display:inline-flex;align-items:center}
 }
+
+@media(max-width:760px){.facts div,.figs div{text-align:center}.facts strong,.facts span,.figs strong,.figs span{text-align:center;margin-left:auto;margin-right:auto}}

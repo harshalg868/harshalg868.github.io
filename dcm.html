@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a DC motor driver prototype: a scroll-driven flyover of the real photo, part by part (battery, H-bridge MOSFETs, gate drivers, control board, OLED, motor), then a blog explaining brushed DC motors, MOSFET switching, flyback diodes, PWM, the H-bridge, dead time and bootstrap gate drive, with interactive animations, specs and references.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225d">
-<link rel="stylesheet" href="./blog.css?v=20261225d">
+<link rel="stylesheet" href="./site.css?v=20261225e">
+<link rel="stylesheet" href="./blog.css?v=20261225e">
 <style>
 /* ---- photo flyover: the real prototype photo, panned and zoomed by scroll ---- */
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
@@ -129,7 +129,7 @@
 <section class="step r" data-i="4"><div class="wrap"><div class="card">
 <span class="idx">01 · Power in</span><h2>A Li-ion pack with its own protection.</h2>
 <p>The motor runs from a <b>Li-ion battery pack</b> with a BMS board on it, which stops the cells from being overcharged, over-discharged or shorted.</p>
-<p>The battery wires land on the yellow <b>screw terminal block</b> of the power board. The yellow LED next to it shows that power is on.</p>
+<p>The battery wires land on the yellow <b>screw terminal block</b> of the power board. The LED next to it lights when the board is powered and changes between green and yellow as the MOSFETs switch; it shows yellow in this photo.</p>
 <dl class="spec"><div><dt>Battery</dt><dd>Li-ion with BMS</dd></div><div><dt>Connection</dt><dd>Screw terminals</dd></div></dl>
 </div></div></section>
 
@@ -356,13 +356,13 @@
 <p class="tag s">Chapter 9 · My build</p>
 <h3>The power board</h3>
 <p>All of Parts 2 and 3 live on one perfboard. Here it is, with each block marked:</p>
-<figure class="pin"><img src="./img/dcm-power.jpg" alt="Close-up of the power board: four TO-220 MOSFETs on top, a yellow screw terminal block, a yellow LED and DIP driver chips" width="704" height="768" loading="lazy">
+<figure class="pin"><img src="./img/dcm-power.jpg" alt="Close-up of the power board: four TO-220 MOSFETs on top, a yellow screw terminal block, a status LED showing yellow and DIP driver chips" width="704" height="768" loading="lazy">
 <b style="left:54.5%;top:19%">1</b><b style="left:81.8%;top:62.5%">2</b><b style="left:13.6%;top:62.5%">3</b><b style="left:37.5%;top:43.8%">4</b></figure>
 <ol class="keyl">
 <li><strong>Four TO-220 N-channel MOSFETs:</strong> the H-bridge, standing up along the top edge.</li>
 <li><strong>Gate driver ICs (DIP):</strong> turn logic signals into strong gate pulses and run the bootstrap for the top MOSFETs.</li>
 <li><strong>Screw terminal block:</strong> battery in and motor out.</li>
-<li><strong>Yellow LED:</strong> shows the power board is live.</li>
+<li><strong>Status LED:</strong> shows the power board is live; it changes between green and yellow while the board switches.</li>
 </ol>
 <div class="plain"><b>In plain words</b><p>One board carries the muscle: four power switches, the chips that flip them, and screw terminals for the battery and the motor.</p></div>
 </article>
@@ -508,7 +508,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Flyover built from a real photo of the prototype.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225d"></script>
+<script src="./site.js?v=20261225e"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T);if(!REDUCE)requestAnimationFrame(loop)};
