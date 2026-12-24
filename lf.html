@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a PID line-following robot that won first place at Guideline X: a dark hero with a photo of the robot, then a short blog on IR reflectance sensors, finding the line position, differential drive and PID control, with an interactive simulation where the visitor tunes Kp, Ki and Kd and watches a robot follow a track.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261225b">
-<link rel="stylesheet" href="./blog.css?v=20261225b">
+<link rel="stylesheet" href="./site.css?v=20261225c">
+<link rel="stylesheet" href="./blog.css?v=20261225c">
 <style>
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
 #stage img{position:absolute;right:0;top:50%;height:118vh;width:auto;max-width:none;transform:translate(6%,-50%);animation:drift 26s ease-in-out infinite alternate;opacity:.95}
@@ -214,7 +214,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
 
-<script src="./site.js?v=20261225b"></script>
+<script src="./site.js?v=20261225c"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};
