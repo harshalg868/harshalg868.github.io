@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PID line follower, Harshal Gawande</title>
+<meta name="claude:search" content="Project page for a PID line-following robot that won first place at Guideline X: a dark hero with a photo of the robot, then a short blog on IR reflectance sensors, finding the line position, differential drive and PID control, with an interactive simulation where the visitor tunes Kp, Ki and Kd and watches a robot follow a track.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./blog.css">
+<style>
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
+#stage img{position:absolute;right:0;top:50%;height:118vh;width:auto;max-width:none;transform:translate(6%,-50%);animation:drift 26s ease-in-out infinite alternate;opacity:.95}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 72% 50%,transparent 40%,rgba(8,10,12,.6))}
+@keyframes drift{from{transform:translate(6%,-50%) scale(1)}to{transform:translate(2%,-49%) scale(1.06)}}
+@media(max-width:800px){#stage img{height:auto;width:130vw;top:8vh;right:-15vw;transform:none;animation:none}}
+@media(prefers-reduced-motion:reduce){#stage img{animation:none}}
+.win{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(201,119,47,.16);border:1px solid rgba(201,119,47,.45);color:#f3d6b8;font-size:14.5px}
+.win b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font:600 13px var(--body)}
+.pin{position:relative;margin:28px 0;border-radius:18px;overflow:hidden;border:1px solid var(--rule);background:var(--paper2)}
+.pin img{width:100%;height:auto}
+.pin b{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--acc);color:#fff;font:600 14px/30px var(--body);text-align:center;box-shadow:0 0 0 4px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.35)}
+.pin b::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--acc);animation:ping 2.4s var(--ease) infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.keyl{list-style:none;padding:0;margin:0 0 18px;counter-reset:k}
+.keyl li{position:relative;padding-left:40px;margin-bottom:10px}
+.keyl li::before{counter-increment:k;content:counter(k);position:absolute;left:0;top:3px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font:600 13px/26px var(--body);text-align:center}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.modes button{font:500 14px var(--body);border:1px solid var(--rule-strong);background:var(--card);color:var(--ink2);padding:8px 16px;border-radius:999px;cursor:pointer;transition:background-color .2s,color .2s}
+.modes button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ir .ray{stroke-dasharray:6 6;animation:flowd .8s linear infinite}
+.ir .back{animation:flowd .8s linear infinite reverse;stroke-dasharray:6 6}
+@media(prefers-reduced-motion:reduce){.pin b::after,.ir .ray,.ir .back{animation:none}}
+.readout{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px;font:500 14px var(--mono);color:var(--ink2)}
+.readout span b{color:var(--ink)}
+</style>
+<script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><img src="./img/lf-robot.jpg" alt="" width="1598" height="1598"></div>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="./index.html">Harshal Gawande</a>
+<a class="l" href="./index.html#projects">Projects</a><a class="l" href="#theory">Blog</a><a class="l" href="./index.html#about">About</a>
+<a class="cta" href="./index.html#contact">Contact</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<a class="back" href="./index.html#projects">← All projects</a>
+<p class="who">Robot · Year <span class="tbv">TBV</span></p>
+<h1>PID line<br><em>follower</em></h1>
+<p class="sub">A small two-wheel robot that reads a black line with eight infrared sensors and steers along it with a PID loop. It won first place at Guideline X, GCOE Jalgaon.</p>
+<span class="win"><b>1st</b>Guideline X, GCOE Jalgaon</span>
+<div class="acts"><a class="pri" href="#theory">Read how it works ↓</a><a href="#pid">Try the PID simulator →</a></div>
+</div>
+</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="theory"><div class="wrap">
+<p class="num rv">The blog</p>
+<h2 class="rv">How a line follower follows a line</h2>
+<p class="lede rv">A short read in six steps: how the robot sees the line, works out where it is, steers, and why PID makes it smooth and fast. Try the simulator in Chapter 4.</p>
+<div class="blog">
+<aside class="side"><div class="toc2" role="navigation" aria-label="Chapters"><p class="toc-h">In this blog <span id="readpct">0%</span></p><div class="bar"><i id="readbar"></i></div>
+<p class="lv b">Part 1 · Sensing</p><a href="#l-see">1. Seeing the line</a><a href="#l-pos">2. Where is the line?</a>
+<p class="lv c">Part 2 · Control</p><a href="#l-drive">3. Steering with two wheels</a><a href="#pid">4. PID, with a simulator</a><a href="#l-tune">5. Tuning it</a>
+<p class="lv s">Part 3 · My robot</p><a href="#l-bot">6. The robot</a>
+<p class="lv">More</p><a href="#specs">Specs</a><a href="#refs">References</a>
+</div></aside>
+<div class="post">
+
+<p class="part rv b">Part 1 · Sensing</p>
+
+<article class="ch rv" id="l-see">
+<p class="tag b">Chapter 1 · Basic</p>
+<h3>Seeing the line</h3>
+<p>Under the front of the robot sits a bar of <strong>infrared sensors</strong>. Each one is a pair: an IR LED that shines down and a phototransistor that measures how much light bounces back.</p>
+<p>A white floor reflects most of the light. A black line absorbs it. So each sensor reads high over white and low over black. My robot's bar, the SmartElex RLS-08, has <strong>eight</strong> such pairs, 15 mm apart, and works best about 3 mm above the floor.<a class="ref" href="#r1">[1]</a></p>
+<figure class="fig ir"><svg viewBox="0 0 720 250" role="img" aria-label="Two IR sensors: over white the light reflects back, over the black line it is absorbed">
+<rect x="40" y="200" width="640" height="34" rx="4" fill="#f6f4ef" stroke="var(--rule-strong)"/><rect x="420" y="200" width="120" height="34" fill="#1a1a18"/>
+<text x="200" y="246" text-anchor="middle" font-size="13" fill="var(--mut)">white floor</text><text x="480" y="246" text-anchor="middle" font-size="13" fill="var(--mut)">black line</text>
+<g><rect x="150" y="40" width="100" height="44" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="200" y="67" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">sensor</text>
+<path class="ray" d="M178 84L196 198" stroke="#c94f3c" stroke-width="3" fill="none"/><path class="back" d="M222 84L204 198" stroke="#c94f3c" stroke-width="3" fill="none"/>
+<text x="200" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#2f7d45">bright: reads high</text></g>
+<g><rect x="430" y="40" width="100" height="44" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="480" y="67" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">sensor</text>
+<path class="ray" d="M458 84L476 198" stroke="#c94f3c" stroke-width="3" fill="none"/>
+<text x="480" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#a35a1a">dark: reads low</text></g>
+</svg><figcaption>Red dashes are the infrared light. Over black, almost nothing comes back.</figcaption></figure>
+<p>Every surface reflects a little differently, so each channel on the RLS-08 has its own small potentiometer to set where "black" ends and "white" begins. That is <strong>calibration</strong>, and it is done again on each new track.</p>
+<div class="plain"><b>In plain words</b><p>Each sensor is a tiny torch and a tiny eye. It asks one question: is the floor under me bright or dark?</p></div>
+</article>
+
+<article class="ch rv" id="l-pos">
+<p class="tag b">Chapter 2 · Core</p>
+<h3>Where is the line?</h3>
+<p>Eight yes-or-no answers aren't enough for smooth steering. We want one number: how far the line is from the centre of the robot. That number is the <strong>error</strong>.</p>
+<p>Give each sensor a position, from −3.5 on the far left to +3.5 on the far right. Then take a <strong>weighted average</strong> of the positions, weighted by how strongly each sensor sees the line:<a class="ref" href="#r2">[2]</a></p>
+<div class="eq">error = Σ (reading × position) ÷ Σ reading</div>
+<figure class="fig"><svg id="possvg" viewBox="0 0 720 200" role="img" aria-label="Eight sensor readings under a moving line, with the computed error">
+<rect x="40" y="130" width="640" height="40" rx="4" fill="#f6f4ef" stroke="var(--rule-strong)"/><rect id="posline" x="0" y="130" width="40" height="40" fill="#1a1a18"/>
+<g id="posbars"></g><line x1="360" x2="360" y1="20" y2="178" stroke="var(--rule-strong)" stroke-dasharray="4 4"/>
+<path id="posarrow" d="" stroke="#c9772f" stroke-width="4" fill="none"/><text id="postxt" x="360" y="196" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)"></text>
+</svg>
+<div class="ctl"><label for="lpos">Line position</label><input type="range" id="lpos" min="-45" max="45" value="14"><output id="lposo"></output></div>
+<figcaption>Move the line. Zero means centred. Positive means the line is to the right, so the robot must turn right.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>The robot turns eight bright-or-dark answers into one score: how far left or right the line is, and by how much.</p></div>
+</article>
+
+<p class="part rv c">Part 2 · Control</p>
+
+<article class="ch rv" id="l-drive">
+<p class="tag c">Chapter 3 · Basic</p>
+<h3>Steering with two wheels</h3>
+<p>The robot has no steering wheel. It has two driven wheels and a free caster. To turn right, it spins the <strong>left wheel faster</strong> than the right. To go straight, both spin at the same speed. This is <strong>differential drive</strong>.</p>
+<div class="eq">left speed = base + correction &nbsp;&nbsp; right speed = base − correction</div>
+<p>The whole question of line following is then: how big should the correction be, for a given error?</p>
+<div class="plain"><b>In plain words</b><p>Like a tank or a wheelchair: speed one side up and the robot curves towards the slower side.</p></div>
+</article>
+
+<article class="ch rv" id="pid">
+<p class="tag c">Chapter 4 · Core</p>
+<h3>PID, with a simulator</h3>
+<p>PID builds the correction from three parts, each looking at the error in a different way:<a class="ref" href="#r3">[3]</a></p>
+<ul>
+<li><strong>P, proportional:</strong> how far off am I now? A bigger error gives a bigger turn. Too little and the robot runs off the curve. Too much and it wobbles from side to side.</li>
+<li><strong>D, derivative:</strong> how fast is the error changing? It brakes the turn before the robot overshoots, which kills the wobble.</li>
+<li><strong>I, integral:</strong> has the error stayed on one side for a while? It slowly adds a correction for a steady pull, like one motor being a little weaker.</li>
+</ul>
+<div class="eq">correction = Kp·e + Ki·∫e dt + Kd·de/dt</div>
+<figure class="fig"><div class="modes" id="lfm"><button data-p="low">P too small</button><button data-p="p">P only</button><button class="on" data-p="pd">PD, tuned</button></div>
+<canvas id="lfsim" width="960" height="470" role="img" aria-label="Simulation: a two-wheel robot follows a curvy track using the chosen PID gains"></canvas>
+<div class="ctl"><label for="kp">Kp</label><input type="range" id="kp" min="0" max="90" step="1" value="45"><output id="kpo"></output></div>
+<div class="ctl"><label for="kd">Kd</label><input type="range" id="kd" min="0" max="10" step="0.5" value="4"><output id="kdo"></output></div>
+<div class="ctl"><label for="ki">Ki</label><input type="range" id="ki" min="0" max="10" step="0.5" value="0"><output id="kio"></output></div>
+<div class="ctl"><label for="spd">Speed</label><input type="range" id="spd" min="60" max="170" step="5" value="110"><output id="spdo"></output></div>
+<div class="readout"><span>error <b id="re">0.00</b></span><span>left <b id="rl">0</b></span><span>right <b id="rr">0</b></span><span>wobble <b id="rw">0.0</b>/s</span></div>
+<figcaption>A simple model with slow motors. Try "P only", then raise Kd and watch the wobble disappear. If the robot loses the track, it is put back at the start.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>P steers towards the line, D stops it swinging past, and I fixes a slow, steady drift. Together they make the robot fast and smooth.</p></div>
+</article>
+
+<article class="ch rv" id="l-tune">
+<p class="tag c">Chapter 5 · Practice</p>
+<h3>Tuning it</h3>
+<p>There is no formula for the perfect gains on a real robot. The usual way is step by step, on the track:</p>
+<ol>
+<li>Set Ki and Kd to zero. Raise <strong>Kp</strong> until the robot follows the line but starts to wobble.</li>
+<li>Raise <strong>Kd</strong> until the wobble dies away.</li>
+<li>Raise the <strong>speed</strong>, then repeat steps 1 and 2, because faster needs more of both.</li>
+<li>Add a little <strong>Ki</strong> only if the robot keeps sitting off to one side on straights.</li>
+</ol>
+<p class="note">The firmware and the gains on my robot: <span class="tbv">values TBV</span></p>
+<div class="plain"><b>In plain words</b><p>Turn up the steering until it wobbles, add damping until it stops, go faster, repeat.</p></div>
+</article>
+
+<p class="part rv s">Part 3 · My robot</p>
+
+<article class="ch rv" id="l-bot">
+<p class="tag s">Chapter 6 · My build</p>
+<h3>The robot</h3>
+<p>Here it is, with each part marked:</p>
+<figure class="pin"><img src="./img/lf-robot.jpg" alt="The line follower: acrylic chassis, two geared motors with rubber wheels, an orange LiPo battery, a perfboard controller and an eight-sensor array at the front" width="1598" height="1598" loading="lazy">
+<b style="left:71%;top:78%">1</b><b style="left:42%;top:30%">2</b><b style="left:45%;top:51%">3</b><b style="left:60%;top:52%">4</b><b style="left:21%;top:66%">5</b></figure>
+<ol class="keyl">
+<li><strong>RLS-08 sensor array:</strong> eight IR channels, each with its own sensitivity trimmer.</li>
+<li><strong>Controller board:</strong> a microcontroller module on a perfboard, running the PID loop. <span class="tbv">board TBV</span></li>
+<li><strong>Power switch, connector and motor driver:</strong> a toggle switch and XT60 battery plug, with a Cytron motor driver underneath. <span class="tbv">driver model TBV</span></li>
+<li><strong>LiPo battery:</strong> strapped between the boards and the sensor bar. <span class="tbv">cells TBV</span></li>
+<li><strong>Geared DC motors and wheels:</strong> one each side, with a caster in front for balance.</li>
+</ol>
+<div class="say">
+<p class="k">The result</p>
+<h3>First place at Guideline X</h3>
+<p>The robot won first place in the line follower event at Guideline X, GCOE Jalgaon. <span class="tbv">year and track details TBV</span></p>
+</div>
+</article>
+
+</div></div>
+</div></section>
+
+<section class="blk" id="specs"><div class="wrap">
+<h2 class="rv">Key specs</h2>
+<p class="lede rv">Values not yet confirmed are marked TBV.</p>
+<div class="tbl-wrap rv"><table class="tbl">
+<tr><th>Sensing</th><td>SmartElex RLS-08, 8 × IR reflectance (TCRT5000), 15 mm pitch</td></tr>
+<tr><th>Control</th><td>PID on the weighted line position <span class="tbv">gains TBV</span></td></tr>
+<tr><th>Controller</th><td>Microcontroller module on a perfboard <span class="tbv">TBV</span></td></tr>
+<tr><th>Drive</th><td>Two geared DC motors, differential drive, front caster; Cytron motor driver <span class="tbv">model TBV</span></td></tr>
+<tr><th>Power</th><td>LiPo battery, XT60 plug, toggle switch <span class="tbv">cells TBV</span></td></tr>
+<tr><th>Chassis</th><td>Clear acrylic plates</td></tr>
+<tr><th>Result</th><td>First place, Guideline X, GCOE Jalgaon</td></tr>
+</table></div>
+</div></section>
+
+<section class="blk" id="refs"><div class="wrap">
+<h2 class="rv">References</h2>
+<ol class="refs rv">
+<li id="r1"><a href="https://stgaws.robu.in/wp-content/uploads/2018/06/RLS08_User-Manual_AB.pdf">SmartElex RLS-08 line sensor array, user manual</a></li>
+<li id="r2"><a href="https://pololu.github.io/qtr-sensors-arduino/md_usage.html">Pololu QTRSensors library: calibration and reading the line position</a></li>
+<li id="r3"><a href="https://en.wikipedia.org/wiki/PID_controller">Wikipedia, PID controller: the proportional, integral and derivative terms</a></li>
+</ol>
+</div></section>
+
+<section class="blk"><div class="wrap next">
+<div class="rv"><h2>More projects</h2></div>
+<div class="rv"><p>From sensing and control to power electronics: see the <a href="./dcm.html">DC motor driver</a> and <a href="./bldc.html">Flux 3D V1, the sensorless BLDC controller</a>.</p>
+<a class="btn solid" href="./index.html#projects">Back to all projects</a></div>
+</div></section>
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
+</div>
+
+<script src="./site.js"></script>
+<script>
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};
+  new IntersectionObserver(es=>{const was=on;on=es[0].isIntersecting;if(on&&!was){last=performance.now();requestAnimationFrame(loop)}}).observe(el);}
+{ // chapter list and reading progress
+  const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
+  {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
+  let t=false;const upd=()=>{t=false;let k=-1;chs.forEach((c,i)=>{if(c&&c.getBoundingClientRect().top<innerHeight*0.35)k=i});toc.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
+    const post=document.querySelector('.post'),r=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*0.35-r.top)/r.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'};
+  addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(upd)}},{passive:true});upd();
+}
+const S=[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5];
+{ // chapter 2: weighted average
+  const r=document.getElementById('lpos'),o=document.getElementById('lposo'),ln=document.getElementById('posline'),bars=document.getElementById('posbars'),ar=document.getElementById('posarrow'),tx=document.getElementById('postxt');
+  const X=(s)=>360+s*72,NS='http://www.w3.org/2000/svg';const el=S.map(s=>{const g=document.createElementNS(NS,'g');g.innerHTML=`<rect x="${X(s)-18}" y="30" width="36" height="80" rx="6" fill="var(--paper2)" stroke="var(--rule-strong)"/><rect class="f" x="${X(s)-18}" width="36" rx="6" fill="#2e6aa8"/><text x="${X(s)}" y="124" text-anchor="middle" font-size="12" fill="var(--mut)">${s>0?'+':''}${s}</text>`;bars.appendChild(g);return g.querySelector('.f')});
+  function draw(){const p=r.value/10,lx=X(p);ln.setAttribute('x',lx-20);let sw=0,w=0;S.forEach((s,i)=>{const d=Math.abs(X(s)-lx),v=Math.max(0,Math.min(1,1-(d-14)/40));sw+=v;w+=v*s;el[i].setAttribute('y',110-v*80);el[i].setAttribute('height',v*80)});
+    const e=sw>0.05?w/sw:NaN;o.textContent=isNaN(e)?'line lost':`error ${e.toFixed(2)}`;tx.textContent=isNaN(e)?'line lost: keep turning the way it was last seen':`error = ${e.toFixed(2)}`;
+    ar.setAttribute('d',isNaN(e)?'':`M360 14H${360+e*72}${Math.abs(e)>0.1?`M${360+e*72-Math.sign(e)*10} 8L${360+e*72} 14L${360+e*72-Math.sign(e)*10} 20`:''}`)}
+  r.addEventListener('input',draw);draw();
+}
+{ // chapter 4: PID simulator
+  const cv=document.getElementById('lfsim'),g=cv.getContext('2d'),TR=[];for(let k=0;k<720;k++){const t=k/720*Math.PI*2;TR.push([480+330*Math.cos(t)+60*Math.cos(3*t),235+150*Math.sin(t)+45*Math.sin(2*t)])}
+  const ui={kp:document.getElementById('kp'),kd:document.getElementById('kd'),ki:document.getElementById('ki'),v:document.getElementById('spd')},out={kp:'kpo',kd:'kdo',ki:'kio',v:'spdo'};
+  const P={};const sync=()=>{for(const k in ui){P[k]=+ui[k].value;document.getElementById(out[k]).textContent=k==='v'?`${P[k]} px/s`:P[k]}};Object.values(ui).forEach(i=>i.addEventListener('input',()=>{sync();btn.forEach(b=>b.classList.remove('on'))}));
+  const PRE={low:[8,0,0],p:[45,0,0],pd:[45,4,0]},btn=[...document.querySelectorAll('#lfm button')];
+  btn.forEach(b=>b.addEventListener('click',()=>{const v=PRE[b.dataset.p];ui.kp.value=v[0];ui.kd.value=v[1];ui.ki.value=v[2];sync();btn.forEach(x=>x.classList.toggle('on',x===b));reset()}));
+  const dist=(x,y)=>{let m=1e9;for(const p of TR){const dx=p[0]-x,dy=p[1]-y,d=dx*dx+dy*dy;if(d<m)m=d}return Math.sqrt(m)};
+  let b,trail,flips,le2,tF;function reset(){const a=TR[0],c=TR[3];b={x:a[0],y:a[1],th:Math.atan2(c[1]-a[1],c[0]-a[0]),le:0,ie:0,r:new Array(8).fill(0),e:0,wl:P.v||110,wr:P.v||110,lost:0};trail=[];flips=[];le2=0;tF=0}
+  sync();reset();
+  const re=document.getElementById('re'),rl=document.getElementById('rl'),rr=document.getElementById('rr'),rw=document.getElementById('rw');let tUI=0,simT=0;
+  function step(dt){const f=[Math.cos(b.th),Math.sin(b.th)],rt=[-Math.sin(b.th),Math.cos(b.th)],L=26,sp=6;let sum=0,w=0;
+    for(let i=0;i<8;i++){const sx=b.x+f[0]*L+rt[0]*S[i]*sp,sy=b.y+f[1]*L+rt[1]*S[i]*sp,d=dist(sx,sy),r=Math.max(0,Math.min(1,1-(d-5)/6));b.r[i]=r;sum+=r;w+=r*S[i]}
+    let e;if(sum<0.05){e=Math.sign(b.le||1)*4;b.lost+=dt}else{e=w/sum;b.lost=0}
+    const de=(e-b.le)/dt;b.ie=Math.max(-20,Math.min(20,b.ie+e*dt));b.le=e;b.e=e;
+    const c=P.kp*e+P.kd*de+P.ki*b.ie,vm=P.v*1.6,vl=Math.max(-vm*.3,Math.min(vm,P.v+c)),vr=Math.max(-vm*.3,Math.min(vm,P.v-c)),a=Math.min(1,dt/0.3);
+    b.wl+=(vl-b.wl)*a;b.wr+=(vr-b.wr)*a;const v=(b.wl+b.wr)/2;b.th+=(b.wl-b.wr)/30*dt;b.x+=Math.cos(b.th)*v*dt;b.y+=Math.sin(b.th)*v*dt;
+    simT+=dt;if(Math.abs(e)>0.3){if(Math.sign(e)!==Math.sign(le2)&&le2!==0)flips.push(simT);le2=e}while(flips.length&&flips[0]<simT-5)flips.shift();
+    if(b.lost>1.5||b.x<-40||b.x>1000||b.y<-40||b.y>510)reset()}
+  live(cv,(T,dt)=>{if(!REDUCE){const n=2;for(let k=0;k<n;k++)step(Math.max(1/240,dt/n))}
+    g.clearRect(0,0,960,470);g.lineJoin='round';g.lineCap='round';
+    g.strokeStyle='#1a1a18';g.lineWidth=14;g.beginPath();TR.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+    trail.push([b.x,b.y]);if(trail.length>160)trail.shift();g.strokeStyle='rgba(201,119,47,.55)';g.lineWidth=3;g.beginPath();trail.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    g.save();g.translate(b.x,b.y);g.rotate(b.th);
+    g.fillStyle='rgba(61,127,192,.92)';g.beginPath();g.roundRect(-20,-17,40,34,8);g.fill();
+    g.fillStyle='#1a1a18';g.fillRect(-12,-22,20,6);g.fillRect(-12,16,20,6);
+    g.fillStyle='#22272d';g.fillRect(22,-26,8,52);
+    for(let i=0;i<8;i++){g.fillStyle=b.r[i]>.3?'#ff6a4d':'#5b636c';g.beginPath();g.arc(26,S[i]*6,2.6,0,Math.PI*2);g.fill()}
+    g.restore();
+    g.font='500 13px Geist, sans-serif';g.fillStyle='#4a4944';g.textAlign='left';g.fillText('sensors',24,28);
+    for(let i=0;i<8;i++){g.fillStyle='#ebe8e0';g.fillRect(24+i*18,38,14,40);g.fillStyle='#2e6aa8';g.fillRect(24+i*18,78-b.r[i]*40,14,b.r[i]*40)}
+    tUI+=dt;if(tUI>0.12){tUI=0;re.textContent=b.e.toFixed(2);rl.textContent=Math.round(b.wl);rr.textContent=Math.round(b.wr);rw.textContent=(flips.length/5).toFixed(1)}});
+}
+</script>
+</body>
+</html>

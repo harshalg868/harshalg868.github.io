@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harshal Gawande, electrical engineer</title>
+<meta name="claude:search" content="Portfolio preview of an electrical engineering student: a dark hero with a slowly turning 3D model of a motor controller board, then a warm off-white page with a projects grid, an about section with a portrait, a robotics club band and contact details. The motor controller project opens its own page with a scroll-driven 3D walkthrough of the board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+<style>
+.wave path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:6 10;animation:flow 3.2s linear infinite}
+.wave .a{stroke:var(--acc)}.wave .b{stroke:var(--ph-b)}.wave .c{stroke:var(--ph-c)}
+.wave .ax{stroke:var(--dark-rule);stroke-width:1;stroke-dasharray:none;animation:none}
+@keyframes flow{to{stroke-dashoffset:-64}}
+@media(prefers-reduced-motion:reduce){.wave path{stroke-dasharray:none}}
+.proj .thumb{width:calc(100% + 52px);max-width:none;height:170px;margin:-26px -26px 18px;object-fit:cover;object-position:50% 38%;flex:none;border-radius:18px 18px 0 0;border-bottom:1px solid var(--rule);transition:transform .8s var(--ease)}
+.proj{overflow:hidden}a.proj:hover .thumb{transform:scale(1.03)}
+.team{grid-column:1/-1;margin:8px 0 0}.team img{width:100%;height:auto;max-height:620px;object-fit:cover;object-position:50% 45%;border-radius:18px;border:1px solid var(--dark-rule)}.team figcaption{margin-top:10px;font-size:14px;color:var(--on-dark-mut)}
+.hob{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+@media(max-width:900px){.hob{grid-template-columns:minmax(0,1fr);gap:32px}}
+.hob-v{margin:0}.hob-v video{width:100%;height:auto;border-radius:18px;border:1px solid var(--rule);background:#111;display:block;box-shadow:0 30px 60px -36px var(--shadow)}
+.hob-v figcaption{margin-top:10px;font-size:14px;color:var(--mut)}
+.hob-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.hob-l li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.hob-l b{font:400 22px/1.2 var(--serif);color:var(--ink)}.hob-l span{color:var(--ink2);font-size:16px}
+@media(max-width:560px){.hob-l li{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<canvas id="gl" data-mode="hero" aria-label="3D illustration of a motor controller board, slowly turning" role="img"></canvas>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="#top">Harshal Gawande</a>
+<a class="l" href="#projects">Projects</a><a class="l" href="#about">About</a><a class="l" href="#rtf">Robo-Tech Forum</a><a class="l" href="#hobbies">Hobbies</a>
+<a class="cta" href="#contact">Contact</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<p class="who">Portfolio · B.Tech 2023 to 2027</p>
+<h1>Harshal<br><em>Gawande</em></h1>
+<p class="sub intro-p">I'm an <b>undergraduate electrical engineer</b> at GCOE Amravati, drawn to <em>electrical machines, control systems and power electronics</em>. I design and build the hardware that brings them together, from <b>motor controllers</b> and <b>power stages</b> to <b>Robocon robots</b>.</p>
+<div class="acts"><a class="pri" href="#projects">See my projects</a><a href="./bldc.html">Fly over the BLDC board <span aria-hidden="true">→</span></a></div>
+</div>
+</div><div class="drag-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Drag to turn the board</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="projects"><div class="wrap">
+<h2 class="rv">Projects</h2>
+<p class="lede rv">Hardware I've designed, built and debugged from first year to fourth. Each one gets its own page with the design, the build, what failed and what I measured.</p>
+<div class="grid">
+<a class="proj feature rv" href="./bldc.html">
+<span class="num">01 Major project</span>
+<h3>Sensorless BLDC motor controller</h3>
+<p>Flux 3D V1, a two-sided board designed with Arnav Patil: an ESP32 and three IR2110 drivers running a six-MOSFET inverter, with current and back-EMF sensing.</p>
+<span class="meta"><span>2026 to 2027</span><span class="go">Open the 3D walkthrough <span aria-hidden="true">→</span></span></span>
+<svg class="wave" viewBox="0 0 440 220" aria-hidden="true">
+<path class="ax" d="M0 110H440"/>
+<path class="a" d="M0 110C37 40 73 40 110 110S183 180 220 110 293 40 330 110 403 180 440 110"/>
+<path class="b" d="M0 175C37 160 73 70 110 46S183 40 220 110 293 200 330 175 403 70 440 46"/>
+<path class="c" d="M0 46C37 70 73 160 110 175S183 180 220 110 293 30 330 46 403 160 440 175"/>
+</svg>
+</a>
+<a class="proj rv" href="./dcm.html">
+<img class="thumb" src="./img/dcm-1-s.jpg" alt="The DC motor driver prototype: power board, control board with OLED, battery and a small motor" width="1200" height="830" loading="lazy">
+<span class="num">02 Minor project</span>
+<h3>DC motor driver</h3>
+<p>A single-channel H-bridge with four N-channel MOSFETs and its own control board with an OLED, for speed and direction.</p>
+<span class="meta"><span>Year <span class="tbv">TBV</span></span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
+</a>
+<a class="proj rv" href="./lf.html">
+<img class="thumb" src="./img/lf-robot-s.jpg" alt="The line follower robot: acrylic chassis, two wheels, an orange LiPo and an eight-sensor array" width="800" height="800" loading="lazy">
+<span class="num">03 Robot</span>
+<h3>PID line follower</h3>
+<p>A line-following robot steered by a PID loop. First place at Guideline X, GCOE Jalgaon.</p>
+<span class="meta"><span>Year <span class="tbv">TBV</span></span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
+</a>
+<div class="proj rv">
+<span class="num">04 Robot</span>
+<h3>Three-wheel holonomic robot</h3>
+<p>A three-wheel holonomic base that can drive in any direction without turning first.</p>
+<span class="meta"><span>Year <span class="tbv">TBV</span></span><span class="soon">Page coming</span></span>
+</div>
+<div class="proj rv">
+<span class="num">05 Competition build</span>
+<h3>RC airboat</h3>
+<p>A Depron hull under 300 mm, pushed by a 2205-class BLDC on 2S.</p>
+<span class="meta"><span>2026</span><span class="soon">Page coming</span></span>
+</div>
+<div class="proj rv">
+<span class="num">06 Club work</span>
+<h3>Robocon robots</h3>
+<p>Three seasons of DD Robocon with the Robo-Tech Forum electronics team.</p>
+<span class="meta"><span>2024 to 2026</span><span class="soon">Page coming</span></span>
+</div>
+</div>
+</div></section>
+
+<section class="blk" id="about"><div class="wrap about">
+<aside class="about-side rv">
+<figure class="portrait"><img src="./img/harshal-sq.jpg" alt="Portrait of Harshal Gawande" width="900" height="900" loading="lazy"></figure>
+<p class="name">Harshal Gawande</p>
+<p class="role">B.Tech Electrical Engineering<br>GCOE Amravati, 2023 to 2027</p>
+<ul class="chips"><li>Electrical machines</li><li>Control systems</li><li>Power electronics</li><li>Motor control</li><li>Embedded systems</li><li>Robotics</li><li>Drones and FPV</li></ul>
+</aside>
+<div class="about-main rv">
+<p class="num">About me</p>
+<h2>Hardware that moves, and the theory behind it.</h2>
+<p>I'm an undergraduate Electrical Engineering student at Government College of Engineering, Amravati. I learn best by building: designing a board, bringing it up on the bench and measuring what it really does.</p>
+<p>My core interests are <strong>electrical machines</strong> and <strong>control systems</strong>: how a motor turns electrical power into motion, and how feedback makes it do that precisely. Power electronics and embedded systems are how I bring the two together, as in my sensorless BLDC controller.</p>
+<p>My next step is a hardware engineering internship at Revogreen Technologies.</p>
+<div class="facts">
+<div><strong>8.17</strong><span>CGPA</span></div>
+<div><strong>AIR 12</strong><span>DD Robocon 2025</span></div>
+<div><strong>1st</strong><span>Guideline X line follower</span></div>
+</div>
+</div>
+</div></section>
+
+<section class="blk band" id="rtf"><div class="wrap club">
+<div class="rv"><h2>The Robo-Tech Forum</h2>
+<p>GCOE Amravati's robotics club. I've been on its electronics team since 2024, working on PCBs, motor drivers, battery systems and robot control hardware, and was student co-coordinator from August 2025 to August 2026.</p>
+<a class="btn" href="https://therobotechforum.in/">Visit the club's site <span aria-hidden="true">↗</span></a></div>
+<div class="figs rv">
+<div><strong>AIR 12</strong><span>DD Robocon 2025 national finals</span></div>
+<div><strong>AIR 1</strong><span>DD Robocon 2026, joint, Stages 1 and 2 (club result, my part <span class="tbv">TBV</span>)</span></div>
+<div><strong>1st</strong><span>Guideline X line follower, GCOE Jalgaon</span></div>
+<div><strong>3</strong><span>Robocon seasons, 2024 to 2026</span></div>
+</div>
+<figure class="team rv"><img src="./img/rtf-team.jpg" alt="The Robo-Tech Forum team in club jerseys with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy"><figcaption>The Robo-Tech Forum team with both robots at DD Robocon 2025</figcaption></figure>
+</div></section>
+
+<section class="blk" id="hobbies"><div class="wrap hob">
+<figure class="hob-v rv"><video src="./media/drone-flight.mp4" poster="./media/drone-flight.jpg" muted loop playsinline controls preload="none" data-auto width="848" height="480"></video><figcaption>An indoor flight: take-off, hover, a few laps of the room and a landing</figcaption></figure>
+<div class="rv"><p class="num">Off the bench</p><h2>I fly drones and FPV</h2>
+<p class="lede" style="margin-bottom:24px">When I'm not designing boards, I'm flying. Drones are motor control you can feel in your hands: four BLDC motors, their ESCs and a flight controller keeping it all level hundreds of times a second.</p>
+<ul class="hob-l">
+<li><b>Flying</b><span>Line-of-sight drones and FPV, where I fly through a camera on the drone with goggles.</span></li>
+<li><b>Building</b><span>A 5-inch freestyle FPV quad on a SpeedyBee F405 V4 flight controller, running Betaflight.</span></li>
+<li><b>Tuning</b><span>The same PID ideas as my line follower, now on three axes instead of one.</span></li>
+</ul></div>
+</div></section>
+
+<section class="blk contact" id="contact"><div class="wrap">
+<h2 class="rv">Let's build something.</h2>
+<p class="lede rv">Open to hardware, power electronics and motor control work. Email is the best way to reach me.</p>
+<ul class="lines rv">
+<li><a href="mailto:harshalgawande127@gmail.com"><span class="k">Email</span><span class="v">harshalgawande127@gmail.com</span></a></li>
+</ul>
+</div></section>
+
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
+</div>
+
+<script src="./site.js"></script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('video[data-auto]').forEach(v=>new IntersectionObserver(es=>{if(es[0].isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()},{threshold:.4}).observe(v))</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
