@@ -242,3 +242,12 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
 }
 
 @media(max-width:760px){.facts div,.figs div{text-align:center}.facts strong,.facts span,.figs strong,.figs span{text-align:center;margin-left:auto;margin-right:auto}}
+
+.lines .k{display:inline-flex;align-items:center;gap:10px}
+.ic{width:18px;height:18px;flex:none}
+.lines .k .ic{width:20px;height:20px;color:var(--ink)}
+.flinks{display:inline-flex;flex-wrap:wrap;gap:8px 22px}
+.flinks a{display:inline-flex;align-items:center;gap:7px;color:var(--ink2);text-decoration:none;min-height:44px}
+.flinks a:hover{color:var(--ink)}
+.flinks .ic{width:16px;height:16px}
+@media(max-width:600px){footer .wrap{flex-direction:column;gap:6px}.flinks{order:-1}}
