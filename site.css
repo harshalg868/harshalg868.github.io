@@ -171,3 +171,32 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .hero .intro-p em{font-style:normal;font-weight:500;background:linear-gradient(90deg,#f3c58f,#e9a35f);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes introIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.hero .intro-p{animation:none}}
+
+/* phone menu: a button that opens the section links under the bar */
+.menu{display:none;align-items:center;gap:8px;margin-left:8px;font:500 14px var(--body);color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:8px 14px;cursor:pointer}
+.menu i{display:block;width:14px;height:1.5px;background:currentColor;position:relative}
+.menu i::before,.menu i::after{content:"";position:absolute;left:0;width:14px;height:1.5px;background:currentColor;transition:transform .25s var(--ease)}
+.menu i::before{top:-4.5px}.menu i::after{top:4.5px}
+nav.open .menu i{background:transparent}nav.open .menu i::before{transform:translateY(4.5px) rotate(45deg)}nav.open .menu i::after{transform:translateY(-4.5px) rotate(-45deg)}
+@media(max-width:760px){
+  .menu{display:inline-flex}
+  nav .wrap{flex-wrap:wrap}
+  nav .mark{font-size:22px}
+  nav a.cta{padding:8px 13px;font-size:13.5px}
+  nav.open{background:var(--paper);color:var(--ink);box-shadow:0 1px 0 var(--rule),0 24px 40px -20px var(--shadow)}
+  nav.open a.cta{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  nav.open a.l{display:block;order:10;flex:1 1 100%;margin:0;padding:14px 4px;border-radius:0;font-size:17px;opacity:1;border-top:1px solid var(--rule);background:none!important;color:var(--ink)!important;box-shadow:none!important}
+  nav.open a.l:first-of-type{margin-top:12px}
+}
+
+/* phone hero: board in the top part of the screen, name and intro below it, nothing on top of each other */
+@media(max-width:800px) and (orientation:portrait){
+  .home .hero{align-items:flex-start;min-height:auto;padding:calc(38svh + 28px) 0 72px}
+  .home .hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0%,rgba(12,14,17,0) 30svh,rgba(12,14,17,.82) 42svh,rgba(12,14,17,.94) 100%)}
+  .home .hero h1{font-size:clamp(58px,17.5vw,96px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
+  .home .hero .intro-p{font-size:16.5px;line-height:1.6;padding:14px 16px 14px 18px;margin-top:22px;max-width:none}
+  .home .hero .acts{margin-top:24px}
+  .home .hero .acts a{padding:11px 18px}
+  .home .hint{display:none}
+  .home .fade{margin-top:0;height:16vh}
+}

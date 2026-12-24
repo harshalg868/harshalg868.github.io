@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three-wheel holonomic robot, Harshal Gawande</title>
+<meta name="claude:search" content="Project page for a three-wheel holonomic robot: a dark hero with an animated top view of the robot sliding in any direction, then a short blog on holonomic motion, omni wheels, the 120 degree layout and working out the three wheel speeds, with an interactive drive pad.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./blog.css">
+<style>
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
+#stage canvas{position:absolute;right:0;top:0;width:62vw;height:100%}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,17,.96) 0%,rgba(12,14,17,.7) 34%,rgba(12,14,17,0) 56%)}
+@media(max-width:800px){#stage canvas{width:100%;height:46svh}#stage::after{background:linear-gradient(180deg,rgba(12,14,17,0) 30svh,rgba(12,14,17,.9) 48svh)}.hero{align-items:flex-start;padding:calc(42svh + 20px) 0 72px;min-height:auto}.hero .hint{display:none}}
+.omni .rl{stroke-dasharray:5 7;animation:flowd 1.1s linear infinite}
+.omni .dr{stroke-dasharray:8 8;animation:flowd .9s linear infinite}
+.tri .dr{stroke-dasharray:7 7;animation:flowd 1s linear infinite}
+@keyframes flowd{to{stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:reduce){.omni .rl,.omni .dr,.tri .dr{animation:none}}
+.wbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.wbars div{background:var(--paper2);border-radius:12px;padding:10px 12px;font:500 13px var(--mono);color:var(--ink2)}
+.wbars b{display:block;font:600 20px var(--body);color:var(--ink);margin-top:2px}
+.wbars i{display:block;height:6px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--rule) 50%,var(--rule) 50%);position:relative;overflow:hidden}
+.wbars i::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:var(--w,0%);background:var(--c);transform:translateX(var(--x,0%))}
+</style>
+<script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><canvas id="herocv" width="900" height="900"></canvas></div>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="./index.html">Harshal Gawande</a>
+<a class="l" href="./index.html#projects">Projects</a><a class="l" href="#theory">Blog</a><a class="l" href="./index.html#about">About</a><a class="l" href="./rtf.html">Robo-Tech Forum</a>
+<a class="cta" href="./index.html#contact">Contact</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<a class="back" href="./index.html#projects">← All projects</a>
+<p class="who">Robot · Year <span class="tbv">TBV</span></p>
+<h1>Holonomic<br><em>robot</em></h1>
+<p class="sub">A base on three omni wheels set 120° apart. It can slide sideways, drive diagonally or spin on the spot, all without turning to face where it is going first.</p>
+<div class="acts"><a class="pri" href="#theory">Read how it works ↓</a><a href="#h-ik">Try the drive pad →</a></div>
+</div>
+</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="theory"><div class="wrap">
+<p class="num rv">The blog</p>
+<h2 class="rv">How three wheels drive in any direction</h2>
+<p class="lede rv">A short read in four steps: what holonomic means, the special wheel that makes it possible, why three of them sit at 120°, and the small sum that turns "go that way" into three motor speeds.</p>
+<div class="blog">
+<aside class="side"><div class="toc2" role="navigation" aria-label="Chapters"><p class="toc-h">In this blog <span id="readpct">0%</span></p><div class="bar"><i id="readbar"></i></div>
+<p class="lv b">Part 1 · The idea</p><a href="#h-what">1. What holonomic means</a><a href="#h-omni">2. Omni wheels</a>
+<p class="lv c">Part 2 · The maths</p><a href="#h-tri">3. Three wheels at 120°</a><a href="#h-ik">4. Wheel speeds, with a drive pad</a>
+<p class="lv s">Part 3 · My robot</p><a href="#h-bot">5. The robot</a>
+<p class="lv">More</p><a href="#specs">Specs</a><a href="#refs">References</a>
+</div></aside>
+<div class="post">
+
+<p class="part rv b">Part 1 · The idea</p>
+
+<article class="ch rv" id="h-what">
+<p class="tag b">Chapter 1 · Basic</p>
+<h3>What holonomic means</h3>
+<p>A car can't move sideways. To get into a parking space beside it, it has to drive forward, turn and reverse. Its wheels only roll one way, so where it can go next depends on which way it is facing.</p>
+<p>A <strong>holonomic</strong> robot has no such limit. It can move in any direction on the floor and turn at the same time, each one on its own. A three-wheel omnidirectional base is the classic example.<a class="ref" href="#r2">[2]</a></p>
+<figure class="fig"><svg viewBox="0 0 720 230" role="img" aria-label="A car needs a three-point turn to move sideways; the holonomic robot slides straight across">
+<text x="180" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Car: forward, turn, reverse</text>
+<path d="M70 190C110 190 150 170 170 120S240 70 290 80" fill="none" stroke="var(--rule-strong)" stroke-width="3" stroke-dasharray="6 6"/>
+<rect x="40" y="172" width="56" height="34" rx="8" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2"/><rect x="262" y="64" width="56" height="34" rx="8" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2" transform="rotate(10 290 81)"/>
+<text x="540" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Holonomic: straight there</text>
+<path d="M440 160L640 90" fill="none" stroke="#c9772f" stroke-width="3" stroke-dasharray="6 6"/><path d="M628 84L642 89L632 100" fill="none" stroke="#c9772f" stroke-width="3"/>
+<circle cx="440" cy="160" r="26" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2"/><circle cx="640" cy="90" r="26" fill="var(--card)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="540" y="215" text-anchor="middle" font-size="13" fill="var(--mut)">same heading the whole way</text>
+</svg><figcaption>Moving to a spot beside it: the car needs a three-point turn, the holonomic base just goes.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>A shopping trolley with good wheels can be pushed any way you like without turning it first. That is the idea.</p></div>
+</article>
+
+<article class="ch rv" id="h-omni">
+<p class="tag b">Chapter 2 · Basic</p>
+<h3>Omni wheels</h3>
+<p>The trick is in the wheel. An <strong>omni wheel</strong> has small rollers all around its rim, set at right angles to the way the wheel turns.<a class="ref" href="#r1">[1]</a></p>
+<p>The motor drives the wheel forward and back as normal. Sideways, the rollers spin freely, so the wheel can be pushed across without any grip holding it back. Each wheel pushes hard in one direction and lets go in the other.</p>
+<figure class="fig omni"><svg viewBox="0 0 720 240" role="img" aria-label="Top view of an omni wheel: the motor drives it along one direction while its rollers let it slide freely across">
+<rect x="300" y="60" width="120" height="120" rx="14" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2"/>
+<g fill="#5b636c"><rect x="306" y="66" width="13" height="108" rx="6"/><rect x="325" y="66" width="13" height="108" rx="6"/><rect x="344" y="66" width="13" height="108" rx="6"/><rect x="363" y="66" width="13" height="108" rx="6"/><rect x="382" y="66" width="13" height="108" rx="6"/><rect x="401" y="66" width="13" height="108" rx="6"/></g>
+<path class="dr" d="M360 40V200" stroke="#2f7d45" stroke-width="4" fill="none"/><path d="M350 52L360 36L370 52M350 188L360 204L370 188" stroke="#2f7d45" stroke-width="4" fill="none"/>
+<path class="rl" d="M180 120H540" stroke="#2e6aa8" stroke-width="4" fill="none"/>
+<text x="360" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#2f7d45">motor drives this way</text>
+<text x="600" y="116" font-size="14" font-weight="600" fill="#2e6aa8">rollers slide</text><text x="600" y="134" font-size="14" font-weight="600" fill="#2e6aa8">freely this way</text>
+</svg><figcaption>Top view of one wheel. Green: the direction the motor pushes. Blue: the direction the rollers let it slide.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>Each wheel is strong one way and slippery the other. Put a few of them at different angles and together they can push the robot any way at all.</p></div>
+</article>
+
+<p class="part rv c">Part 2 · The maths</p>
+
+<article class="ch rv" id="h-tri">
+<p class="tag c">Chapter 3 · Core</p>
+<h3>Three wheels at 120°</h3>
+<p>Three omni wheels in a triangle, 120° apart, is called a <strong>kiwi drive</strong>.<a class="ref" href="#r1">[1]</a> It is the smallest layout that can push the robot in every direction: three wheels give three pushes, enough for the three things a base can do on the floor, which are moving left-right, moving forward-back and turning.</p>
+<figure class="fig tri"><svg viewBox="0 0 720 300" role="img" aria-label="Top view of the three-wheel base: wheels at 90, 210 and 330 degrees, each pushing along the circle around the centre">
+<circle cx="360" cy="160" r="100" fill="var(--paper2)" stroke="var(--rule-strong)" stroke-width="2"/>
+<circle cx="360" cy="160" r="4" fill="var(--ink)"/>
+<g transform="rotate(-90 360 160)"><rect x="440" y="134" width="22" height="52" rx="6" fill="#5b636c"/><path class="dr" d="M451 120V200" stroke="#c9772f" stroke-width="3.5" fill="none"/><path d="M443 196L451 210L459 196" stroke="#c9772f" stroke-width="3.5" fill="none"/></g><g transform="rotate(30 360 160)"><rect x="440" y="134" width="22" height="52" rx="6" fill="#5b636c"/><path class="dr" d="M451 120V200" stroke="#c9772f" stroke-width="3.5" fill="none"/><path d="M443 196L451 210L459 196" stroke="#c9772f" stroke-width="3.5" fill="none"/></g><g transform="rotate(150 360 160)"><rect x="440" y="134" width="22" height="52" rx="6" fill="#5b636c"/><path class="dr" d="M451 120V200" stroke="#c9772f" stroke-width="3.5" fill="none"/><path d="M443 196L451 210L459 196" stroke="#c9772f" stroke-width="3.5" fill="none"/></g>
+<text x="360" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">wheel 1 at 90°</text>
+<text x="190" y="250" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">wheel 2 at 210°</text>
+<text x="530" y="250" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">wheel 3 at 330°</text>
+<text x="360" y="292" text-anchor="middle" font-size="13" fill="var(--mut)">orange: the way each wheel pushes, along the circle</text>
+</svg><figcaption>Each wheel pushes along the circle around the centre, so the three pushes point 120° apart.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>Three people pushing a round table from three sides can slide it any way, or spin it, just by pushing harder or softer.</p></div>
+</article>
+
+<article class="ch rv" id="h-ik">
+<p class="tag c">Chapter 4 · Core</p>
+<h3>Wheel speeds, with a drive pad</h3>
+<p>We want the robot to move at speed v<sub>x</sub> sideways, v<sub>y</sub> forward, and turn at ω. Each wheel sits at an angle θ around the centre, a distance R from it. Its speed is just how much of the wanted motion lies along its own push direction, plus its share of the turn:</p>
+<div class="eq">v<sub>wheel</sub> = −sin θ · v<sub>x</sub> + cos θ · v<sub>y</sub> + R · ω</div>
+<p>Do that for θ = 90°, 210° and 330° and you have the three motor speeds. Drag the dot on the pad to choose a direction, and use the turn slider to spin.</p>
+<figure class="fig"><canvas id="ikcv" width="960" height="460" role="img" aria-label="Drive pad: drag a direction, the robot moves that way and the three wheel speeds are shown"></canvas>
+<div class="ctl"><label for="turn">Turn</label><input type="range" id="turn" min="-100" max="100" value="0"><output id="turno"></output></div>
+<div class="wbars"><div style="--c:#c9772f">Wheel 1 (90°)<b id="w1">0</b><i id="b1"></i></div><div style="--c:#2e6aa8">Wheel 2 (210°)<b id="w2">0</b><i id="b2"></i></div><div style="--c:#2f7d45">Wheel 3 (330°)<b id="w3">0</b><i id="b3"></i></div></div>
+<figcaption>Left: the pad. Right: the robot, seen from above, keeping its heading while it slides. Speeds are in % of full motor speed; a minus sign means the wheel turns backwards.</figcaption></figure>
+<p>Try straight right: wheel 1 runs one way, wheels 2 and 3 the other way at half speed. Try a pure turn: all three run the same way at the same speed.</p>
+<div class="plain"><b>In plain words</b><p>The controller asks each wheel, "how much of where I want to go is in your direction?" and runs it at that speed.</p></div>
+</article>
+
+<p class="part rv s">Part 3 · My robot</p>
+
+<article class="ch rv" id="h-bot">
+<p class="tag s">Chapter 5 · My build</p>
+<h3>The robot</h3>
+<p>My base uses three omni wheels at 120°, each on its own DC motor, with a microcontroller working out the three speeds from the sum above. <span class="tbv">motors, wheel size, driver and controller TBV</span></p>
+<p class="note">Photos, the purpose it was built for and what I learned are still to come. <span class="tbv">TBV</span></p>
+</article>
+</div></div>
+</div></section>
+
+<section class="blk" id="specs"><div class="wrap">
+<h2 class="rv">Key specs</h2>
+<p class="lede rv">Values not yet confirmed are marked TBV.</p>
+<div class="tbl-wrap rv"><table class="tbl">
+<tr><th>Drive</th><td>Three omni wheels, 120° apart (kiwi drive)</td></tr>
+<tr><th>Motors</th><td>One DC motor per wheel <span class="tbv">type TBV</span></td></tr>
+<tr><th>Motor driver</th><td><span class="tbv">TBV</span></td></tr>
+<tr><th>Controller</th><td>Microcontroller running the wheel-speed sums <span class="tbv">board TBV</span></td></tr>
+<tr><th>Power</th><td><span class="tbv">battery TBV</span></td></tr>
+<tr><th>Motion</th><td>Any direction on the floor, and turning, at the same time</td></tr>
+</table></div>
+</div></section>
+
+<section class="blk" id="refs"><div class="wrap">
+<h2 class="rv">References</h2>
+<ol class="refs rv">
+<li id="r1"><a href="https://en.wikipedia.org/wiki/Omni_wheel">Wikipedia, Omni wheel: rollers at right angles, and the three-wheel kiwi drive</a></li>
+<li id="r2"><a href="https://en.wikipedia.org/wiki/Holonomic_(robotics)">Wikipedia, Holonomic (robotics): which robots can move in any direction</a></li>
+</ol>
+</div></section>
+
+<section class="blk"><div class="wrap next">
+<div class="rv"><h2>More projects</h2></div>
+<div class="rv"><p>Control on a different machine: the <a href="./lf.html">PID line follower</a>, and the <a href="./rtf.html#robocon">Robocon robots</a> I worked on with the Robo-Tech Forum.</p>
+<a class="btn solid" href="./index.html#projects">Back to all projects</a></div>
+</div></section>
+
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
+</div>
+
+<script src="./site.js"></script>
+<script>
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};
+  new IntersectionObserver(es=>{const was=on;on=es[0].isIntersecting;if(on&&!was){last=performance.now();requestAnimationFrame(loop)}}).observe(el);}
+{ // chapter list and reading progress
+  const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
+  {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
+  let t=false;const upd=()=>{t=false;let k=-1;chs.forEach((c,i)=>{if(c&&c.getBoundingClientRect().top<innerHeight*0.35)k=i});toc.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
+    const post=document.querySelector('.post'),r=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*0.35-r.top)/r.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'};
+  addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(upd)}},{passive:true});upd();
+}
+const TH=[90,210,330].map(d=>d*Math.PI/180),COL=['#c9772f','#2e6aa8','#2f7d45'];
+const wheels=(vx,vy,w)=>TH.map(t=>-Math.sin(t)*vx+Math.cos(t)*vy+w);
+function drawBot(g,x,y,r,head,ws,dark){ // top view; head = rotation, ws = wheel speeds -1..1
+  g.save();g.translate(x,y);g.rotate(head);
+  g.fillStyle=dark?'#1d2228':'#ebe8e0';g.strokeStyle=dark?'#8a929b':'#1a1a18';g.lineWidth=2;
+  g.beginPath();for(let k=0;k<3;k++){const a=TH[k]+Math.PI/3;g.lineTo(Math.cos(a)*r*1.05,-Math.sin(a)*r*1.05)}g.closePath();g.fill();g.stroke();
+  for(let k=0;k<3;k++){const t=TH[k],cx=Math.cos(t)*r*.82,cy=-Math.sin(t)*r*.82;g.save();g.translate(cx,cy);g.rotate(-t);
+    g.fillStyle=dark?'#3a4048':'#5b636c';g.fillRect(-r*.1,-r*.26,r*.2,r*.52);
+    const s=ws?ws[k]:0;if(Math.abs(s)>.03){g.strokeStyle=COL[k];g.lineWidth=3;g.beginPath();g.moveTo(r*.24,0);g.lineTo(r*.24,-s*r*.6);g.stroke();
+      g.beginPath();g.moveTo(r*.24-5,-s*r*.6+Math.sign(s)*7);g.lineTo(r*.24,-s*r*.6);g.lineTo(r*.24+5,-s*r*.6+Math.sign(s)*7);g.stroke()}
+    g.restore()}
+  g.fillStyle='#c9772f';g.beginPath();g.moveTo(0,-r*.5);g.lineTo(-7,-r*.5+12);g.lineTo(7,-r*.5+12);g.closePath();g.fill();
+  g.restore()}
+{ // hero: the robot traces a square and a circle while always facing up
+  const cv=document.getElementById('herocv'),g=cv.getContext('2d');let px=450,py=450,hd=0,T0=0;
+  const fit=()=>{const r=cv.getBoundingClientRect();cv.width=Math.max(300,r.width*devicePixelRatio|0);cv.height=Math.max(300,r.height*devicePixelRatio|0)};fit();addEventListener('resize',fit);
+  const path=(t)=>{const p=(t%16)/4,k=Math.floor(p),f=p-k;const sq=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]];return [sq[k][0]+(sq[k+1][0]-sq[k][0])*f,sq[k][1]+(sq[k+1][1]-sq[k][1])*f]};
+  let tr=[];
+  const loop=(ts)=>{const t=REDUCE?2:ts/1000;const W=cv.width,H=cv.height,s=Math.min(W,H),cx=W*(W>H?0.55:0.5),cy=H*(W>H?0.5:0.52),A=s*0.24;
+    g.clearRect(0,0,W,H);g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;const gs=s/12;for(let x=(cx%gs);x<W;x+=gs){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=(cy%gs);y<H;y+=gs){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+    const [ux,uy]=path(t),[nx,ny]=path(t+.05),x=cx+ux*A,y=cy+uy*A,vx=(nx-ux)/.05,vy=-(ny-uy)/.05,m=Math.hypot(vx,vy)||1,spin=Math.sin(t*.4)*.25;
+    tr.push([x,y]);if(tr.length>90)tr.shift();g.strokeStyle='rgba(201,119,47,.5)';g.lineWidth=3*devicePixelRatio;g.beginPath();tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    hd-=REDUCE?0:spin*0.004;drawBot(g,x,y,s*.11,hd,wheels(vx/m*.8,vy/m*.8,spin).map(v=>v/1.3),true);
+    if(!REDUCE)requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+{ // chapter 4: drive pad
+  const cv=document.getElementById('ikcv'),g=cv.getContext('2d'),tu=document.getElementById('turn'),to=document.getElementById('turno');
+  const P={x:320,y:230},R=150;let d={x:.6,y:.4},drag=false,bx=720,by=230,hd=0,tr=[];
+  const pos=(e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*960,(e.clientY-r.top)/r.height*460]};
+  const set=(e)=>{const [x,y]=pos(e);let vx=(x-P.x)/R,vy=-(y-P.y)/R;const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}d={x:vx,y:vy}};
+  cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);if(x<520){drag=true;cv.setPointerCapture(e.pointerId);set(e)}});
+  cv.addEventListener('pointermove',e=>{if(drag)set(e)});cv.addEventListener('pointerup',()=>drag=false);
+  cv.style.touchAction='none';
+  const out=[1,2,3].map(i=>[document.getElementById('w'+i),document.getElementById('b'+i)]);
+  live(cv,(T,dt)=>{const w=tu.value/100;to.textContent=w===0?'none':(w>0?'left ':'right ')+Math.abs(Math.round(w*100))+'%';
+    let ws=wheels(d.x,d.y,w);const mx=Math.max(1,...ws.map(Math.abs));ws=ws.map(v=>v/mx);
+    ws.forEach((v,i)=>{out[i][0].textContent=(v>0?'+':'')+Math.round(v*100)+'%';out[i][1].style.setProperty('--w',Math.abs(v*50)+'%');out[i][1].style.setProperty('--x',v<0?'-100%':'0%')});
+    // move the robot: world velocity = body velocity rotated by heading
+    const sp=110/mx,c=Math.cos(hd),s=Math.sin(hd);bx+=(d.x*c+d.y*s)*sp*dt;by+=(d.x*s-d.y*c)*sp*dt;hd-=w*1.6/mx*dt;
+    if(bx<560)bx=900;if(bx>920)bx=580;if(by<20)by=440;if(by>440)by=20;
+    tr.push([bx,by]);if(tr.length>140)tr.shift();
+    g.clearRect(0,0,960,460);
+    g.fillStyle='#ebe8e0';g.beginPath();g.arc(P.x,P.y,R,0,Math.PI*2);g.fill();g.strokeStyle='rgba(26,26,24,.22)';g.lineWidth=1.5;g.stroke();
+    g.beginPath();g.moveTo(P.x-R,P.y);g.lineTo(P.x+R,P.y);g.moveTo(P.x,P.y-R);g.lineTo(P.x,P.y+R);g.stroke();
+    g.font='500 14px Geist, sans-serif';g.fillStyle='#77756d';g.textAlign='center';g.fillText('forward',P.x,P.y-R-10);g.fillText('back',P.x,P.y+R+22);g.textAlign='left';g.fillText('right',P.x+R+8,P.y+5);g.textAlign='right';g.fillText('left',P.x-R-8,P.y+5);
+    const kx=P.x+d.x*R,ky=P.y-d.y*R;g.strokeStyle='#c9772f';g.lineWidth=3;g.beginPath();g.moveTo(P.x,P.y);g.lineTo(kx,ky);g.stroke();
+    g.fillStyle='#c9772f';g.beginPath();g.arc(kx,ky,13,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(kx,ky,5,0,Math.PI*2);g.fill();
+    g.textAlign='center';g.fillStyle='#4a4944';g.fillText('drag the dot',P.x,P.y+R+44>460?450:P.y+R+44);
+    g.fillStyle='#f5f3ee';g.fillRect(560,10,380,440);g.strokeStyle='rgba(26,26,24,.12)';g.strokeRect(560,10,380,440);
+    g.save();g.beginPath();g.rect(560,10,380,440);g.clip();
+    g.strokeStyle='rgba(201,119,47,.5)';g.lineWidth=3;g.beginPath();tr.forEach((p,i)=>{if(i&&Math.hypot(p[0]-tr[i-1][0],p[1]-tr[i-1][1])>60)g.moveTo(p[0],p[1]);else i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.stroke();
+    drawBot(g,bx,by,46,hd,ws,false);g.restore()});
+}
+</script>
+</body>
+</html>

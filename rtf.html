@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Robo-Tech Forum and Robocon, Harshal Gawande</title>
+<meta name="claude:search" content="Page about the Robo-Tech Forum, the robotics club at GCOE Amravati, and three seasons of DD Robocon: a dark hero over the team photo, the club's results, then a short blog on what Robocon asks of a robot, how a robot's electronics are laid out, and closing the loop with sensors, with an animated diagram and a heading-hold demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./blog.css">
+<style>
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
+#stage img{position:absolute;right:0;top:50%;height:100vh;width:auto;max-width:none;transform:translate(14%,-50%);opacity:.7;animation:drift 30s ease-in-out infinite alternate}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,17,.97) 0%,rgba(12,14,17,.82) 36%,rgba(12,14,17,.15) 70%)}
+@keyframes drift{from{transform:translate(14%,-50%) scale(1)}to{transform:translate(10%,-49%) scale(1.05)}}
+@media(max-width:800px){#stage img{height:auto;width:170vw;top:8svh;right:-35vw;transform:none;animation:none}#stage::after{background:linear-gradient(180deg,rgba(12,14,17,.2) 0%,rgba(12,14,17,.2) 30svh,rgba(12,14,17,.92) 50svh)}.hero{align-items:flex-start;padding:calc(44svh + 20px) 0 72px;min-height:auto}.hero .hint{display:none}}
+@media(prefers-reduced-motion:reduce){#stage img{animation:none}}
+.team{margin:40px 0 0}.team img{width:100%;height:auto;border-radius:18px;border:1px solid var(--rule)}.team figcaption{margin-top:10px;font-size:14px;color:var(--mut)}
+.figs.light{background:var(--rule);border-color:var(--rule)}.figs.light div{background:var(--card)}.figs.light span{color:var(--mut)}
+.blocks .pw{stroke:#c94f3c}.blocks .ct{stroke:#2e6aa8}.blocks .sn{stroke:#2f7d45}
+.blocks .fl{fill:none;stroke-width:3;stroke-dasharray:7 9;animation:flowd 1.2s linear infinite}
+@keyframes flowd{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.blocks .fl{animation:none}}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.modes button{font:500 14px var(--body);border:1px solid var(--rule-strong);background:var(--card);color:var(--ink2);padding:8px 16px;border-radius:999px;cursor:pointer}
+.modes button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule-strong)}
+.tl li{position:relative;padding:0 0 22px 26px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.tl b{display:block;font:400 26px/1.1 var(--serif);color:var(--ink)}.tl span{color:var(--ink2)}
+.clubhead{display:flex;align-items:center;gap:26px}.clubhead img{width:110px;height:auto;border-radius:18px;background:#000;flex:none}.clubhead h2{margin-bottom:0}
+@media(max-width:560px){.clubhead{flex-direction:column;align-items:flex-start;gap:16px}.clubhead img{width:84px}}
+#robocon .gal img{max-height:560px;object-fit:cover}
+</style>
+<script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><img src="./img/rtf-team.jpg" alt="" width="1600" height="1200"></div>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="./index.html">Harshal Gawande</a>
+<a class="l" href="./index.html#projects">Projects</a><a class="l" href="#club">The club</a><a class="l" href="#robocon">Robocon</a><a class="l" href="./index.html#about">About</a>
+<a class="cta" href="./index.html#contact">Contact</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<a class="back" href="./index.html">← Back to my portfolio</a>
+<p class="who">Club work · 2024 to 2026</p>
+<h1>Robo-Tech<br><em>Forum</em></h1>
+<p class="sub">GCOE Amravati's robotics club, and the team I build Robocon robots with. I've been on its electronics team since 2024, and was student co-coordinator from August 2025 to August 2026.</p>
+<div class="acts"><a class="pri" href="#club">The club ↓</a><a href="#robocon">Robocon robots →</a></div>
+</div>
+</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="club"><div class="wrap">
+<div class="clubhead rv"><img src="./img/rtf-logo.jpg" alt="The Robo-Tech Forum logo: a robot arm lifting a small robot inside a ring" width="480" height="573"><div><p class="num">The club</p>
+<h2>A team that builds robots to compete</h2></div></div>
+<p class="lede rv">The Robo-Tech Forum builds robots for national contests. On its electronics team I work on PCBs, motor drivers, battery systems and robot control hardware.</p>
+<div class="figs light rv" style="margin-top:28px">
+<div><strong>AIR 12</strong><span>DD Robocon 2025 national finals</span></div>
+<div><strong>AIR 1</strong><span>DD Robocon 2026, joint, Stages 1 and 2 (club result, my part <span class="tbv">TBV</span>)</span></div>
+<div><strong>1st</strong><span>Guideline X line follower, GCOE Jalgaon</span></div>
+<div><strong>3</strong><span>Robocon seasons, 2024 to 2026</span></div>
+</div>
+<figure class="team rv"><img src="./img/rtf-team.jpg" alt="The Robo-Tech Forum team in club jerseys with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy"><figcaption>The Robo-Tech Forum team with both robots at DD Robocon 2025</figcaption></figure>
+<p class="rv" style="margin-top:24px"><a class="btn solid" href="https://therobotechforum.in/">Visit the club's site <span aria-hidden="true">↗</span></a></p>
+</div></section>
+
+<section class="blk" id="robocon"><div class="wrap">
+<p class="num rv">The blog</p>
+<h2 class="rv">Robocon robots, from the electronics side</h2>
+<p class="lede rv">A short read in four steps: what the contest asks for, how a Robocon robot's electronics fit together, how sensors keep it on target, and our three seasons.</p>
+<div class="blog">
+<aside class="side"><div class="toc2" role="navigation" aria-label="Chapters"><p class="toc-h">In this blog <span id="readpct">0%</span></p><div class="bar"><i id="readbar"></i></div>
+<p class="lv b">Part 1 · The contest</p><a href="#r-what">1. What Robocon is</a>
+<p class="lv c">Part 2 · The electronics</p><a href="#r-arch">2. Power, control, sensing</a><a href="#r-loop">3. Closing the loop</a>
+<p class="lv s">Part 3 · Our seasons</p><a href="#r-seasons">4. 2024 to 2026</a>
+<p class="lv">More</p><a href="#refs">References</a>
+</div></aside>
+<div class="post">
+
+<p class="part rv b">Part 1 · The contest</p>
+
+<article class="ch rv" id="r-what">
+<p class="tag b">Chapter 1 · Basic</p>
+<h3>What Robocon is</h3>
+<p><strong>ABU Robocon</strong> is a college robot contest across Asia and Oceania, started in 2002 by the Asia-Pacific Broadcasting Union. Robots must finish set tasks within a time limit, and each country holds a national contest to choose its team.<a class="ref" href="#r1">[1]</a> India's national contest is <strong>DD Robocon</strong>.</p>
+<p>Every year brings a new game, so every year means a new robot. The robots have to be fast, accurate and, above all, reliable: one loose wire in a match and the run is over.</p>
+<div class="plain"><b>In plain words</b><p>A new sport each year, played by robots that students design and build from scratch in a few months.</p></div>
+</article>
+
+<p class="part rv c">Part 2 · The electronics</p>
+
+<article class="ch rv" id="r-arch">
+<p class="tag c">Chapter 2 · Core</p>
+<h3>Power, control, sensing</h3>
+<p>Every Robocon robot's electronics have the same three paths. <strong>Power</strong> runs from the battery through protection to the motor drivers. <strong>Control</strong> runs from the controller to the drivers. <strong>Sensing</strong> runs back from encoders and other sensors to the controller.</p>
+<figure class="fig blocks"><svg viewBox="0 0 720 300" role="img" aria-label="Block diagram: battery to protection to motor drivers to motors in red; controller to drivers in blue; sensors back to controller in green">
+<g font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle">
+<rect x="20" y="40" width="120" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="80" y="73">Battery</text>
+<rect x="190" y="40" width="140" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="260" y="66">Fuse, switch,</text><text x="260" y="84">emergency stop</text>
+<rect x="380" y="40" width="140" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="450" y="73">Motor drivers</text>
+<rect x="570" y="40" width="130" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="635" y="73">Motors</text>
+<rect x="380" y="200" width="140" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="450" y="233">Controller</text>
+<rect x="570" y="200" width="130" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="635" y="226">Encoders,</text><text x="635" y="244">IMU, sensors</text>
+</g>
+<path class="fl pw" d="M140 68H190M330 68H380M520 68H570"/>
+<path class="fl ct" d="M450 200V96"/>
+<path class="fl sn" d="M570 228H520"/><path class="fl sn" d="M635 96V200" style="animation-direction:reverse"/>
+<g font-size="13" fill="var(--mut)"><text x="20" y="140">red: power</text><text x="20" y="160">blue: control</text><text x="20" y="180">green: sensing</text></g>
+</svg><figcaption>The three paths in a typical Robocon robot. Moving dashes show the direction of power and signals.</figcaption></figure>
+<div class="gal" style="margin:26px 0">
+<figure><img src="./img/robocon-bot-2.jpg" alt="A Robo-Tech Forum robot in the club lab: mecanum wheels, an aluminium lift, a clear guide plate, blue pneumatic tubes and an electronics deck with driver and controller boards" width="899" height="1599" loading="lazy"><figcaption>One of our Robocon robots in the club lab: mecanum wheels, pneumatics in blue tubing, and the electronics deck. <span class="tbv">season TBV</span></figcaption></figure>
+<figure><img src="./img/robocon-bot-1.jpg" alt="The same style of robot from behind: a black frame, four wrapped tanks marked RTF, a red emergency stop and the electronics deck" width="899" height="1599" loading="lazy"><figcaption>From the other side: the red emergency stop, the battery and the boards that drive every motor.</figcaption></figure>
+</div>
+<p>Most of the electronics team's work is making these paths clean and tough: wiring that survives a crash, drivers that don't overheat in a long match, and power that stays steady when every motor starts at once.</p>
+<div class="plain"><b>In plain words</b><p>The battery is the heart, the controller is the brain, the sensors are the senses, and the motor drivers are the muscles that turn the brain's orders into movement.</p></div>
+</article>
+
+<article class="ch rv" id="r-loop">
+<p class="tag c">Chapter 3 · Core</p>
+<h3>Closing the loop</h3>
+<p>No two motors are exactly alike. Give two of them the same power and one runs slightly faster, so a robot told to drive straight slowly curves off. A sensor fixes that: the controller measures what really happened and corrects it, many times a second. That is a <strong>closed loop</strong>.</p>
+<p>Here a gyroscope, part of an IMU, measures the robot's heading. When the heading drifts, the controller slows one side down. Switch between the two modes:</p>
+<figure class="fig"><div class="modes" id="lm"><button data-m="0">No feedback</button><button class="on" data-m="1">Heading held by the IMU</button></div>
+<canvas id="hcv" width="960" height="320" role="img" aria-label="A robot drives across the field; without feedback it curves away, with heading feedback it stays straight"></canvas>
+<figcaption>The right motor is made 6% weaker than the left in both runs. The dashed line is the path the robot was told to follow.</figcaption></figure>
+<p>The same idea, with wheel encoders, sets each wheel's exact speed. It is the same feedback as my <a href="./lf.html#pid">line follower's PID loop</a>, on a bigger robot.</p>
+<div class="plain"><b>In plain words</b><p>Without feedback the robot drives with its eyes shut. With feedback it peeks every few milliseconds and steers back.</p></div>
+</article>
+
+<p class="part rv s">Part 3 · Our seasons</p>
+
+<article class="ch rv" id="r-seasons">
+<p class="tag s">Chapter 4 · Our results</p>
+<h3>2024 to 2026</h3>
+<div class="two">
+<ul class="tl">
+<li><b>2024</b><span>My first Robocon season with the club's electronics team. <span class="tbv">game and result TBV</span></span></li>
+<li><b>2025</b><span>All India Rank 12 at the DD Robocon national finals. <span class="tbv">my part TBV</span></span></li>
+<li><b>2026</b><span>All India Rank 1, joint, in Stages 1 and 2, as a club. <span class="tbv">my part TBV</span></span></li>
+<li><b>2027</b><span>The next robot is in design now.</span></li>
+</ul>
+<figure class="gal" style="display:block;margin:0"><img src="./img/robocon-2024-harshal.jpg" alt="Harshal in the club polo and contest badge in front of the Robocon 2024 backdrop" width="720" height="857" loading="lazy"><figcaption>Me at Robocon 2024, my first season.</figcaption></figure>
+</div>
+</article>
+</div></div>
+</div></section>
+
+<section class="blk" id="refs"><div class="wrap">
+<h2 class="rv">References</h2>
+<ol class="refs rv">
+<li id="r1"><a href="https://en.wikipedia.org/wiki/ABU_Robocon">Wikipedia, ABU Robocon: the contest, its organiser and national qualifying rounds</a></li>
+</ol>
+</div></section>
+
+<section class="blk"><div class="wrap next">
+<div class="rv"><h2>My own projects</h2></div>
+<div class="rv"><p>Away from the club: my <a href="./bldc.html">sensorless BLDC controller</a>, the <a href="./holonomic.html">three-wheel holonomic robot</a> and the <a href="./lf.html">PID line follower</a>.</p>
+<a class="btn solid" href="./index.html#projects">See all projects</a></div>
+</div></section>
+
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Designed and built by Harshal Gawande.</span></div></footer>
+</div>
+
+<script src="./site.js"></script>
+<script>
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};
+  new IntersectionObserver(es=>{const was=on;on=es[0].isIntersecting;if(on&&!was){last=performance.now();requestAnimationFrame(loop)}}).observe(el);}
+{ // chapter list and reading progress
+  const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
+  {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
+  let t=false;const upd=()=>{t=false;let k=-1;chs.forEach((c,i)=>{if(c&&c.getBoundingClientRect().top<innerHeight*0.35)k=i});toc.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
+    const post=document.querySelector('.post'),r=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*0.35-r.top)/r.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'};
+  addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(upd)}},{passive:true});upd();
+}
+{ // chapter 3: heading hold
+  const cv=document.getElementById('hcv'),g=cv.getContext('2d'),bt=[...document.querySelectorAll('#lm button')];let m=1,b,tr;
+  const reset=()=>{b={x:60,y:160,h:0,i:0};tr=[]};reset();
+  bt.forEach(x=>x.addEventListener('click',()=>{m=+x.dataset.m;bt.forEach(y=>y.classList.toggle('on',y===x));reset()}));
+  live(cv,(T,dt)=>{const e=b.h;let c=0;if(m){b.i+=e*dt;c=-(2.2*e+0.8*b.i)}
+    const vl=1+c*.5,vr=0.94-c*.5,v=(vl+vr)/2*120;b.h+=(vl-vr)*1.1*dt;b.x+=Math.cos(b.h)*v*dt;b.y+=Math.sin(b.h)*v*dt;
+    if(b.x>920||b.y<10||b.y>310)reset();tr.push([b.x,b.y]);
+    g.clearRect(0,0,960,320);g.fillStyle='#ebe8e0';g.fillRect(0,0,960,320);
+    g.strokeStyle='rgba(26,26,24,.35)';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(40,160);g.lineTo(940,160);g.stroke();g.setLineDash([]);
+    g.strokeStyle=m?'#2f7d45':'#c94f3c';g.lineWidth=3;g.beginPath();tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    g.save();g.translate(b.x,b.y);g.rotate(b.h);g.fillStyle='#2e6aa8';g.beginPath();g.roundRect(-24,-20,48,40,8);g.fill();g.fillStyle='#1a1a18';g.fillRect(-14,-26,28,7);g.fillRect(-14,19,28,7);g.fillStyle='#fff';g.beginPath();g.moveTo(18,0);g.lineTo(6,-7);g.lineTo(6,7);g.fill();g.restore();
+    g.font='500 14px Geist, sans-serif';g.fillStyle='#4a4944';g.fillText('heading error '+(b.h*180/Math.PI).toFixed(1)+'°',24,300)});
+}
+</script>
+</body>
+</html>

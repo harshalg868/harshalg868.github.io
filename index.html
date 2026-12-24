@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Harshal Gawande, electrical engineer</title>
-<meta name="claude:search" content="Portfolio preview of an electrical engineering student: a dark hero with a slowly turning 3D model of a motor controller board, then a warm off-white page with a projects grid, an about section with a portrait, a robotics club band and contact details. The motor controller project opens its own page with a scroll-driven 3D walkthrough of the board.">
+<meta name="claude:search" content="Portfolio preview of an electrical engineering student: a dark hero with a slowly turning 3D model of a motor controller board, then a warm off-white page with a projects grid, an about section with a portrait, a hobbies section and contact details. The motor controller project opens its own page with a scroll-driven 3D walkthrough of the board.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./site.css">
@@ -28,12 +28,12 @@
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body class="home">
 <canvas id="gl" data-mode="hero" aria-label="3D illustration of a motor controller board, slowly turning" role="img"></canvas>
 
 <nav id="nav"><div class="wrap">
 <a class="mark" href="#top">Harshal Gawande</a>
-<a class="l" href="#projects">Projects</a><a class="l" href="#about">About</a><a class="l" href="#rtf">Robo-Tech Forum</a><a class="l" href="#hobbies">Hobbies</a>
+<a class="l" href="#projects">Projects</a><a class="l" href="#about">About</a><a class="l" href="./rtf.html">Robo-Tech Forum</a><a class="l" href="#hobbies">Hobbies</a>
 <a class="cta" href="#contact">Contact</a>
 </div></nav>
 
@@ -76,27 +76,28 @@
 <img class="thumb" src="./img/lf-robot-s.jpg" alt="The line follower robot: acrylic chassis, two wheels, an orange LiPo and an eight-sensor array" width="800" height="800" loading="lazy">
 <span class="num">03 Robot</span>
 <h3>PID line follower</h3>
-<p>A line-following robot steered by a PID loop. First place at Guideline X, GCOE Jalgaon.</p>
-<span class="meta"><span>Year <span class="tbv">TBV</span></span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
+<p>A line-following robot steered by a PID loop. First place at Guideline X, Tech-Carvaan 2025, GCOE Jalgaon.</p>
+<span class="meta"><span>2025</span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
 </a>
-<div class="proj rv">
+<a class="proj rv" href="./holonomic.html">
 <span class="num">04 Robot</span>
 <h3>Three-wheel holonomic robot</h3>
-<p>A three-wheel holonomic base that can drive in any direction without turning first.</p>
-<span class="meta"><span>Year <span class="tbv">TBV</span></span><span class="soon">Page coming</span></span>
-</div>
-<div class="proj rv">
+<p>Three omni wheels set 120° apart, so the base can drive in any direction without turning first.</p>
+<span class="meta"><span>Year <span class="tbv">TBV</span></span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
+</a>
+<a class="proj rv" href="./rcboat.html">
 <span class="num">05 Competition build</span>
 <h3>RC airboat</h3>
-<p>A Depron hull under 300 mm, pushed by a 2205-class BLDC on 2S.</p>
-<span class="meta"><span>2026</span><span class="soon">Page coming</span></span>
-</div>
-<div class="proj rv">
+<p>A Depron hull under 300 mm, pushed by a 2205-class BLDC on 2S and steered with air rudders.</p>
+<span class="meta"><span>2026</span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
+</a>
+<a class="proj rv" href="./rtf.html#robocon">
+<img class="thumb" src="./img/rtf-team.jpg" alt="The Robo-Tech Forum team with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy" style="object-position:50% 40%">
 <span class="num">06 Club work</span>
 <h3>Robocon robots</h3>
 <p>Three seasons of DD Robocon with the Robo-Tech Forum electronics team.</p>
-<span class="meta"><span>2024 to 2026</span><span class="soon">Page coming</span></span>
-</div>
+<span class="meta"><span>2024 to 2026</span><span class="go">Open the page <span aria-hidden="true">→</span></span></span>
+</a>
 </div>
 </div></section>
 
@@ -119,19 +120,6 @@
 <div><strong>1st</strong><span>Guideline X line follower</span></div>
 </div>
 </div>
-</div></section>
-
-<section class="blk band" id="rtf"><div class="wrap club">
-<div class="rv"><h2>The Robo-Tech Forum</h2>
-<p>GCOE Amravati's robotics club. I've been on its electronics team since 2024, working on PCBs, motor drivers, battery systems and robot control hardware, and was student co-coordinator from August 2025 to August 2026.</p>
-<a class="btn" href="https://therobotechforum.in/">Visit the club's site <span aria-hidden="true">↗</span></a></div>
-<div class="figs rv">
-<div><strong>AIR 12</strong><span>DD Robocon 2025 national finals</span></div>
-<div><strong>AIR 1</strong><span>DD Robocon 2026, joint, Stages 1 and 2 (club result, my part <span class="tbv">TBV</span>)</span></div>
-<div><strong>1st</strong><span>Guideline X line follower, GCOE Jalgaon</span></div>
-<div><strong>3</strong><span>Robocon seasons, 2024 to 2026</span></div>
-</div>
-<figure class="team rv"><img src="./img/rtf-team.jpg" alt="The Robo-Tech Forum team in club jerseys with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy"><figcaption>The Robo-Tech Forum team with both robots at DD Robocon 2025</figcaption></figure>
 </div></section>
 
 <section class="blk" id="hobbies"><div class="wrap hob">

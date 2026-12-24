@@ -464,7 +464,8 @@ function frame() {
   }
   sample(pr);
   // on a tall phone screen the card sits low, so the board moves up instead of sideways
-  if (portrait) { tgt.oy = Math.abs(tgt.ox) > 0.05 ? 0.16 : 0.06; tgt.ox = 0; } else tgt.oy = 0;
+  // on the home page the phone layout keeps the top part of the screen for the board, so it sits higher and a little smaller
+  if (portrait) { tgt.oy = HERO ? 0.3 : Math.abs(tgt.ox) > 0.05 ? 0.16 : 0.06; tgt.ox = 0; } else tgt.oy = 0;
   const k = reduce ? 1 : 1 - Math.exp(-dt * 3.4);
   cur.p.lerp(tgt.p, k); cur.t.lerp(tgt.t, k);
   for (const n of ['e', 'ry', 'fl', 'ox', 'oy', 'glow']) cur[n] += (tgt[n] - cur[n]) * k;
@@ -527,7 +528,7 @@ function frame() {
 
   camera.position.copy(cur.p);
   if (!reduce && !HERO) { camera.position.x += Math.sin(t * 0.21) * 0.16; camera.position.y += Math.cos(t * 0.17) * 0.1; }
-  if (HERO) { camera.position.sub(cur.t).multiplyScalar(intro.zoom || 1).add(cur.t); camera.position.y += (window.scrollY / innerHeight) * 3; }
+  if (HERO) { camera.position.sub(cur.t).multiplyScalar((intro.zoom || 1) * (portrait ? 1.5 : 1)).add(cur.t); camera.position.y += (window.scrollY / innerHeight) * 3; }
   camera.lookAt(cur.t);
   renderer.render(scene, camera);
 }
