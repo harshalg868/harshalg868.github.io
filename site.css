@@ -200,3 +200,4 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
   .home .hint{display:none}
   .home .fade{margin-top:0;height:16vh}
 }
+.figs .tbv{display:inline;margin:0 0 0 4px}

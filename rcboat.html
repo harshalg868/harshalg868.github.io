@@ -185,7 +185,7 @@ function boatSide(g,x,y,s,ang,blur){ // side view, nose to the left
   const cv=document.getElementById('herocv'),g=cv.getContext('2d');
   const fit=()=>{const r=cv.getBoundingClientRect();cv.width=Math.max(300,r.width*devicePixelRatio|0);cv.height=Math.max(300,r.height*devicePixelRatio|0)};fit();addEventListener('resize',fit);
   const P=[...Array(70)].map(()=>[Math.random(),Math.random(),Math.random()]);
-  const loop=(ts)=>{const t=REDUCE?1:ts/1000,W=cv.width,H=cv.height,s=Math.min(W,H)/360,cx=W*(W>H?.58:.5),wy=H*(W>H?.62:.66);
+  const loop=(ts)=>{const t=REDUCE?1:ts/1000,W=cv.width,H=cv.height,s=Math.min(W,H)/360,cx=W*(W>H?.58:.47),wy=H*(W>H?.62:.66);
     g.clearRect(0,0,W,H);
     const gr=g.createLinearGradient(0,wy,0,H);gr.addColorStop(0,'rgba(46,106,168,.35)');gr.addColorStop(1,'rgba(46,106,168,0)');g.fillStyle=gr;g.fillRect(0,wy,W,H-wy);
     g.strokeStyle='rgba(140,190,230,.35)';g.lineWidth=1.5*devicePixelRatio;
@@ -195,7 +195,7 @@ function boatSide(g,x,y,s,ang,blur){ // side view, nose to the left
     P.forEach(p=>{p[0]+=REDUCE?0:.012;if(p[0]>1){p[0]=0;p[1]=Math.random()}const x=bx+78*s+p[0]*240*s,y=by-78*s+(p[1]-.5)*80*s*(1+p[0]*.6);g.strokeStyle='rgba(127,183,217,'+(.55*(1-p[0]))+')';g.lineWidth=2*devicePixelRatio;g.beginPath();g.moveTo(x,y);g.lineTo(x+22*s,y);g.stroke()});
     // spray from the bow
     g.fillStyle='rgba(220,235,245,.5)';for(let k=0;k<10;k++){const a=(t*3+k*.7)%1;g.beginPath();g.arc(bx-128*s-a*30*s,by-2*s-Math.sin(a*Math.PI)*12*s,(2+k%3)*s*(1-a),0,Math.PI*2);g.fill()}
-    boatSide(g,bx,by,s*1.1,t*40,true);
+    boatSide(g,bx,by,s*(W>H?1.1:.82),t*40,true);
     if(!REDUCE)requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
 { // chapter 2: throttle
