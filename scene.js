@@ -434,12 +434,17 @@ if (HERO) {
 }
 const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eul = new THREE.Euler(), right = new THREE.Vector3();
 addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-let W = 1, H = 1, portrait = false;
+let W = 1, H = 1, portrait = false, phoneHero = false;
 function resize() {
-  W = innerWidth; H = innerHeight; portrait = W < H * 0.9;
+  // home page on a phone held upright: the board gets its own box at the top of the screen, and the name sits below it
+  phoneHero = HERO && innerWidth <= 800 && innerWidth < innerHeight * 0.9;
+  W = innerWidth; H = phoneHero ? Math.round(innerHeight * 0.4) : innerHeight;
+  portrait = !phoneHero && W < H * 0.9;
+  canvas.style.height = phoneHero ? H + 'px' : '';
+  if (phoneHero) document.documentElement.style.setProperty('--boardh', H + 'px'); else document.documentElement.style.removeProperty('--boardh');
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
-  camera.fov = portrait ? 48 : 32;
+  camera.fov = phoneHero ? 42 : portrait ? 48 : 32;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -464,8 +469,8 @@ function frame() {
   }
   sample(pr);
   // on a tall phone screen the card sits low, so the board moves up instead of sideways
-  // on the home page the phone layout keeps the top part of the screen for the board, so it sits higher and a little smaller
-  if (portrait) { tgt.oy = HERO ? 0.3 : Math.abs(tgt.ox) > 0.05 ? 0.16 : 0.06; tgt.ox = 0; } else tgt.oy = 0;
+  if (phoneHero) { tgt.ox = 0; tgt.oy = 0; }
+  else if (portrait) { tgt.oy = Math.abs(tgt.ox) > 0.05 ? 0.16 : 0.06; tgt.ox = 0; } else tgt.oy = 0;
   const k = reduce ? 1 : 1 - Math.exp(-dt * 3.4);
   cur.p.lerp(tgt.p, k); cur.t.lerp(tgt.t, k);
   for (const n of ['e', 'ry', 'fl', 'ox', 'oy', 'glow']) cur[n] += (tgt[n] - cur[n]) * k;
@@ -528,7 +533,7 @@ function frame() {
 
   camera.position.copy(cur.p);
   if (!reduce && !HERO) { camera.position.x += Math.sin(t * 0.21) * 0.16; camera.position.y += Math.cos(t * 0.17) * 0.1; }
-  if (HERO) { camera.position.sub(cur.t).multiplyScalar((intro.zoom || 1) * (portrait ? 1.5 : 1)).add(cur.t); camera.position.y += (window.scrollY / innerHeight) * 3; }
+  if (HERO) { camera.position.sub(cur.t).multiplyScalar((intro.zoom || 1) * (phoneHero ? 1.12 : 1)).add(cur.t); camera.position.y += (window.scrollY / innerHeight) * 3; }
   camera.lookAt(cur.t);
   renderer.render(scene, camera);
 }

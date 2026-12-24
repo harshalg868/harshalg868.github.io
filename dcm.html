@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Project page for a DC motor driver prototype: a scroll-driven flyover of the real photo, part by part (battery, H-bridge MOSFETs, gate drivers, control board, OLED, motor), then a blog explaining brushed DC motors, MOSFET switching, flyback diodes, PWM, the H-bridge, dead time and bootstrap gate drive, with interactive animations, specs and references.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./blog.css">
+<link rel="stylesheet" href="./site.css?v=20261225a">
+<link rel="stylesheet" href="./blog.css?v=20261225a">
 <style>
 /* ---- photo flyover: the real prototype photo, panned and zoomed by scroll ---- */
 #stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
@@ -508,7 +508,7 @@
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span>Flyover built from a real photo of the prototype.</span></div></footer>
 </div>
 
-<script src="./site.js"></script>
+<script src="./site.js?v=20261225a"></script>
 <script>
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T);if(!REDUCE)requestAnimationFrame(loop)};

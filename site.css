@@ -189,15 +189,29 @@ nav.open .menu i{background:transparent}nav.open .menu i::before{transform:trans
   nav.open a.l:first-of-type{margin-top:12px}
 }
 
-/* phone hero: board in the top part of the screen, name and intro below it, nothing on top of each other */
+/* phone hero: the 3D board has its own box at the top (scene.js sizes it and sets --boardh); name and intro start below it */
 @media(max-width:800px) and (orientation:portrait){
-  .home .hero{align-items:flex-start;min-height:auto;padding:calc(38svh + 28px) 0 72px}
-  .home .hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0%,rgba(12,14,17,0) 30svh,rgba(12,14,17,.82) 42svh,rgba(12,14,17,.94) 100%)}
-  .home .hero h1{font-size:clamp(58px,17.5vw,96px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
-  .home .hero .intro-p{font-size:16.5px;line-height:1.6;padding:14px 16px 14px 18px;margin-top:22px;max-width:none}
-  .home .hero .acts{margin-top:24px}
+  .home .hero{align-items:flex-start;min-height:auto;padding:calc(var(--boardh,40svh) + 14px) 0 64px}
+  .home .hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--boardh,40svh) - 40px),rgba(12,14,17,.9) var(--boardh,40svh),#0c0e11 100%)}
+  .home .hero h1{font-size:clamp(54px,16.5vw,96px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
+  .home .hero .who{margin-bottom:14px}
+  .home .hero .intro-p{font-size:16.5px;line-height:1.6;padding:14px 16px 14px 18px;margin-top:20px;max-width:none}
+  .home .hero .acts{margin-top:22px}
   .home .hero .acts a{padding:11px 18px}
-  .home .hint{display:none}
-  .home .fade{margin-top:0;height:16vh}
+  .home .hint,.home .drag-hint{display:none}
+  .home .fade{margin-top:0;height:12vh}
+}
 }
 .figs .tbv{display:inline;margin:0 0 0 4px}
+
+/* phones: tighter sections, email on one line, stat tiles that wrap cleanly */
+@media(max-width:700px){
+  .blk{padding:72px 0}
+  .blk .lede{margin-bottom:32px}
+  .figs div{padding:20px 18px}
+}
+.lines .v{font-size:clamp(16px,4.7vw,30px);overflow-wrap:normal;word-break:normal}
+
+/* body text: justified, with hyphenation so narrow screens don't get wide gaps */
+.blk .lede,.proj p,.about-main p,.hero .sub,.hero .intro-p,.ch p,.ch li,.say p,.plain p,.next p,.card p,.hob-l span,.blk > .wrap > p{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
+.ch p.tag,.ch p.part,.blk p.num{text-align:left}
