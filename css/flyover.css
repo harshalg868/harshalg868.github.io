@@ -81,8 +81,10 @@ button.more:hover{color:#fff;border-color:#fff}
   .fly-hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--navh,68px) + 44px + clamp(180px,34svh,320px) - 30px),rgba(12,14,17,.9) calc(var(--navh,68px) + 44px + clamp(180px,34svh,320px) + 10px),#0c0e11 100%)}
   .fly-hero .back{margin-bottom:0}
   .fly-hero .hero-board{position:relative;inset:auto;height:clamp(180px,34svh,320px);margin:0 0 18px}
-  .fly-hero .fly-btn{top:auto;bottom:0;right:0;min-height:46px;padding:4px 16px 4px 4px;font-size:14px}
-  .fly-hero .fly-ic{width:38px;height:38px}
+  .fly-hero .fly-btn{top:auto;bottom:3px;right:0;min-height:38px;gap:9px;padding:3px 14px 3px 3px;font-size:13px}
+  .fly-hero .fly-btn::before{content:"";position:absolute;inset:-4px -2px}
+  .fly-hero .fly-ic{width:30px;height:30px}
+  .fly-hero .fly-ic svg{width:17px;height:17px}
   .fly-hero .who{margin-bottom:10px}
   .fly-hero h1{font-size:clamp(42px,13vw,72px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
   .fly-hero .sub{margin-top:16px}
