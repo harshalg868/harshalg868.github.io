@@ -1,0 +1,93 @@
+/* The flyover on bldc.html and dcm.html: a full-screen view, opened by the "Fly over" button (js/flyover.js).
+   Each .step is one screen. Its text card sits on solid glass, and the board or photo behind it moves to the other side.
+   Without JavaScript the cards simply sit in the page under the top section. */
+.js .flyover{display:none;position:fixed;inset:0;z-index:62}
+.js.fly-open{overflow:hidden}
+.js.fly-open .flyover{display:block;animation:flyin .35s var(--ease)}
+.js.fly-open #gl,.js.fly-open #stage{z-index:61;animation:flyin .35s var(--ease)}
+.js.fly-open #gl{background:radial-gradient(ellipse at 60% 40%,var(--dark2),var(--dark))}
+@keyframes flyin{from{opacity:0}}
+.flyover{position:relative;z-index:2}
+.fly-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:none}
+.fly-scroll::-webkit-scrollbar{display:none}
+html:not(.js) .fly-scroll{position:static}
+.js .flyover .step{min-height:100%}
+.fly-x{position:fixed;top:18px;right:18px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(12,14,17,.82);color:#f4f5f6;font:500 14.5px var(--body);cursor:pointer;transition:background-color .2s,color .2s}
+.fly-x:hover{background:#f4f5f6;color:#0c0e11}
+.fly-x:focus-visible,.fly-acts .more:focus-visible,.card .more:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+html:not(.js) .fly-x,html:not(.js) .flyover [data-fly-close]{display:none}
+.fly-end{align-items:flex-end;padding-bottom:9vh}
+.fly-end .card{margin:0 auto}
+.fly-acts{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.fly-acts .more{margin-top:4px}
+button.more{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.25);padding:0;font:inherit;font-size:14px;color:#cfd5db;cursor:pointer}
+button.more:hover{color:#fff;border-color:#fff}
+.noscene .fly-scroll{background:radial-gradient(ellipse at 60% 40%,var(--dark2),var(--dark))}
+@media(prefers-reduced-motion:reduce){.js.fly-open .flyover,.js.fly-open #gl,.js.fly-open #stage{animation:none}}
+@media(max-width:800px){.fly-x{top:12px;right:12px;padding:9px 15px}}
+.step{min-height:100vh;display:flex;align-items:center;pointer-events:none}
+.step .wrap{width:100%}
+.card{max-width:440px;pointer-events:auto;padding:28px 28px 24px;border-radius:20px;
+  background:rgba(11,13,16,.84);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.85);
+  transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.js .card{opacity:0;transform:translateY(24px)}
+.js .card.on{opacity:1;transform:none}
+.step.r .card{margin-left:auto}
+.idx{font:500 12.5px var(--mono);color:var(--acc);letter-spacing:.02em}
+.card h2{font:400 clamp(32px,3.5vw,46px)/1.04 var(--serif);letter-spacing:-.01em;margin:10px 0 14px;color:#fff}
+.card p{margin:0 0 18px;color:#d3d8de;font-size:16.5px;line-height:1.62}
+.card b{color:#fff;font-weight:600}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--dark-rule);border:1px solid var(--dark-rule);border-radius:12px;overflow:hidden;margin:0}
+.spec div{background:#14171b;padding:10px 14px}
+.spec dt{font-size:12.5px;color:#9aa3ad}.spec dd{margin:2px 0 0;font:400 14px var(--mono);color:#eef0f2}
+.card .tbv,.spec .tbv{color:var(--acc)}
+.card .more{display:inline-block;margin-top:14px;font-size:14px;color:#cfd5db;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25)}
+.card .more:hover{color:#fff;border-color:#fff}
+.noscene .card{opacity:1!important;transform:none!important}
+.prog{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px;transition:opacity .4s}
+.prog i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:background-color .4s,transform .4s var(--ease)}
+.prog i.on{background:var(--acc);transform:scale(1.5)}
+.prog.off{opacity:0}
+@media(max-width:800px){
+  .step{align-items:flex-end;padding-bottom:7vh}
+  .card,.step.r .card{max-width:none;margin:0;padding:22px 20px 20px}
+  .card p{font-size:15.5px}
+  .prog{display:none}
+}
+
+@media(prefers-reduced-motion:reduce){.card{opacity:1!important;transform:none!important}}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+
+/* the Fly over button: a pill that rests at the edge of the board in the top section, apart from the two page buttons */
+.fly-btn{position:absolute;z-index:3;right:clamp(24px,7vw,120px);bottom:15vh;pointer-events:auto;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:6px 20px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(12,14,17,.74);color:#f4f5f6;font:500 15px var(--body);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
+.fly-btn:hover{background:#f4f5f6;color:#0c0e11;border-color:#f4f5f6}
+.fly-ic{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#f4f5f6;color:#0c0e11;transition:background-color .2s,color .2s}
+.fly-btn:hover .fly-ic{background:#0c0e11;color:#f4f5f6}
+.fly-ic svg{width:22px;height:22px}
+.fly-ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #f4f5f6;opacity:0;animation:flyping 1.8s var(--ease) 1.4s 1 both}
+@keyframes flyping{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+@media(prefers-reduced-motion:reduce){.fly-ic::after{animation:none}}
+/* the page fade starts below the top section, so the top keeps its dark background and the Fly over button stays clear */
+.flyover + .fade{margin-top:0}
+
+/* the top section of a page with a flyover. On a laptop the Fly over button rests at the board's edge, bottom right.
+   On a phone held upright the section stacks in clear zones: top bar, "All projects", the board with its button
+   under it (scene.js and dcm.js centre the board or photo on .hero-board), then the title, a short intro and the buttons. */
+.hero-board{position:absolute;inset:0;pointer-events:none}
+@media(max-width:800px) and (orientation:portrait){
+  .fly-hero{align-items:flex-start;min-height:auto;padding:calc(var(--navh,68px) + 2px) 0 44px}
+  .fly-hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--navh,68px) + 44px + clamp(180px,34svh,320px) - 30px),rgba(12,14,17,.9) calc(var(--navh,68px) + 44px + clamp(180px,34svh,320px) + 10px),#0c0e11 100%)}
+  .fly-hero .back{margin-bottom:0}
+  .fly-hero .hero-board{position:relative;inset:auto;height:clamp(180px,34svh,320px);margin:0 0 18px}
+  .fly-hero .fly-btn{top:auto;bottom:0;right:0;min-height:46px;padding:4px 16px 4px 4px;font-size:14px}
+  .fly-hero .fly-ic{width:38px;height:38px}
+  .fly-hero .who{margin-bottom:10px}
+  .fly-hero h1{font-size:clamp(42px,13vw,72px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
+  .fly-hero .sub{margin-top:16px}
+  .fly-hero .sub-more{display:none}
+  .fly-hero .acts{margin-top:20px;gap:10px}
+  .fly-hero .acts a{padding:11px 16px;font-size:14px;min-height:44px}
+  .fly-hero .hint{display:none}
+}

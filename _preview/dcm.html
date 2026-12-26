@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC motor driver, Harshal Gawande</title>
+<meta name="description" content="A single-channel DC motor driver: an H-bridge with four N-channel MOSFETs and its own control board, with photos, a test video and how it works.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harshal Gawande">
+<meta property="og:title" content="DC motor driver, Harshal Gawande">
+<meta property="og:description" content="A single-channel DC motor driver: an H-bridge with four N-channel MOSFETs and its own control board, with photos, a test video and how it works.">
+<meta property="og:url" content="https://harshalg868.github.io/dcm.html">
+<meta property="og:image" content="https://harshalg868.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Harshal Gawande, electrical engineer, beside a render of his BLDC motor controller board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Project page for a DC motor driver prototype: a scroll-driven flyover of the real photo, part by part (battery, H-bridge MOSFETs, gate drivers, control board, OLED, motor), then a blog explaining brushed DC motors, MOSFET switching, flyback diodes, PWM, the H-bridge, dead time and bootstrap gate drive, with interactive animations, specs and references.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/site.css?v=20261227a">
+<link rel="stylesheet" href="./css/blog.css?v=20261227a">
+<link rel="stylesheet" href="./css/flyover.css?v=20261227b">
+<link rel="stylesheet" href="./css/pages/dcm.css?v=20261227a">
+<script>document.documentElement.classList.add('js','scene-ready')</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><div id="ph"><img src="../img/dcm-1.jpg" alt="" width="2400" height="1659"></div><div id="spot"></div><div id="ring"></div></div>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="./index.html">Harshal Gawande</a>
+<a class="l" href="./index.html#projects">Projects</a><a class="l" href="#theory">Blog</a><a class="l" href="./index.html#about">About</a><a class="l" href="./rtf.html">Robo-Tech Forum</a>
+<a class="cta" href="./index.html#contact">Contact</a>
+</div></nav>
+
+<header class="hero fly-hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<a class="back" href="./index.html#projects">← All projects</a>
+<div class="hero-board"><a class="fly-btn" href="#fly"><span class="fly-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="10" ry="4.3"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="19.6" cy="9.3" r="1.5" fill="currentColor" stroke="none"/></svg></span><span>Fly over the prototype</span></a></div>
+<p class="who">Minor project</p>
+<h1>DC motor<br><em>driver</em></h1>
+<p class="sub">A single-channel H-bridge with four N-channel MOSFETs, a gate driver and its own control board with an OLED and buttons.<span class="sub-more"> Fly over the real prototype part by part, or scroll on to the blog to learn how a DC motor is driven from zero.</span></p>
+<div class="acts"><a class="pri" href="#build">See the prototype</a><a href="#theory">Read the blog ↓</a></div>
+</div>
+</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="flyover" id="fly" role="dialog" aria-modal="true" aria-labelledby="fly-t">
+<div class="fly-scroll" tabindex="-1">
+<button class="fly-x" type="button" data-fly-close>Close <span aria-hidden="true">✕</span></button>
+<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<section class="step" data-i="0"><div class="wrap"><div class="card">
+<span class="idx">Flyover</span><h2 id="fly-t">Fly over the DC motor driver.</h2>
+<p>Scroll, swipe or use the arrow keys to move around the real prototype, one part at a time. Close it whenever you like to go back to the page.</p>
+</div></div></section>
+<section class="step r" data-i="1"><div class="wrap"><div class="card">
+<span class="idx">A · Why I built it</span><h2>My first step into power electronics.</h2>
+<p>Ready-made boards like the L298N work, but they hide everything and waste a lot of power as heat. I wanted to build the switching stage myself, with MOSFETs, and understand every part of it.</p>
+<p>This driver came before the <b>BLDC controller</b>. The same ideas, a MOSFET pair and a gate driver, became one leg of that board's three-phase inverter.</p>
+</div></div></section>
+
+<section class="step" data-i="2"><div class="wrap"><div class="card">
+<span class="idx">B · The need</span><h2>A microcontroller pin can't run a motor.</h2>
+<p>A microcontroller pin gives about <b>20 mA</b> at 5 V. Even a small DC motor wants hundreds of milliamps, and amps when it starts or stalls.</p>
+<p>So the pin only gives the <b>order</b>. A power stage between the battery and the motor does the heavy lifting, switching amps on and off thousands of times a second.</p>
+</div></div></section>
+
+<section class="step r" data-i="3"><div class="wrap"><div class="card">
+<span class="idx">C · More than a switch</span><h2>Four switches: forward, reverse, brake.</h2>
+<p>One MOSFET can turn a motor on and off, in one direction. Four MOSFETs in an <b>H-bridge</b> can also reverse it and brake it, by choosing which two are on.</p>
+<svg class="mini" viewBox="0 0 360 170" role="img" aria-label="H-bridge with the top-left and bottom-right switches on and current flowing through the motor">
+<path class="w" d="M40 20H320M40 150H320M90 20V150M270 20V150M90 85H150M210 85H270"/>
+<rect class="sw on" x="74" y="32" width="32" height="34" rx="6"/><rect class="sw" x="74" y="104" width="32" height="34" rx="6"/>
+<rect class="sw" x="254" y="32" width="32" height="34" rx="6"/><rect class="sw on" x="254" y="104" width="32" height="34" rx="6"/>
+<circle cx="180" cy="85" r="28" fill="#14171b" stroke="#9aa3ad" stroke-width="2"/><text x="180" y="89" text-anchor="middle" style="fill:#eef0f2;font-size:14px">M</text>
+<path class="cur" d="M40 20H90V85H152M208 85H270V150H40"/>
+<text x="20" y="24">+</text><text x="20" y="154">−</text>
+</svg>
+</div></div></section>
+
+<section class="step r" data-i="4"><div class="wrap"><div class="card">
+<span class="idx">01 · Power in</span><h2>A Li-ion pack with its own protection.</h2>
+<p>The motor runs from a <b>Li-ion battery pack</b> with a BMS board on it, which stops the cells from being overcharged, over-discharged or shorted.</p>
+<p>The battery wires land on the yellow <b>screw terminal block</b> of the power board. The LED next to it lights when the board is powered and changes between green and yellow as the MOSFETs switch; it shows yellow in this photo.</p>
+<dl class="spec"><div><dt>Battery</dt><dd>Li-ion with BMS</dd></div><div><dt>Connection</dt><dd>Screw terminals</dd></div></dl>
+</div></div></section>
+
+<section class="step" data-i="5"><div class="wrap"><div class="card">
+<span class="idx">02 · The H-bridge</span><h2>Four N-channel MOSFETs.</h2>
+<p>The four <b>TO-220 MOSFETs</b> along the top edge are the H-bridge. Two connect the motor's wires to the battery, two connect them to ground.</p>
+<p>N-channel MOSFETs are used for all four because they switch with less resistance and less heat than P-channel parts of the same size.</p>
+<dl class="spec"><div><dt>Switches</dt><dd>4 × N-channel</dd></div><div><dt>Package</dt><dd>TO-220 × 4</dd></div></dl>
+</div></div></section>
+
+<section class="step r" data-i="6"><div class="wrap"><div class="card">
+<span class="idx">03 · Gate drive</span><h2>The chips that switch the switches.</h2>
+<p>A MOSFET needs about <b>10 V on its gate</b> to turn fully on, more than a 5 V microcontroller gives. The DIP <b>gate driver ICs</b> take the logic signal and drive the gates hard and fast.</p>
+<p>For the two top MOSFETs, the driver also lifts the gate above the battery voltage, using a bootstrap capacitor. Chapter 8 explains how.</p>
+<dl class="spec"><div><dt>Driver ICs</dt><dd>DIP package</dd></div><div><dt>High side</dt><dd>Bootstrap</dd></div></dl>
+</div></div></section>
+
+<section class="step" data-i="7"><div class="wrap"><div class="card">
+<span class="idx">04 · Control board</span><h2>Its own brain.</h2>
+<p>The second board is the controller: a <b>28-pin microcontroller</b>, a voltage regulator with its capacitors, three <b>push buttons</b> and a green power LED.</p>
+<p>It reads the buttons, sets the speed and direction, and sends the PWM and direction signals to the power board over a few wires.</p>
+<dl class="spec"><div><dt>Controller</dt><dd>28-pin MCU</dd></div><div><dt>Inputs</dt><dd>3 buttons</dd></div></dl>
+</div></div></section>
+
+<section class="step r" data-i="8"><div class="wrap"><div class="card">
+<span class="idx">05 · The display</span><h2>Mode, speed and an emergency stop.</h2>
+<p>The <b>OLED screen</b> shows the state live. In this photo it reads <b>MOTOR CTRL · RUNNING</b>, mode <b>FWD</b> and speed <b>47% (120)</b>.</p>
+<p>The 120 is the PWM value out of 255: 120 ÷ 255 is 47%. The bottom line is ready to show <b>EMERGENCY STOP</b>.</p>
+<dl class="spec"><div><dt>Display</dt><dd>OLED, I²C</dd></div><div><dt>Speed shown</dt><dd>% and PWM value</dd></div></dl>
+</div></div></section>
+
+<section class="step" data-i="9"><div class="wrap"><div class="card">
+<span class="idx">06 · The motor</span><h2>A small brushed DC motor.</h2>
+<p>The test motor is a small <b>brushed DC motor</b>, the kind found in toys. Its two wires go to the H-bridge outputs.</p>
+<p>Swap which side is on and the shaft turns the other way. Change the PWM and the speed changes. That is the whole job of this driver.</p>
+<dl class="spec"><div><dt>Motor</dt><dd>Brushed DC</dd></div><div><dt>Control</dt><dd>Speed + direction</dd></div></dl>
+</div></div></section>
+<section class="step fly-end" data-i="10"><div class="wrap"><div class="card">
+<span class="idx">End of the flyover</span><h2>That is the whole prototype.</h2>
+<p>The blog explains every part you just saw, starting from zero.</p>
+<div class="fly-acts"><a class="more" href="#theory">Read the blog ↓</a><button class="more" type="button" data-fly-close>Back to the page</button></div>
+</div></div></section>
+</div>
+</div>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="why"><div class="wrap th">
+<div class="rv"><p class="num">The project</p><h3>Why I built it</h3></div>
+<div class="rv">
+<p>Ready-made boards like the L298N work, but they hide everything and waste a lot of power as heat. I wanted to build the switching stage myself, with MOSFETs, and understand every part of it.</p>
+<p>This driver came before my <a href="./bldc.html">BLDC controller</a>. The same ideas, a MOSFET pair and a gate driver, became one leg of that board's three-phase inverter.</p>
+</div>
+</div></section>
+
+<section class="blk" id="theory"><div class="wrap">
+<p class="num rv">The blog</p>
+<h2 class="rv">DC motors and my driver, explained from zero</h2>
+<p class="lede rv">No electronics background needed. We start with how a DC motor turns, see why it needs a power switch, learn how to change its speed and direction, and only then look at my own driver. Every chapter has a "plain words" box if the details get heavy.</p>
+<div class="blog">
+<aside class="side"><div class="toc2" role="navigation" aria-label="Chapters"><p class="toc-h">In this blog <span id="readpct">0%</span></p><div class="bar"><i id="readbar"></i></div>
+<p class="lv b">Part 1 · The motor</p><a href="#d-motor">1. How a DC motor turns</a><a href="#d-speed">2. Speed, torque, back-EMF</a>
+<p class="lv c">Part 2 · Switching it</p><a href="#d-mosfet">3. Why a MOSFET</a><a href="#d-low">4. One MOSFET, one way</a><a href="#d-pwm">5. Speed with PWM</a>
+<p class="lv t">Part 3 · Both directions</p><a href="#d-hb">6. The H-bridge</a><a href="#d-dead">7. Shoot-through, dead time</a><a href="#d-boot">8. Driving the top MOSFETs</a>
+<p class="lv s">Part 4 · My driver</p><a href="#d-power">9. The power board</a><a href="#d-ctrl">10. The control board</a><a href="#d-next">11. From here to BLDC</a><a href="#d-minute">12. The one-minute version</a>
+<p class="lv">More</p><a href="#build">The build</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
+</div></aside>
+<div class="post">
+
+<p class="part rv b">Part 1 · The motor</p>
+
+<article class="ch rv" id="d-motor">
+<p class="tag b">Chapter 1 · Basic</p>
+<h3>How a DC motor turns</h3>
+<p>A brushed DC motor has two fixed <strong>permanent magnets</strong> on the outside and a <strong>coil</strong> on the shaft in the middle. When current flows through the coil, it becomes an electromagnet and is pushed round by the magnets.</p>
+<p>There is a catch. After half a turn, the push would reverse and the coil would stop. So the shaft carries a split copper ring, the <strong>commutator</strong>, with two carbon <strong>brushes</strong> pressing on it. Every half turn, the brushes touch the other half of the ring, and the current in the coil flips. The push always points the same way round, and the motor keeps spinning.<a class="ref" href="#r1">[1]</a></p>
+<figure class="fig"><canvas id="dcmot" width="960" height="460" role="img" aria-label="Animated brushed DC motor: a coil spins between a north and a south magnet, and the commutator flips its current every half turn"></canvas><figcaption id="dcmotcap">The coil's colour shows its current direction. Watch it flip as the commutator gap passes the brushes.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>The brushes are a built-in switch. Every half turn they flip the current in the coil, so the magnets keep pushing it the same way round.</p></div>
+</article>
+
+<article class="ch rv" id="d-speed">
+<p class="tag b">Chapter 2 · Basic</p>
+<h3>Speed, torque and back-EMF</h3>
+<p>A spinning motor is also a generator. Its coil cuts through the magnets' field and makes a voltage of its own, the <strong>back-EMF</strong>, which pushes against the battery. The faster it spins, the bigger the back-EMF.</p>
+<p>That gives three simple rules that explain almost everything a DC motor does:<a class="ref" href="#r1">[1]</a></p>
+<div class="eq">V = I·R + E &nbsp;&nbsp; E = Kₑ·ω &nbsp;&nbsp; T = Kₜ·I</div>
+<ul>
+<li><strong>Voltage sets the speed.</strong> With no load, the motor speeds up until its back-EMF almost equals the battery voltage.</li>
+<li><strong>Load sets the current.</strong> Torque comes from current, so a harder load pulls more current and slows the motor a little.</li>
+<li><strong>A stalled motor draws the most current.</strong> At zero speed there is no back-EMF, so only the coil's small resistance limits the current: I = V ÷ R. This is the moment that burns drivers.</li>
+</ul>
+<figure class="fig"><svg id="spdsvg" viewBox="0 0 720 300" role="img" aria-label="Speed against load torque for the chosen voltage, with the operating point marked">
+<path d="M70 30V260H690" fill="none" stroke="var(--rule-strong)" stroke-width="1.4"/>
+<text x="70" y="22" font-size="13" fill="var(--mut)">speed (rpm)</text><text x="690" y="285" font-size="13" fill="var(--mut)" text-anchor="end">load torque (mN·m)</text>
+<path id="spdline" fill="none" stroke="#2e6aa8" stroke-width="3" d=""/><path id="spdcur" fill="none" stroke="#c9772f" stroke-width="2.4" stroke-dasharray="6 6" d=""/>
+<circle id="spddot" r="8" fill="#c9772f" stroke="#fff" stroke-width="2.5"/>
+<text id="spdlab" font-size="13" font-weight="600" fill="var(--ink)"></text>
+<g font-size="12.5" fill="var(--mut)"><rect x="470" y="28" width="14" height="4" fill="#2e6aa8"/><text x="490" y="34">speed</text><rect x="560" y="28" width="14" height="4" fill="#c9772f"/><text x="580" y="34">current</text></g>
+</svg>
+<div class="ctl"><label for="vin">Voltage</label><input type="range" id="vin" min="1" max="12" step="0.5" value="6"><output id="vino"></output></div>
+<div class="ctl"><label for="load">Load</label><input type="range" id="load" min="0" max="30" step="0.5" value="4"><output id="loado"></output></div>
+<figcaption>Example numbers for a small toy-size motor (R = 2.2 Ω, Kₑ = 0.0055 V·s/rad), not measured. Push the load to the end of the blue line and the motor stalls.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>More volts, more speed. More load, more current. Hold the shaft still and the current shoots up, so a good driver must survive a stalled motor.</p></div>
+</article>
+
+<p class="part rv c">Part 2 · Switching it</p>
+
+<article class="ch rv" id="d-mosfet">
+<p class="tag c">Chapter 3 · Core</p>
+<h3>Why a MOSFET, and not a relay or a transistor</h3>
+<p>We need a switch that a microcontroller can control, that carries amps, and that can turn on and off thousands of times a second to set the speed. Three common choices:</p>
+<div class="cmp"><table>
+<thead><tr><th></th><th>Relay</th><th>Bipolar transistor (L298)</th><th>MOSFET</th></tr></thead>
+<tbody>
+<tr><th>Speed control</th><td>No, on or off only</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>Switching speed</th><td>Milliseconds, and it clicks</td><td>Fast</td><td>Very fast</td></tr>
+<tr><th>Heat at 2 A</th><td>Low, but contacts wear out</td><td>High: a drop of about 2 V or more across the chip<a class="ref" href="#r3">[3]</a></td><td>Very low: on-resistance of a few milliohms</td></tr>
+<tr><th>How it's driven</th><td>Coil current</td><td>Base current</td><td>Gate voltage, almost no current</td></tr>
+</tbody></table></div>
+<p>A worked example: at 2 A, a 2 V drop wastes <strong>4 W</strong> as heat. Two MOSFETs with, say, 20 mΩ each waste 2² × 0.04 = <strong>0.16 W</strong>. That is why a MOSFET driver stays cool where an L298 module needs a big heat sink.</p>
+<div class="plain"><b>In plain words</b><p>A MOSFET is a tap for electricity. A small voltage on its gate opens it almost fully, so very little power is lost in it, and it can open and close thousands of times a second.</p></div>
+</article>
+
+<article class="ch rv" id="d-low">
+<p class="tag c">Chapter 4 · Core</p>
+<h3>One MOSFET, one direction</h3>
+<p>The simplest driver is one N-channel MOSFET between the motor and ground, the <strong>low-side switch</strong>. Gate high: current flows from the battery, through the motor and the MOSFET, to ground. Gate low: the motor stops being driven.</p>
+<p>A motor coil is an <strong>inductor</strong>, and an inductor's current can't stop instantly. When the MOSFET turns off, the coil forces its current to keep flowing and the voltage jumps as high as needed to do it, easily enough to destroy the MOSFET. A <strong>flyback diode</strong> across the motor gives that current a safe path back round the coil, where it dies away.<a class="ref" href="#r5">[5]</a></p>
+<figure class="fig ls"><svg viewBox="0 0 720 330" role="img" aria-label="Low-side MOSFET switch with a flyback diode, showing the current path when the MOSFET is on and when it is off">
+<g fill="none" stroke="var(--ink)" stroke-width="2.4"><path d="M120 40H400V80M400 170V200M400 250V290H120"/><path d="M120 40V130M120 200V290"/><path d="M500 40H400M500 40V95M500 155V200H400"/></g>
+<g stroke="var(--ink)" stroke-width="2.4"><path d="M100 130H140M108 145H132M100 160H140M108 175H132" /><path d="M120 175V200" fill="none"/></g>
+<text x="64" y="160" font-size="14" fill="var(--mut)">battery</text>
+<rect x="360" y="80" width="80" height="90" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="2.4"/><text x="400" y="131" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">M</text>
+<path d="M482 120L518 120L500 95Z M482 95H518" fill="var(--ink)" stroke="var(--ink)" stroke-width="2"/><path d="M500 120V155" stroke="var(--ink)" stroke-width="2.4"/>
+<text x="530" y="118" font-size="14" fill="var(--mut)">flyback diode</text>
+<rect x="374" y="200" width="52" height="50" rx="8" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2"/><text x="400" y="230" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">FET</text>
+<path d="M300 225H374" stroke="#3d7fc0" stroke-width="2.4"/><text x="210" y="229" font-size="14" fill="#2e6aa8">gate signal</text>
+<g class="phA"><path class="flow" d="M120 40H400V290H120V40" fill="none" stroke="#c9772f" stroke-width="5" stroke-linecap="round"/><text x="560" y="250" font-size="16" font-weight="600" fill="#a35a1a">MOSFET on</text><text x="560" y="272" font-size="13.5" fill="var(--mut)">battery drives the motor</text></g>
+<g class="phB"><path class="flow" d="M400 170V200H500V40H400V80" fill="none" stroke="#7a4fb3" stroke-width="5" stroke-linecap="round"/><text x="560" y="250" font-size="16" font-weight="600" fill="#7a4fb3">MOSFET off</text><text x="560" y="272" font-size="13.5" fill="var(--mut)">coil current loops via the diode</text></g>
+</svg><figcaption>Every 3 seconds the MOSFET switches. When it is off, the coil's current keeps flowing, but safely through the diode.</figcaption></figure>
+<p>This is where my minor project started: a single-channel N-MOSFET switch. One switch can control speed, but not direction. For that, we need Part 3.</p>
+<div class="plain"><b>In plain words</b><p>A spinning motor is like flowing water: shut the tap suddenly and you get a hammer blow. The diode is a bypass pipe that lets that last bit of current flow round safely.</p></div>
+</article>
+
+<article class="ch rv" id="d-pwm">
+<p class="tag c">Chapter 5 · Core</p>
+<h3>Speed with PWM</h3>
+<p>To run the motor at half speed, we don't make half the voltage. We switch the full battery voltage on and off very fast and change the share of time it is on, the <strong>duty cycle</strong>. This is <strong>pulse-width modulation</strong>, PWM.</p>
+<p>The motor's coil and the shaft's weight smooth the pulses, so the motor feels the <strong>average</strong>: 47% on-time gives about 47% of the battery voltage.</p>
+<figure class="fig"><div class="seg" role="tablist" aria-label="PWM frequency"><button class="on" data-f="0">Slow PWM, about 490 Hz</button><button data-f="1">Fast PWM, about 20 kHz</button></div>
+<svg id="pwm2" viewBox="0 0 720 300" role="img" aria-label="PWM voltage pulses and the motor current they produce">
+<text x="20" y="30" font-size="13" fill="var(--mut)">voltage</text><text x="20" y="190" font-size="13" fill="var(--mut)">current</text>
+<path d="M80 120H700M80 270H700" stroke="var(--rule)" stroke-width="1"/>
+<path id="pw2v" fill="none" stroke="#3d7fc0" stroke-width="2.4"/><path id="pw2i" fill="none" stroke="#c9772f" stroke-width="2.6"/>
+<line id="pw2a" x1="80" x2="700" stroke="#1a1a18" stroke-width="1.4" stroke-dasharray="6 5"/><text id="pw2al" x="700" text-anchor="end" font-size="12.5" fill="var(--ink)">average</text>
+</svg>
+<div class="ctl"><label for="duty2">Duty</label><input type="range" id="duty2" min="0" max="100" value="47"><output id="duty2o"></output></div>
+<figcaption id="pw2cap"></figcaption></figure>
+<p>On an Arduino Uno, <code>analogWrite()</code> takes a value from 0 to 255 and makes PWM at about 490 Hz, or about 980 Hz on pins 5 and 6.<a class="ref" href="#r6">[6]</a> That is why my OLED shows <strong>47% (120)</strong>: 120 out of 255. At those frequencies the motor can whine. Above about 20 kHz the whine is out of hearing and the current is smoother, but the MOSFETs switch more often and lose a little more power each time.</p>
+<div class="plain"><b>In plain words</b><p>PWM is like flicking a light on and off so fast that it looks dimmed. The motor can't follow each flick, so it runs at the average.</p></div>
+</article>
+
+<p class="part rv t">Part 3 · Both directions</p>
+
+<article class="ch rv" id="d-hb">
+<p class="tag t">Chapter 6 · Core</p>
+<h3>The H-bridge</h3>
+<p>To reverse a DC motor, swap its two wires. An <strong>H-bridge</strong> does that with four switches, arranged like the letter H with the motor across the middle. Turn on one top switch and the opposite bottom switch, and current flows one way. Turn on the other pair, and it flows the other way.<a class="ref" href="#r2">[2]</a></p>
+<figure class="fig"><div class="modes" id="hbm"><button class="on" data-m="fwd">Forward</button><button data-m="rev">Reverse</button><button data-m="brk">Brake</button><button data-m="cst">Coast</button><button class="danger" data-m="st">Shoot-through</button></div>
+<svg class="hb" viewBox="0 0 720 420" role="img" aria-label="Interactive H-bridge showing which switches are on and where the current flows">
+<path class="rail" d="M80 50H600M80 370H600M200 50V90M200 170V250M200 330V370M520 50V90M520 170V250M520 330V370M200 210H320M400 210H520M80 50V170M80 250V370"/>
+<g stroke="var(--ink)" stroke-width="2.4"><path d="M60 170H100M68 185H92M60 200H100M68 215H92M60 230H100M68 245H92"/></g>
+<text class="lab" x="20" y="214">battery</text><text class="big" x="98" y="44">+</text><text class="big" x="98" y="392">−</text>
+<g class="sw" id="q1"><rect x="168" y="90" width="64" height="80" rx="12"/><text x="200" y="135" text-anchor="middle">Q1</text></g>
+<g class="sw" id="q2"><rect x="168" y="250" width="64" height="80" rx="12"/><text x="200" y="295" text-anchor="middle">Q2</text></g>
+<g class="sw" id="q3"><rect x="488" y="90" width="64" height="80" rx="12"/><text x="520" y="135" text-anchor="middle">Q3</text></g>
+<g class="sw" id="q4"><rect x="488" y="250" width="64" height="80" rx="12"/><text x="520" y="295" text-anchor="middle">Q4</text></g>
+<circle class="mot" cx="360" cy="210" r="40"/><text class="big" x="360" y="216" text-anchor="middle">M</text>
+<g class="spin cw" id="hbspin"><path d="M360 156a54 54 0 0 1 50 34" fill="none" stroke="#2e6aa8" stroke-width="3"/><path d="M404 182l10 12 4-15z" fill="#2e6aa8"/></g>
+<path class="cur" id="hbcur" d=""/>
+<text class="lab" x="236" y="200">A</text><text class="lab" x="474" y="200">B</text>
+</svg>
+<figcaption id="hbcap"></figcaption></figure>
+<div class="cmp"><table id="hbt">
+<thead><tr><th>Mode</th><th>Switches on</th><th>What the motor does</th></tr></thead>
+<tbody>
+<tr data-m="fwd"><th>Forward</th><td>Q1 + Q4</td><td>Current A → B, turns one way</td></tr>
+<tr data-m="rev"><th>Reverse</th><td>Q3 + Q2</td><td>Current B → A, turns the other way</td></tr>
+<tr data-m="brk"><th>Brake</th><td>Q2 + Q4</td><td>Both wires to ground: the motor's own back-EMF drives a current that stops it fast</td></tr>
+<tr data-m="cst"><th>Coast</th><td>None</td><td>Disconnected: the motor slows down on its own</td></tr>
+<tr data-m="st"><th>Shoot-through</th><td>Q1 + Q2 (or Q3 + Q4)</td><td>Never allowed: a dead short across the battery</td></tr>
+</tbody></table></div>
+<p>Texas Instruments' DRV8871, a ready-made H-bridge chip, uses exactly these modes: forward, reverse, brake with both low sides on, and coast with everything off.<a class="ref" href="#r2">[2]</a></p>
+<div class="plain"><b>In plain words</b><p>Four switches, two at a time. Pick a diagonal pair to choose the direction, both bottom switches to brake, and never both switches on the same side.</p></div>
+</article>
+
+<article class="ch rv" id="d-dead">
+<p class="tag t">Chapter 7 · Technical</p>
+<h3>Shoot-through and dead time</h3>
+<p>Each side of the H-bridge is a <strong>half-bridge</strong>: a top and a bottom MOSFET. If both are on at the same time, even for a microsecond, they short the battery. That is <strong>shoot-through</strong>, and it can destroy both MOSFETs instantly.</p>
+<p>A MOSFET takes a little time to turn off. So when one switch turns off, the other must wait a short moment before turning on. That gap is the <strong>dead time</strong>, usually a few hundred nanoseconds to a microsecond.</p>
+<figure class="fig"><svg viewBox="0 0 720 260" role="img" aria-label="Timing diagram: the top and bottom gate signals never overlap, with dead-time gaps between them">
+<text x="16" y="70" font-size="14" fill="var(--ink2)">top</text><text x="16" y="160" font-size="14" fill="var(--ink2)">bottom</text>
+<path d="M70 90H180V40H330V90H550V40H690" fill="none" stroke="#c9772f" stroke-width="2.6"/>
+<path d="M70 140H160V180H350V140H530V180H690" fill="none" stroke="#3d7fc0" stroke-width="2.6"/>
+<g fill="#c94f3c" fill-opacity=".14" stroke="none"><rect x="160" y="30" width="20" height="160"/><rect x="330" y="30" width="20" height="160"/><rect x="530" y="30" width="20" height="160"/></g>
+<text x="170" y="214" font-size="12.5" text-anchor="middle" fill="#c94f3c">dead time</text><text x="340" y="214" font-size="12.5" text-anchor="middle" fill="#c94f3c">dead time</text><text x="540" y="214" font-size="12.5" text-anchor="middle" fill="#c94f3c">dead time</text>
+<line class="sweep2" x1="40" x2="40" y1="24" y2="196" stroke="#1a1a18" stroke-width="1.4"/>
+<text x="70" y="246" font-size="12.5" fill="var(--mut)">both gates are low inside the red gaps, so the two MOSFETs are never on together</text>
+</svg></figure>
+<div class="plain"><b>In plain words</b><p>Two people take turns through one door. The first must be fully out before the second steps in, or they crash. Dead time is that short wait at the door.</p></div>
+</article>
+
+<article class="ch rv" id="d-boot">
+<p class="tag t">Chapter 8 · Technical</p>
+<h3>Driving the top MOSFETs</h3>
+<p>An N-channel MOSFET turns on when its gate is about 10 V <strong>above its source</strong>. For the bottom MOSFETs the source is ground, so 10 V is easy. For the top ones, the source rises to the battery voltage when they turn on, so their gate must go about 10 V <strong>above the battery</strong>.</p>
+<p>The gate driver does this with a <strong>bootstrap</strong> capacitor. While the bottom MOSFET is on, the capacitor charges to about 12 V through a diode. When the top MOSFET must turn on, the driver connects the capacitor between its gate and source, and the capacitor rides up with the source, keeping the gate 12 V above it.<a class="ref" href="#r4">[4]</a></p>
+<figure class="fig ls"><svg viewBox="0 0 720 320" role="img" aria-label="Bootstrap gate drive: the capacitor charges while the bottom MOSFET is on, then lifts the top MOSFET's gate">
+<g fill="none" stroke="var(--ink)" stroke-width="2.4"><path d="M420 30V80M420 140V170M420 230V290M420 155H560"/><path d="M110 60H180M240 60H300V120M300 150V155H420"/></g>
+<rect x="396" y="80" width="48" height="60" rx="8" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2"/><text x="420" y="115" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">top</text>
+<rect x="396" y="170" width="48" height="60" rx="8" fill="var(--paper2)" stroke="var(--ink)" stroke-width="2"/><text x="420" y="205" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">bottom</text>
+<path d="M180 48V72L210 60Z" fill="var(--ink)"/><path d="M210 46V74" stroke="var(--ink)" stroke-width="2.4"/><path d="M210 60H240" stroke="var(--ink)" stroke-width="2.4"/>
+<path d="M282 120H318M282 132H318" stroke="var(--ink)" stroke-width="3"/><path d="M300 132V150" stroke="var(--ink)" stroke-width="2.4"/>
+<text x="40" y="65" font-size="14" fill="var(--mut)">12 V</text><text x="195" y="40" font-size="13" fill="var(--mut)">diode</text><text x="328" y="132" font-size="13" fill="var(--mut)">C boot</text>
+<text x="430" y="24" font-size="13" fill="var(--mut)">battery +</text><text x="430" y="306" font-size="13" fill="var(--mut)">ground</text><text x="568" y="160" font-size="13" fill="var(--mut)">to motor</text>
+<g class="phA"><path class="flow" d="M110 60H300V155H420V290" fill="none" stroke="#3f9a57" stroke-width="5" stroke-linecap="round"/><text x="560" y="240" font-size="16" font-weight="600" fill="#2f7d45">1. Bottom on</text><text x="560" y="262" font-size="13.5" fill="var(--mut)">capacitor charges</text></g>
+<g class="phB"><path class="flow" d="M300 120V100H380V110H396" fill="none" stroke="#c9772f" stroke-width="5" stroke-linecap="round"/><text x="560" y="240" font-size="16" font-weight="600" fill="#a35a1a">2. Top on</text><text x="560" y="262" font-size="13.5" fill="var(--mut)">capacitor lifts the gate</text></g>
+</svg><figcaption>Two phases, 3 seconds each. Because the capacitor only charges while the bottom MOSFET is on, the PWM can't stay at 100% forever.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>To push the top switch's gate higher than the battery, the driver keeps a small charged "battery" of its own, the capacitor, and stacks it on top when needed.</p></div>
+</article>
+
+<p class="part rv s">Part 4 · My driver</p>
+
+<article class="ch rv" id="d-power">
+<p class="tag s">Chapter 9 · My build</p>
+<h3>The power board</h3>
+<p>All of Parts 2 and 3 live on one perfboard. Here it is, with each block marked:</p>
+<figure class="pin"><img src="../img/dcm-power.jpg" alt="Close-up of the power board: four TO-220 MOSFETs on top, a yellow screw terminal block, a status LED showing yellow and DIP driver chips" width="704" height="768" loading="lazy">
+<b style="left:54.5%;top:19%">1</b><b style="left:81.8%;top:62.5%">2</b><b style="left:13.6%;top:62.5%">3</b><b style="left:37.5%;top:43.8%">4</b></figure>
+<ol class="keyl">
+<li><strong>Four TO-220 N-channel MOSFETs:</strong> the H-bridge, standing up along the top edge.</li>
+<li><strong>Gate driver ICs (DIP):</strong> turn logic signals into strong gate pulses and run the bootstrap for the top MOSFETs.</li>
+<li><strong>Screw terminal block:</strong> battery in and motor out.</li>
+<li><strong>Status LED:</strong> shows the power board is live; it changes between green and yellow while the board switches.</li>
+</ol>
+<div class="plain"><b>In plain words</b><p>One board carries the muscle: four power switches, the chips that flip them, and screw terminals for the battery and the motor.</p></div>
+</article>
+
+<article class="ch rv" id="d-ctrl">
+<p class="tag s">Chapter 10 · My build</p>
+<h3>The control board</h3>
+<p>The second board is the brain, kept apart from the power board so the switching noise stays away from the logic.</p>
+<figure class="pin"><img src="../img/dcm-control.jpg" alt="Close-up of the control board: regulator and capacitors, a 28-pin microcontroller, three push buttons, a green LED and an OLED display" width="704" height="400" loading="lazy">
+<b style="left:18%;top:42%">1</b><b style="left:38.6%;top:40%">2</b><b style="left:66%;top:24%">3</b><b style="left:72.7%;top:72%">4</b><b style="left:32.5%;top:60%">5</b></figure>
+<ol class="keyl">
+<li><strong>Regulator and capacitors:</strong> make a steady logic supply from the input.</li>
+<li><strong>28-pin microcontroller:</strong> reads the buttons, makes the PWM and the direction signals.</li>
+<li><strong>Three push buttons:</strong> set the mode and speed.</li>
+<li><strong>OLED display:</strong> shows state, mode and speed live.</li>
+<li><strong>Green LED:</strong> the control board has power.</li>
+</ol>
+<div class="duo">
+<div class="oled" id="oled" role="img" aria-label="Animated copy of the OLED screen, cycling through forward, stop, reverse and emergency stop">
+<div class="scr"><div class="row inv"><span>MOTOR CTRL</span><span id="o-st">RUNNING</span></div>
+<div class="row"><span>Mode</span><span id="o-md">FWD</span></div>
+<div class="row"><span>Speed</span><span id="o-sp">47% (120)</span></div>
+<div class="bar"><i id="o-bar"></i></div>
+<div class="es" id="o-es">!! EMERGENCY STOP !!</div></div></div>
+<div><p>A replica of the screen in the photo, animated. The firmware shows the speed both as a percentage and as the raw PWM value, which makes testing easy.</p>
+<p class="note">The sequence here is an illustration: forward, stop, reverse, emergency stop. A good habit is to stop before reversing, so the motor never slams from full forward into full reverse.</p></div>
+</div>
+<div class="plain"><b>In plain words</b><p>The control board is the driver's dashboard and brain: buttons in, screen out, and two signals to the power board saying how fast and which way.</p></div>
+</article>
+
+<article class="ch rv" id="d-next">
+<p class="tag s">Chapter 11 · The link</p>
+<h3>From this driver to the BLDC controller</h3>
+<p>An H-bridge is two half-bridges, one for each motor wire. A brushless motor has three wires, so its inverter is <strong>three half-bridges</strong>: six MOSFETs, with the same gate drive, the same bootstrap and the same dead time.</p>
+<figure class="fig"><svg viewBox="0 0 720 230" role="img" aria-label="Two half-bridges make an H-bridge for a DC motor; three half-bridges make the inverter for a BLDC motor">
+<g fill="none" stroke="var(--ink)" stroke-width="2.2"><path d="M40 40H300M40 190H300M110 40V190M230 40V190"/><path d="M400 40H700M400 190H700M460 40V190M550 40V190M640 40V190"/></g>
+<g fill="#3f9a57"><rect x="96" y="58" width="28" height="36" rx="6"/><rect x="96" y="136" width="28" height="36" rx="6"/><rect x="216" y="58" width="28" height="36" rx="6"/><rect x="216" y="136" width="28" height="36" rx="6"/></g>
+<g fill="#2e6aa8"><rect x="446" y="58" width="28" height="36" rx="6"/><rect x="446" y="136" width="28" height="36" rx="6"/><rect x="536" y="58" width="28" height="36" rx="6"/><rect x="536" y="136" width="28" height="36" rx="6"/><rect x="626" y="58" width="28" height="36" rx="6"/><rect x="626" y="136" width="28" height="36" rx="6"/></g>
+<text x="170" y="222" text-anchor="middle" font-size="14" fill="var(--ink)">DC motor: 2 half-bridges, 4 MOSFETs</text><text x="550" y="222" text-anchor="middle" font-size="14" fill="var(--ink)">BLDC motor: 3 half-bridges, 6 MOSFETs</text>
+</svg></figure>
+<p>Everything learned here, the flyback current, PWM, dead time and the bootstrap, carried straight into <a href="./bldc.html">Flux 3D V1, my sensorless BLDC controller</a>.</p>
+<div class="plain"><b>In plain words</b><p>Add one more pair of switches and you can drive a brushless motor. This driver was the practice run for that.</p></div>
+</article>
+
+<article class="ch rv" id="d-minute">
+<div class="say">
+<p class="k">Chapter 12 · The one-minute version</p>
+<h3>If you only read one part</h3>
+<p>A DC motor's speed follows its voltage, and its direction follows which way the current flows. This driver controls both.</p>
+<ol>
+<li>Four N-channel MOSFETs form an H-bridge. A diagonal pair on sets the direction.</li>
+<li>PWM switches the battery on and off fast, and the duty cycle sets the speed.</li>
+<li>Gate driver chips switch the MOSFETs hard, lift the top gates with a bootstrap capacitor, and must never let a top and bottom switch on together.</li>
+<li>A separate control board reads three buttons and shows mode and speed on an OLED.</li>
+</ol>
+</div>
+</article>
+
+</div></div>
+</div></section>
+
+<section class="blk" id="build"><div class="wrap">
+<h2 class="rv">The build, in pictures</h2>
+<p class="lede rv">The real prototype: the power board and the control board on a wooden base, with the battery and the test motor.</p>
+<div class="gal3">
+<figure class="rv"><img src="../img/dcm-1-s.jpg" alt="The full prototype: battery pack, power board, control board with OLED, and a small DC motor on a wooden base" width="1200" height="830" loading="lazy"><figcaption>The whole setup, running forward at 47%</figcaption></figure>
+<figure class="rv"><img src="../img/dcm-2-s.jpg" alt="The prototype from a closer angle, showing the MOSFETs and the control board" width="1200" height="924" loading="lazy"><figcaption>Closer, from the front</figcaption></figure>
+<figure class="rv"><img src="../img/dcm-3-s.jpg" alt="The prototype from the left, with the battery pack in front" width="1200" height="853" loading="lazy"><figcaption>From the left, battery in front</figcaption></figure>
+</div>
+<div class="duo">
+<figure class="vid rv"><video src="../media/dcm-test.mp4" poster="../media/dcm-test.jpg" muted loop playsinline controls preload="none" data-auto width="848" height="480"></video><figcaption>An earlier test: the power board driven from an Arduino Uno</figcaption></figure>
+<div class="rv"><p class="lede" style="margin:0">Before the control board existed, an Arduino Uno sent the PWM and direction signals. Watch the power board's LED change between green and yellow as it switches.</p></div>
+</div>
+</div></section>
+
+<section class="blk" id="specs"><div class="wrap">
+<h2 class="rv">Key specs</h2>
+<p class="lede rv">What is on the prototype.</p>
+<div class="tbl-wrap rv"><table class="tbl">
+<tr><th>Topology</th><td>Single-channel full H-bridge, 4 × N-channel MOSFET, TO-220</td></tr>
+<tr><th>Gate drive</th><td>DIP gate driver ICs, bootstrap high side</td></tr>
+<tr><th>Control board</th><td>28-pin microcontroller, regulator, 3 push buttons, OLED (I²C), power LED</td></tr>
+<tr><th>Modes</th><td>Forward and reverse, speed in % and PWM value (0 to 255), emergency stop</td></tr>
+
+<tr><th>Supply</th><td>Li-ion pack with BMS</td></tr>
+
+<tr><th>Test motor</th><td>Small brushed DC motor</td></tr>
+<tr><th>Build</th><td>Two perfboards on a wooden base: power board and control board</td></tr>
+</table></div>
+</div></section>
+
+<section class="blk" id="qa"><div class="wrap th">
+<div class="rv"><h3>Questions people ask</h3><p>Short answers for a viva or an expo stall.</p></div>
+<dl class="qa rv">
+<dt>Why not just use an L298N module?</dt><dd>Its bipolar transistors drop about 2 V or more, so it wastes power as heat. MOSFETs have milliohms of resistance and stay cool, and building the stage myself taught me how it works.</dd>
+<dt>Why four N-channel MOSFETs instead of P-channel on top?</dt><dd>N-channel parts have lower on-resistance for the same size and cost. The price is a gate driver with a bootstrap for the top switches.</dd>
+<dt>What happens if both switches on one side turn on?</dt><dd>Shoot-through: a short across the battery that can destroy both MOSFETs. Dead time in the drive signals prevents it.</dd>
+<dt>Why is the control board separate?</dt><dd>It keeps the fast, high-current switching away from the microcontroller and the display, so noise doesn't reset or confuse them.</dd>
+</dl>
+</div></section>
+
+<section class="blk" id="glossary"><div class="wrap">
+<h2 class="rv">Glossary</h2>
+<p class="lede rv">Every technical word on this page, in one line each.</p>
+<dl class="gloss rv">
+<div><dt>Back-EMF</dt><dd>The voltage a spinning motor makes against the battery. It grows with speed.</dd></div>
+<div><dt>Bootstrap</dt><dd>A small capacitor that lifts a top MOSFET's gate above the battery voltage.</dd></div>
+<div><dt>Brake</dt><dd>Both bottom switches on: the motor's wires are tied together and it stops fast.</dd></div>
+<div><dt>Coast</dt><dd>All switches off: the motor is disconnected and slows down by itself.</dd></div>
+<div><dt>Commutator</dt><dd>The split ring on a brushed motor's shaft that flips the coil current every half turn.</dd></div>
+<div><dt>Dead time</dt><dd>A short gap when both MOSFETs in a half-bridge are off, so they never short the battery.</dd></div>
+<div><dt>Duty cycle</dt><dd>The share of time a PWM switch is on. 47% duty gives about 47% of the voltage.</dd></div>
+<div><dt>Flyback diode</dt><dd>A diode across a coil that gives its current a safe path when the switch turns off.</dd></div>
+<div><dt>Gate driver</dt><dd>A chip that turns a weak logic signal into a strong, fast pulse on a MOSFET's gate.</dd></div>
+<div><dt>H-bridge</dt><dd>Four switches around a motor, letting current flow through it either way.</dd></div>
+<div><dt>Half-bridge</dt><dd>A top and a bottom MOSFET in series, driving one motor wire.</dd></div>
+<div><dt>MOSFET</dt><dd>A fast electronic switch, turned on and off by the voltage on its gate.</dd></div>
+<div><dt>PWM</dt><dd>Switching fast and changing the on-time to set the average voltage.</dd></div>
+<div><dt>Shoot-through</dt><dd>Top and bottom MOSFETs on together, shorting the battery.</dd></div>
+</dl>
+</div></section>
+
+<section class="blk" id="refs"><div class="wrap">
+<h2 class="rv">References</h2>
+<p class="lede rv">Datasheets and application notes behind the explanations above.</p>
+<ol class="refs rv">
+<li id="r1"><a href="https://www.microchip.com/en-us/application-notes/an905">Microchip AN905, Brushed DC Motor Fundamentals</a></li>
+<li id="r2"><a href="https://www.ti.com/product/DRV8871">Texas Instruments DRV8871 H-bridge motor driver: forward, reverse, brake and coast modes</a></li>
+<li id="r3"><a href="https://st.com/en/motor-drivers/l298.html">STMicroelectronics L298 dual full-bridge driver</a></li>
+<li id="r4"><a href="https://www.infineon.com/assets/row/public/documents/24/42/infineon-hv-floating-mos-gate-drivers-applicationnotes-en.pdf">Infineon (IR) AN-978, HV Floating MOS-Gate Driver ICs (bootstrap supply)</a></li>
+<li id="r5"><a href="https://www.analog.com/en/resources/technical-articles/switching-inductive-loads-with-safe-demagnetization.html">Analog Devices, Switching Inductive Loads With Safe Demagnetization</a></li>
+<li id="r6"><a href="https://reference.arduino.cc/reference/en/language/functions/analog-io/analogwrite">Arduino reference, analogWrite(): 0 to 255, about 490 Hz and 980 Hz</a></li>
+<li id="r7"><a href="https://docs.arduino.cc/tutorials/generic/secrets-of-arduino-pwm/">Arduino, Secrets of Arduino PWM</a></li>
+</ol>
+</div></section>
+
+<section class="blk"><div class="wrap next">
+<div class="rv"><h2>What comes next</h2></div>
+<div class="rv"><p>Current and speed measurements, and a scope capture of the PWM and the gate signals, will go here once they are taken.</p>
+<p>Next up: <a href="./bldc.html">Flux 3D V1, the sensorless BLDC controller</a> that grew out of this driver, or the <a href="./lf.html">PID line follower</a>.</p>
+<a class="btn solid" href="./index.html#projects">Back to all projects</a></div>
+</div></section>
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="../files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>Flyover built from a real photo of the prototype.</span></div></footer>
+</div>
+<script src="./js/site.js?v=20261227a"></script>
+<script src="./js/common.js?v=20261227a"></script>
+<script src="./js/flyover.js?v=20261227a"></script>
+<script src="./js/pages/dcm.js?v=20261227a"></script>
+</body>
+</html>

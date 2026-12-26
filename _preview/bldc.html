@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensorless BLDC motor controller, Harshal Gawande</title>
+<meta name="description" content="A sensorless BLDC motor controller from scratch: an ESP32, three gate drivers and a six-MOSFET inverter, with a 3D walkthrough of the board and the theory behind it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harshal Gawande">
+<meta property="og:title" content="Sensorless BLDC motor controller, Harshal Gawande">
+<meta property="og:description" content="A sensorless BLDC motor controller from scratch: an ESP32, three gate drivers and a six-MOSFET inverter, with a 3D walkthrough of the board and the theory behind it.">
+<meta property="og:url" content="https://harshalg868.github.io/bldc.html">
+<meta property="og:image" content="https://harshalg868.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Harshal Gawande, electrical engineer, beside a render of his BLDC motor controller board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Project page for Flux 3D V1, a sensorless BLDC motor controller board: a 3D model of the real board that the camera glides over as the visitor scrolls, then a plain-language explanation of six-step commutation, back-EMF zero-crossing sensing, gate drive, current sensing, the specs and the KiCad design files.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/site.css?v=20261227a">
+<link rel="stylesheet" href="./css/flyover.css?v=20261227b">
+<link rel="stylesheet" href="./css/pages/bldc.css?v=20261227a">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<canvas id="gl" data-mode="story" aria-label="3D model of the Flux 3D V1 sensorless BLDC controller board" role="img"></canvas>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="./index.html">Harshal Gawande</a>
+<a class="l" href="./index.html#projects">Projects</a><a class="l" href="#theory">Blog</a><a class="l" href="./index.html#about">About</a><a class="l" href="./rtf.html">Robo-Tech Forum</a>
+<a class="cta" href="./index.html#contact">Contact</a>
+</div></nav>
+
+<header class="hero fly-hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<a class="back" href="./index.html#projects">← All projects</a>
+<div class="hero-board"><a class="fly-btn" href="#fly"><span class="fly-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="10" ry="4.3"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="19.6" cy="9.3" r="1.5" fill="currentColor" stroke="none"/></svg></span><span>Fly over the board</span></a></div>
+<p class="who">Major project, 2026 to 2027</p>
+<h1>Sensorless BLDC<br><em>controller</em></h1>
+<p class="sub">Flux 3D V1, a two-sided motor controller board designed with Arnav Patil.<span class="sub-more"> Fly over the real board part by part, or scroll on to the blog to learn how BLDC motors work from zero.</span></p>
+<div class="acts"><a class="pri" href="#build">See the prototype and design</a><a href="#theory">Read the blog ↓</a></div>
+</div>
+</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="flyover" id="fly" role="dialog" aria-modal="true" aria-labelledby="fly-t">
+<div class="fly-scroll" tabindex="-1">
+<button class="fly-x" type="button" data-fly-close>Close <span aria-hidden="true">✕</span></button>
+<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<section class="step" data-i="0"><div class="wrap"><div class="card">
+<span class="idx">Flyover</span><h2 id="fly-t">Fly over Flux 3D V1.</h2>
+<p>Scroll, swipe or use the arrow keys to move around the real board, one part at a time. Close it whenever you like to go back to the page.</p>
+</div></div></section>
+<section class="step r" data-i="1"><div class="wrap"><div class="card">
+<span class="idx">A · Why we built it</span><h2>A motor controller we understand end to end.</h2>
+<p>Drones, e-scooters, robot joints and our own RC airboat all run on <b>brushless motors</b>, and each one needs a controller like this. Ready-made ESCs work, but they are sealed boxes: you can't read the firmware, change the control or measure what happens inside.</p>
+<p>So Arnav and I designed our own, from the copper pours to the switching code, to learn how a real motor drive works and to have one we can change.</p>
+<dl class="spec"><div><dt>Project</dt><dd>B.Tech major project</dd></div><div><dt>Team</dt><dd>Harshal, Arnav</dd></div></dl>
+</div></div></section>
+<section class="step" data-i="2"><div class="wrap"><div class="card">
+<span class="idx">B · The need</span><h2>A brushless motor can't run itself.</h2>
+<p>A brushed DC motor spins as soon as you connect a battery, because its brushes switch the coils for it. A <b>BLDC</b> motor has no brushes, so something outside has to do that job.</p>
+<p>The controller must know where the rotor is, choose which two of the three wires to drive, and switch at exactly the right moment, faster as the motor speeds up. Get the timing wrong and the motor jerks, stalls or overheats.</p>
+<dl class="spec"><div><dt>Motor</dt><dd>3-phase BLDC</dd></div><div><dt>Position sensors</dt><dd>None needed</dd></div></dl>
+</div></div></section>
+<section class="step r" data-i="3"><div class="wrap"><div class="card">
+<span class="idx">C · Not a normal motor driver</span><h2>Six switches in step with the rotor.</h2>
+<p>My minor project drove a brushed motor with one N-channel MOSFET, and an H-bridge driver for reversing uses four switches on two wires. This board drives <b>three wires with six MOSFETs</b>, and the pattern changes six times every electrical turn.</p>
+<p>It also has to <b>sense the rotor</b> without sensors, add dead time on every leg, start the motor from standstill and watch the current in each phase. The glow on the board shows the six-step pattern.</p>
+<dl class="spec"><div><dt>Brushed driver</dt><dd>2 wires, 1 to 4 switches</dd></div><div><dt>This controller</dt><dd>3 wires, 6 switches</dd></div></dl>
+<a class="more" href="#basics">Start the full explanation ↓</a>
+</div></div></section>
+<section class="step" data-i="4"><div class="wrap"><div class="card">
+<span class="idx">01 · Power in</span><h2>Battery in, two clean rails out.</h2>
+<p>The battery connects to the <b>B+ and B−</b> pads on the side tab. The buck section in the top corner steps the bus down to <b>12 V</b> for the gate drivers and <b>3.3 V</b> for the ESP32 and sensing. Two bulk capacitors hold the bus steady, and the PWR LED shows the board is live.</p>
+<dl class="spec"><div><dt>Rails</dt><dd>12 V and 3.3 V</dd></div><div><dt>Bus</dt><dd>about 24 V</dd></div></dl>
+</div></div></section>
+<section class="step r" data-i="5"><div class="wrap"><div class="card">
+<span class="idx">02 · Inverter</span><h2>Six MOSFETs, three phases.</h2>
+<p>Three half-bridges sit on wide copper pours. Each phase has a <b>high-side</b> MOSFET to the bus and a <b>low-side</b> MOSFET to ground, and the point between them drives motor wire P1, P2 or P3. The glow shows current moving through two phases at a time, in six-step order.</p>
+<dl class="spec"><div><dt>Switches</dt><dd>6 × N-MOSFET, D2PAK</dd></div><div><dt>Outputs</dt><dd>P1, P2, P3</dd></div></dl>
+<a class="more" href="#six-step">How six-step works ↓</a>
+</div></div></section>
+<section class="step" data-i="6"><div class="wrap"><div class="card">
+<span class="idx">03 · Gate drive</span><h2>Turned over: the drivers.</h2>
+<p>The underside carries the control side. Each <b>IR2110</b> drives one half-bridge. To switch the high-side MOSFET fully on, its gate must sit about 12 V above the phase node, so the driver uses a <b>bootstrap capacitor</b>. The ESP32 adds <b>dead time</b> so both MOSFETs in a leg are never on together.</p>
+<dl class="spec"><div><dt>Drivers</dt><dd>3 × IR2110</dd></div><div><dt>Dead time</dt><dd>ESP32 MCPWM</dd></div></dl>
+<a class="more" href="#gate">How the gate drive works ↓</a>
+</div></div></section>
+<section class="step r" data-i="7"><div class="wrap"><div class="card">
+<span class="idx">04 · Sensing</span><h2>Reading the motor itself.</h2>
+<p>Three <b>INA240</b> amplifiers measure the current in each phase through a small shunt resistor. An <b>LMV324</b> compares the voltage on the phase that is not being driven. That voltage is the motor's <b>back-EMF</b>, and it tells the controller where the rotor is without Hall sensors.</p>
+<dl class="spec"><div><dt>Current</dt><dd>3 × INA240A1</dd></div><div><dt>Back-EMF</dt><dd>LMV324 comparators</dd></div></dl>
+<a class="more" href="#bemf">How back-EMF sensing works ↓</a>
+</div></div></section>
+<section class="step" data-i="8"><div class="wrap"><div class="card">
+<span class="idx">05 · Control</span><h2>Align, ramp, hand over.</h2>
+<p>An <b>ESP32-WROOM-32E</b> runs the six-step sequence. It first pulls the rotor to a known position, then speeds it up open loop until the back-EMF is strong enough to read, and then switches to sensorless timing. BOOT and RESET buttons, a DIP switch, two 4-pin headers and status LEDs sit beside it.</p>
+<dl class="spec"><div><dt>Controller</dt><dd>ESP32-WROOM-32E</dd></div><div><dt>Headers</dt><dd>UART, 2 GPIO</dd></div></dl>
+</div></div></section>
+<section class="step r" data-i="9"><div class="wrap"><div class="card">
+<span class="idx">06 · Layers</span><h2>Two copper layers, every net routed.</h2>
+<p>Designed in KiCad with Arnav Patil. High-current paths run on wide pours on the front copper, and the gate and sensing signals are routed on the back. The dashed line on the silkscreen splits the buck section from the inverter.</p>
+<dl class="spec"><div><dt>Pads, vias</dt><dd>469, 100</dd></div><div><dt>Tracks, nets</dt><dd>717, 102</dd></div><div><dt>Board size</dt><dd>about 71 × 87 mm</dd></div><div><dt>Status</dt><dd>Assembled</dd></div></dl>
+</div></div></section>
+<section class="step fly-end" data-i="10"><div class="wrap"><div class="card">
+<span class="idx">End of the flyover</span><h2>That is the whole board.</h2>
+<p>The blog explains every part you just saw, starting from zero.</p>
+<div class="fly-acts"><a class="more" href="#theory">Read the blog ↓</a><button class="more" type="button" data-fly-close>Back to the page</button></div>
+</div></div></section>
+</div>
+</div>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="why"><div class="wrap th">
+<div class="rv"><p class="num">The project</p><h3>Why we built it</h3></div>
+<div class="rv">
+<p>Drones, e-scooters, robot joints and our own RC airboat all run on <strong>brushless motors</strong>, and each one needs a controller like this. Ready-made ESCs work, but they are sealed boxes: you can't read the firmware, change the control or measure what happens inside.</p>
+<p>So Arnav and I designed our own, from the copper pours to the switching code, to learn how a real motor drive works and to have one we can change. It is my B.Tech major project.</p>
+</div>
+</div></section>
+
+<section class="blk" id="theory"><div class="wrap">
+<p class="num rv">The blog</p>
+<h2 class="rv">BLDC motors and our controller, explained from zero</h2>
+<p class="lede rv">No electronics background needed. We start with what a motor is, see why a brushless motor needs a controller, find out how it knows where the rotor is, learn how that controller works step by step, and only then look at our own board. Every chapter has a "plain words" box if the details get heavy.</p>
+<div class="blog">
+<aside class="side"><div class="toc2" role="navigation" aria-label="Chapters"><p class="toc-h">In this blog <span id="readpct">0%</span></p><div class="bar"><i id="readbar"></i></div>
+<p class="lv b">Part 1 · The motor</p><a href="#basics">1. What a motor really is</a><a href="#brushed">2. Brushed vs brushless</a><a href="#need">3. Why a BLDC needs a controller</a>
+<p class="lv r">Part 2 · Rotor position</p><a href="#hall">4. Hall-effect sensors</a><a href="#sensorless">5. Going sensorless</a>
+<p class="lv c">Part 3 · The controller</p><a href="#six-step">6. Six-step switching</a><a href="#pwm">7. Speed with PWM</a><a href="#bemf">8. Back-EMF zero crossing</a><a href="#start">9. Starting from standstill</a><a href="#techniques">10. Six-step, sinusoidal, FOC</a>
+<p class="lv t">Part 4 · The hardware</p><a href="#gate">11. Gate drive and bootstrap</a><a href="#dead">12. Dead time</a><a href="#current">13. Current sensing</a>
+<p class="lv s">Part 5 · Our solution</p><a href="#solution">14. Flux 3D V1</a><a href="#minute">15. The one-minute version</a>
+<p class="lv">More</p><a href="#build">Perfboard to PCB</a><a href="#lessons">What earlier versions taught me</a><a href="#files">Design files</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
+</div></aside>
+<div class="post">
+
+<p class="part rv b">Part 1 · The motor</p>
+
+<article class="ch rv" id="basics">
+<p class="tag b">Chapter 1 · Basic</p>
+<h3>What a motor really is</h3>
+<p>Pass current through a coil of wire and it becomes a magnet, an <strong>electromagnet</strong>. Reverse the current and its north and south poles swap.</p>
+<p>An electric motor is just that idea used over and over: electromagnets pull on permanent magnets. If the pull keeps moving ahead of the magnet, the magnet keeps chasing it, and the shaft turns.</p>
+<figure class="fig"><svg viewBox="0 0 720 240" role="img" aria-label="A coil with current becomes an electromagnet and attracts a permanent magnet">
+<g fill="none" stroke="#b98a4a" stroke-width="7" stroke-linecap="round"><path d="M120 80 q20 -26 40 0 q20 26 40 0 q20 -26 40 0 q20 26 40 0 q20 -26 40 0"/><path d="M120 160 q20 -26 40 0 q20 26 40 0 q20 -26 40 0 q20 26 40 0 q20 -26 40 0" opacity=".35"/></g>
+<rect x="110" y="88" width="230" height="64" rx="10" fill="var(--paper2)" stroke="var(--rule-strong)"/>
+<text x="225" y="126" text-anchor="middle" font-size="15" fill="var(--ink)">iron core</text>
+<g font-size="20" font-weight="600" fill="#c94f3c"><text x="84" y="128">N</text></g><g font-size="20" font-weight="600" fill="#4a6fa5"><text x="356" y="128">S</text></g>
+<path class="fl ct" d="M140 214 H310" stroke-width="3" marker-end="url(#ah)"/><text x="225" y="236" text-anchor="middle" font-size="13" fill="var(--mut)">current through the coil</text>
+<g class="pull"><rect x="470" y="92" width="170" height="56" rx="12" fill="#c94f3c"/><rect x="555" y="92" width="85" height="56" rx="0" fill="#4a6fa5"/><rect x="555" y="92" width="85" height="56" rx="12" fill="#4a6fa5"/><text x="512" y="127" text-anchor="middle" font-size="18" font-weight="600" fill="#fff">N</text><text x="597" y="127" text-anchor="middle" font-size="18" font-weight="600" fill="#fff">S</text></g>
+<text x="555" y="190" text-anchor="middle" font-size="14" fill="var(--ink2)">permanent magnet: S of the coil pulls its N</text>
+</svg><figcaption>A coil with current is a magnet. Its south end pulls the north end of the permanent magnet.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>Think of a donkey chasing a carrot on a stick. The magnetic pull is the carrot. As long as the carrot keeps moving ahead, the donkey (the rotor) keeps walking.</p></div>
+</article>
+
+<article class="ch rv" id="brushed">
+<p class="tag b">Chapter 2 · Basic</p>
+<h3>Brushed motor vs brushless motor</h3>
+<p>A normal toy or fan motor is a <strong>brushed DC motor</strong>. Its coils spin with the shaft, and two carbon <strong>brushes</strong> rub on a split copper ring called the commutator. As the shaft turns, the ring flips the current in the coil at just the right moment. The motor switches itself.</p>
+<p>A <strong>brushless DC (BLDC) motor</strong> turns this inside out. The magnets are on the spinning rotor and the coils stay still around it. There is nothing to rub, so nothing wears out, but nothing switches the coils either.<a class="ref" href="#refs">[1]</a><a class="ref" href="#refs">[10]</a></p>
+<figure class="fig"><canvas id="bvb" width="960" height="440" aria-label="Animation: a brushed motor whose brushes switch the coil, beside a brushless motor whose coils are switched by electronics"></canvas>
+<figcaption>Left: brushes and a commutator switch the current mechanically. Right: in a BLDC motor the three stator coils are switched by the controller.</figcaption></figure>
+<div class="cmp"><table>
+<thead><tr><th></th><th>Brushed DC</th><th>Brushless DC (BLDC)</th></tr></thead>
+<tbody>
+<tr><th>Who switches the coils</th><td>Brushes and commutator, by rubbing</td><td>An electronic controller</td></tr>
+<tr><th>Wires</th><td>2</td><td>3</td></tr>
+<tr><th>Wear</th><td>Brushes wear out and spark</td><td>Only the bearings wear</td></tr>
+<tr><th>Efficiency and speed</th><td>Lower, limited by the brushes</td><td>Higher, can spin much faster</td></tr>
+<tr><th>Driving it</th><td>Connect a battery, or one switch with PWM</td><td>Needs a controller like this board</td></tr>
+<tr><th>Used in</th><td>Toys, cheap fans, small pumps</td><td>Drones, EVs, e-scooters, robots, our RC airboat</td></tr>
+</tbody></table></div>
+<div class="plain"><b>In plain words</b><p>A brushed motor is like a light that the shaft switches by touching contacts as it turns. A brushless motor has no contacts, so it needs a smart helper watching the shaft and flipping the switches for it.</p></div>
+</article>
+
+<article class="ch rv" id="need">
+<p class="tag b">Chapter 3 · Basic</p>
+<h3>Why a BLDC motor needs a controller</h3>
+<p>Because nothing inside a BLDC motor switches the coils, something outside must do three jobs, all the time:</p>
+<ol>
+<li><strong>Know where the rotor is,</strong> so it can tell which coils will pull it forward.</li>
+<li><strong>Switch the right coils on and off,</strong> in the right order, faster and faster as the motor speeds up.</li>
+<li><strong>Control how much power goes in,</strong> to set the speed and protect the motor and the battery.</li>
+</ol>
+<p>A normal motor driver, like the single-MOSFET driver from my minor project, only does the third job. It cannot run a BLDC motor at all. That gap is what this project fills.</p>
+<div class="plain"><b>In plain words</b><p>It's like pushing a child on a swing. Push at the right moment and the swing goes higher. Push at the wrong moment and you stop it. The controller's whole job is to push at the right moment, thousands of times a minute.</p></div>
+</article>
+
+<p class="part rv r">Part 2 · Knowing where the rotor is</p>
+
+<article class="ch rv" id="hall">
+<p class="tag r">Chapter 4 · Basic to core</p>
+<h3>Hall-effect sensors: the classic way</h3>
+<p>To switch the right coils, the controller must know where the rotor magnet is. The classic answer is to put <strong>three Hall-effect sensors</strong> inside the motor, next to the rotor magnets.</p>
+<p>A Hall sensor is a tiny chip that switches its output on when a north pole is near it and off for a south pole. The three sensors sit 120 electrical degrees apart, so as the rotor turns, their three outputs form a code that changes every 60 degrees. Each of the six codes points straight to one of the six switching steps.<a class="ref" href="#refs">[12]</a></p>
+<figure class="fig"><canvas id="hallc" width="960" height="400" aria-label="Animation: a rotor magnet turning past three Hall sensors, with their three outputs and the code they make"></canvas>
+<figcaption id="hallcap">Hall code 1 0 0 → step 1</figcaption></figure>
+<p>Hall sensors work well, even at zero speed, but they come at a cost:</p>
+<ul>
+<li><strong>Size:</strong> the sensors need a small circuit board and space inside the motor, which makes it longer or wider. In tiny motors like the 2205-size one in our RC airboat, there is simply no room.</li>
+<li><strong>Wires:</strong> five extra wires (three signals plus power and ground) on top of the three motor wires, and a bigger connector.</li>
+<li><strong>Cost and reliability:</strong> more parts to buy, place exactly and seal. Heat, vibration or a broken wire can stop the motor.</li>
+<li><strong>Noise:</strong> long sensor wires next to switching motor wires pick up interference.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 720 210" role="img" aria-label="A sensored motor needs eight wires; a sensorless motor needs three">
+<g font-size="14" fill="var(--ink2)" text-anchor="middle">
+<circle cx="120" cy="100" r="62" fill="var(--paper2)" stroke="var(--rule-strong)" stroke-width="2"/><circle cx="120" cy="100" r="26" fill="#c94f3c"/><path d="M94 100 a26 26 0 0 0 52 0z" fill="#4a6fa5"/>
+<rect x="160" y="60" width="26" height="80" rx="5" fill="#3f9a57" opacity=".85"/><text x="120" y="190">Sensored: 3 + 5 wires</text>
+<g stroke-width="3" fill="none"><path d="M182 76 H330" stroke="#c94f3c"/><path d="M182 88 H330" stroke="#c9772f"/><path d="M182 100 H330" stroke="#3d7fc0"/><path d="M186 110 H330" stroke="#3f9a57"/><path d="M186 118 H330" stroke="#3f9a57"/><path d="M186 126 H330" stroke="#3f9a57"/><path d="M186 134 H330" stroke="#777"/><path d="M186 142 H330" stroke="#222"/></g>
+<circle cx="480" cy="100" r="62" fill="var(--paper2)" stroke="var(--rule-strong)" stroke-width="2"/><circle cx="480" cy="100" r="26" fill="#c94f3c"/><path d="M454 100 a26 26 0 0 0 52 0z" fill="#4a6fa5"/>
+<g stroke-width="3" fill="none"><path d="M542 88 H690" stroke="#c94f3c"/><path d="M542 100 H690" stroke="#c9772f"/><path d="M542 112 H690" stroke="#3d7fc0"/></g><text x="480" y="190">Sensorless: 3 wires</text>
+<text x="250" y="40" fill="#2f7d45">Hall board + 5 sensor wires</text>
+</g></svg><figcaption>The same motor with and without Hall sensors. The green board and wires are what sensorless control removes.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>Hall sensors are like a guard watching the rotor with his eyes. It works, but the guard needs a place to stand and a phone line back to the controller.</p></div>
+</article>
+
+<article class="ch rv" id="sensorless">
+<p class="tag r">Chapter 5 · Core</p>
+<h3>Going sensorless: how we remove them</h3>
+<p>Our board uses no Hall sensors at all. Instead it listens to the motor itself. A spinning magnet makes a voltage in every coil, and the coil that is not being driven at that moment shows it clearly. From that voltage the controller can work out where the rotor is, as Chapter 8 explains in detail.<a class="ref" href="#refs">[2]</a></p>
+<div class="cmp"><table>
+<thead><tr><th></th><th>With Hall sensors</th><th>Sensorless (our board)</th></tr></thead>
+<tbody>
+<tr><th>Wires to the motor</th><td>8</td><td>3</td></tr>
+<tr><th>Motor size</th><td>Bigger, needs a sensor board</td><td>As small as the motor itself</td></tr>
+<tr><th>Works at zero speed</th><td>Yes, full torque from standstill</td><td>No, needs a start-up routine</td></tr>
+<tr><th>Low-speed control</th><td>Good</td><td>Weaker below a minimum speed</td></tr>
+<tr><th>Cost and reliability</th><td>More parts that can fail</td><td>Fewer parts, sealed motor</td></tr>
+<tr><th>Typical use</th><td>E-bikes, robots that start under load</td><td>Drones, fans, pumps, RC boats</td></tr>
+</tbody></table></div>
+<p>The price of going sensorless is the start-up: at standstill there is nothing to listen to. Chapter 9 shows how the board gets the motor turning first.</p>
+<div class="plain"><b>In plain words</b><p>Instead of a guard watching the rotor, the controller listens to the motor's own hum. No extra eyes, no extra wires, but it has to get the motor moving before it can hear anything.</p></div>
+</article>
+
+<p class="part rv c">Part 3 · How the controller works</p>
+
+<article class="ch rv" id="six-step">
+<p class="tag c">Chapter 6 · Core</p>
+<h3>Six-step switching</h3>
+<p>The motor has three coils, A, B and C. At any moment the controller connects <strong>one coil to the battery</strong>, <strong>one to ground</strong> and leaves the <strong>third disconnected</strong>, which we call floating.</p>
+<p>Current through the two connected coils makes a magnetic pull. Before the rotor catches up, the controller moves on to the next pattern. Six patterns make one full electrical turn, so this is called <strong>six-step</strong> or <strong>trapezoidal</strong> control.<a class="ref" href="#refs">[1]</a></p>
+<div class="two">
+<figure class="fig"><canvas id="motor" width="720" height="560" aria-label="Animated motor cross-section: the rotor magnet turns while the coils switch through six steps"></canvas>
+<figcaption id="motorcap">Step 1 of 6: A to battery, B to ground, C floating</figcaption></figure>
+<table class="steps6" id="t6"><thead><tr><th>Step</th><th>To battery</th><th>To ground</th><th>Floating</th></tr></thead>
+<tbody><tr><td>1</td><td>A</td><td>B</td><td>C</td></tr><tr><td>2</td><td>A</td><td>C</td><td>B</td></tr><tr><td>3</td><td>B</td><td>C</td><td>A</td></tr><tr><td>4</td><td>B</td><td>A</td><td>C</td></tr><tr><td>5</td><td>C</td><td>A</td><td>B</td></tr><tr><td>6</td><td>C</td><td>B</td><td>A</td></tr></tbody></table>
+</div>
+<div class="plain"><b>In plain words</b><p>Picture three pairs of hands around a merry-go-round. At each moment one pair pushes, one pair pulls and one pair rests. The job passes around the circle, and the merry-go-round keeps turning.</p></div>
+<p class="note">A motor with more magnet poles goes through the six steps several times per rotation. A motor with 7 pole pairs does it 7 times.</p>
+</article>
+
+<article class="ch rv" id="pwm">
+<p class="tag c">Chapter 7 · Core</p>
+<h3>Setting the speed with PWM</h3>
+<p>Six-step decides <em>which</em> coils get power. <strong>PWM</strong>, pulse-width modulation, decides <em>how much</em>. The switch turns on and off very fast, and the share of time it is on is the <strong>duty cycle</strong>. The motor's coils smooth the pulses, so the motor feels the average.</p>
+<div class="eq">Average voltage = duty cycle × battery voltage</div>
+<figure class="fig pwmfig">
+<svg viewBox="0 0 720 220" id="pwmsvg" role="img" aria-label="PWM waveform with its average voltage">
+<line x1="30" y1="180" x2="700" y2="180" stroke="var(--rule-strong)"/>
+<path id="pwmw" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+<line id="pwma" x1="30" x2="700" stroke="var(--acc)" stroke-width="2.4" stroke-dasharray="7 6"/>
+<text x="34" y="24" font-size="13" fill="var(--mut)">V_bus</text><text x="34" y="200" font-size="13" fill="var(--mut)">0 V</text>
+<text id="pwml" x="696" text-anchor="end" font-size="13" fill="var(--acc-ink)">average</text>
+</svg>
+<div class="ctl"><label for="duty">Duty cycle</label><input type="range" id="duty" min="5" max="95" value="40"><output id="dutyo">40% · 9.6 V of 24 V</output></div>
+<figcaption>The dashed line is the average voltage the motor feels. The 24 V bus is an example value.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>Imagine filling a bucket by turning a tap fully on and fully off, very fast. If the tap is open 40% of the time, the bucket fills at 40% speed. The motor works the same way with voltage.</p></div>
+</article>
+
+<article class="ch rv" id="bemf">
+<p class="tag c">Chapter 8 · Core to technical</p>
+<h3>Finding the rotor without sensors: back-EMF</h3>
+<p>A spinning magnet near a coil makes a voltage in it, just like a bicycle dynamo. Every motor is also a generator. That generated voltage is called <strong>back-EMF</strong>, and it grows with speed.<a class="ref" href="#refs">[1]</a></p>
+<div class="eq">back-EMF = Kₑ × speed</div>
+<p>The floating coil carries no current, so the controller can "listen" to it. Halfway through each step, its voltage crosses the motor's middle voltage, the <strong>neutral point</strong>. That moment is the <strong>zero crossing</strong>, and it tells the controller exactly where the rotor is. It then waits another 30 electrical degrees, about half a step, and switches.<a class="ref" href="#refs">[2]</a></p>
+<figure class="fig"><canvas id="bemfc" width="960" height="470" aria-label="Animation: back-EMF of three phases with the floating segment highlighted, the comparator output and the switching moments"></canvas>
+<figcaption id="bemfcap">The cursor sweeps one electrical turn. Thick sections are where a phase floats and can be measured.</figcaption></figure>
+<ul>
+<li><strong>Virtual neutral:</strong> the motor's centre point is hidden inside it, so three equal resistors on the board rebuild it.</li>
+<li><strong>Dividers and filter:</strong> resistors scale each phase down to a safe level, and a small filter removes PWM noise. The filter adds a delay, which the timing corrects.<a class="ref" href="#refs">[3]</a></li>
+<li><strong>Comparators:</strong> the LMV324 flips its output at the moment of the crossing.<a class="ref" href="#refs">[7]</a></li>
+<li><strong>Blanking:</strong> right after each switch the coil rings for a moment, so the controller ignores the comparator briefly.</li>
+</ul>
+<div class="eq">switch time = zero-crossing time + half of the last step</div>
+<div class="plain"><b>In plain words</b><p>You can tell where a swing is without looking: listen for the moment it rushes past the lowest point. The back-EMF zero crossing is that "whoosh" for the motor.</p></div>
+</article>
+
+<article class="ch rv" id="start">
+<p class="tag c">Chapter 9 · Core</p>
+<h3>Starting from standstill</h3>
+<p>There is a catch. A motor that isn't turning makes no back-EMF, so at start-up the controller is deaf. It starts in three stages.</p>
+<ol>
+<li><strong>Align:</strong> hold one step on for a moment so the rotor snaps to a known position.</li>
+<li><strong>Ramp:</strong> step through the patterns on a timer, slow at first and then faster, without listening.</li>
+<li><strong>Hand-over:</strong> once the back-EMF is loud enough, switch to listening mode.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 640 300" class="draw" role="img" aria-label="Speed over time during start-up: a flat align stage, a rising open-loop ramp, then sensorless running">
+<g stroke="var(--rule-strong)"><line x1="50" y1="250" x2="610" y2="250"/><line x1="50" y1="30" x2="50" y2="250"/></g>
+<rect x="50" y="30" width="110" height="220" fill="var(--paper2)"/><rect x="160" y="30" width="250" height="220" fill="color-mix(in oklab,var(--acc) 10%,transparent)"/>
+<path class="ln" pathLength="1" d="M50 248 L160 248 C230 246 330 170 410 120 L610 92" fill="none" stroke="var(--ink)" stroke-width="2.6"/>
+<circle class="dot" cx="410" cy="120" r="6" fill="var(--acc)"/>
+<g font-size="14" fill="var(--ink2)"><text x="66" y="56">Align</text><text x="176" y="56">Open-loop ramp</text><text x="426" y="56">Sensorless</text></g>
+<text x="420" y="146" font-size="13" fill="var(--acc-ink)">hand-over</text>
+<g font-size="12" fill="var(--mut)"><text x="50" y="274">time →</text><text x="20" y="150" transform="rotate(-90 20 150)">speed</text></g>
+</svg>
+<figcaption>Speed during start-up. The hand-over point is where back-EMF becomes readable.</figcaption></figure>
+<p>The ramp has to be smooth and strong enough. In earlier versions, too little power made the rotor slip and stall, and a ramp that sped up too sharply lost the rotor at the hand-over.</p>
+<div class="plain"><b>In plain words</b><p>Riding a bicycle is easy once you're moving, but you have to push off first. The align and ramp stages are the push-off.</p></div>
+</article>
+
+<article class="ch rv" id="techniques">
+<p class="tag c">Chapter 10 · Core to technical</p>
+<h3>Control techniques: six-step, sinusoidal and FOC</h3>
+<p>Switching the coils is not done one single way. There are three main techniques, from the simplest to the most advanced.</p>
+<ol>
+<li><strong>Six-step (trapezoidal):</strong> two coils on at a time, switched in six blocks. Simple and fast to compute, which is why Flux 3D V1 uses it. The catch is a small jolt in torque at every switch, heard as a faint whine.</li>
+<li><strong>Sinusoidal:</strong> all three coils get smoothly rising and falling, sine-shaped currents. The motor runs quieter and smoother, but the controller needs to know the rotor angle much more finely, not just one of six positions.</li>
+<li><strong>Field-oriented control (FOC):</strong> the controller measures the coil currents and converts them, with the Clarke and Park transforms, into two values that turn with the rotor: one that makes <strong>torque (q)</strong> and one that only makes <strong>magnetic flux (d)</strong>. Two PI controllers hold d at zero and set q for the torque wanted. It gives the best efficiency and response, at the cost of fast maths and good current sensing.<a class="ref" href="#refs">[11]</a></li>
+</ol>
+<figure class="fig"><div class="seg" role="tablist"><button data-m="0" class="on">Six-step</button><button data-m="1">Sinusoidal</button><button data-m="2">FOC</button></div>
+<canvas id="ctrlc" width="960" height="420" aria-label="Animation of phase currents and torque for six-step, sinusoidal and field-oriented control"></canvas>
+<figcaption id="ctrlcap">Six-step: blocks of current, two phases at a time. Torque dips at each switch.</figcaption></figure>
+<div class="cmp"><table>
+<thead><tr><th></th><th>Six-step</th><th>Sinusoidal</th><th>FOC</th></tr></thead>
+<tbody>
+<tr><th>Coils driven</th><td>2 of 3</td><td>All 3</td><td>All 3</td></tr>
+<tr><th>Smoothness</th><td>Some torque ripple</td><td>Smooth</td><td>Smoothest, best response</td></tr>
+<tr><th>Position needed</th><td>6 steps per turn</td><td>Fine angle</td><td>Fine angle, often estimated</td></tr>
+<tr><th>Current sensing</th><td>Optional, for protection</td><td>Optional</td><td>Essential</td></tr>
+<tr><th>Processor load</th><td>Light</td><td>Medium</td><td>Heavy</td></tr>
+</tbody></table></div>
+<p>Flux 3D V1 already measures all three phase currents with its INA240s, so the same board can grow into FOC in a later version. That is the control-systems side of this project I want to explore next.</p>
+<div class="plain"><b>In plain words</b><p>Six-step is like pedalling a bicycle with sharp stamps. Sinusoidal is a smooth, round pedal stroke. FOC is a smooth stroke where you also feel exactly how hard you push and correct it every instant.</p></div>
+</article>
+
+<p class="part rv t">Part 4 · The hardware that does the switching</p>
+
+<article class="ch rv" id="gate">
+<p class="tag t">Chapter 11 · Technical</p>
+<h3>Gate drive and the bootstrap</h3>
+<p>Each motor wire is connected through a <strong>half-bridge</strong>: a high-side MOSFET to the battery and a low-side MOSFET to ground. A MOSFET switches on when its gate is about 10 to 12 V above its source.</p>
+<p>For the low-side MOSFET, the source is ground, which is easy. For the high-side MOSFET, the source rises to the full battery voltage when it turns on, so its gate must go even higher. The IR2110 does this with a <strong>bootstrap</strong>: while the low side is on, a diode charges a small capacitor from 12 V. When the high side turns on, that capacitor rides up with it and keeps the gate 12 V above its source.<a class="ref" href="#refs">[4]</a><a class="ref" href="#refs">[5]</a></p>
+<figure class="fig"><svg viewBox="0 0 640 420" class="boot" role="img" aria-label="Half-bridge with IR2110: the bootstrap capacitor charges while the low side is on, then powers the high-side gate">
+<g fill="none" stroke="var(--rule-strong)" stroke-width="2" stroke-linejoin="round">
+<rect x="70" y="90" width="140" height="250" rx="12" stroke="var(--ink)"/>
+<path d="M470 34 V100"/><rect x="440" y="100" width="60" height="60" rx="6"/><path d="M470 160 V270"/>
+<rect x="440" y="270" width="60" height="60" rx="6"/><path d="M470 330 V392"/><path d="M450 392 H490"/>
+<path d="M470 240 H610"/><path d="M210 130 H440"/><path d="M210 300 H440"/>
+<path d="M210 200 H360 V240 H470"/><path d="M210 165 H360 V178"/><path d="M340 178 H380"/><path d="M340 188 H380"/><path d="M360 188 V200"/>
+<path d="M140 90 V40 H290"/><path d="M320 40 H360 V165"/>
+</g>
+<path d="M290 28 L290 52 L318 40 Z" fill="var(--ink2)"/><path d="M320 27 V53" stroke="var(--ink2)" stroke-width="2.4"/>
+<g class="phA" fill="none" stroke="#3f9a57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="flow" d="M140 90 V40 H290 M320 40 H360 V178 M360 188 V200 V240 H470 V300 V392"/></g>
+<g class="phB" fill="none" stroke="#c94f3c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="flow" d="M360 178 V165 H210 M210 130 H440 M470 160 V240 H360 V200 V188"/></g>
+<rect class="phA" x="440" y="270" width="60" height="60" rx="6" fill="rgba(63,154,87,.22)" stroke="#3f9a57" stroke-width="2"/>
+<rect class="phB" x="440" y="100" width="60" height="60" rx="6" fill="rgba(201,79,60,.2)" stroke="#c94f3c" stroke-width="2"/>
+<g fill="var(--ink2)" font-size="14">
+<text x="108" y="222" font-weight="600" fill="var(--ink)" font-size="16">IR2110</text>
+<text x="220" y="124">HO</text><text x="220" y="159">VB</text><text x="220" y="194">VS</text><text x="220" y="294">LO</text>
+<text x="390" y="188">C boot</text><text x="276" y="20">D boot</text>
+<text x="482" y="30">VBUS</text><text x="500" y="412">GND</text><text x="508" y="232">to motor phase</text>
+<text x="508" y="136">high side</text><text x="508" y="306">low side</text><text x="100" y="34">12 V</text>
+</g>
+<g font-size="15" font-weight="600"><text class="phA" x="70" y="380" fill="#2f7d45">1. Low side on: C boot charges from 12 V</text><text class="phB" x="70" y="380" fill="#a8402f">2. High side on: C boot drives the gate</text></g>
+</svg>
+<figcaption>The two phases of the bootstrap, alternating. Green: charging through the diode while the low side is on. Red: the charged capacitor lifts the high-side gate.</figcaption></figure>
+<ul>
+<li><strong>Refresh:</strong> the capacitor only recharges while the low side is on, so the PWM must give it time, and a pre-charge pulse fills it at power-up.</li>
+<li><strong>Fast diode:</strong> the diode has to switch quickly. A slow 1N4007 caused failures in an earlier version.</li>
+<li><strong>Gate resistors and pull-downs</strong> soften the edges, damp ringing and keep the gates off while the ESP32 boots.</li>
+</ul>
+<div class="plain"><b>In plain words</b><p>The capacitor is like a small step-stool that rises with you on a lift. Charge it while you're on the ground floor, and it still lifts you higher when the lift goes up.</p></div>
+</article>
+
+<article class="ch rv" id="dead">
+<p class="tag t">Chapter 12 · Technical</p>
+<h3>Dead time</h3>
+<p>The two MOSFETs in one half-bridge must never be on together. If they are, the battery is shorted straight to ground through them. That is called <strong>shoot-through</strong>, and it can destroy the MOSFETs in microseconds.</p>
+<p>MOSFETs need a little time to turn off, so the controller leaves a short gap, the <strong>dead time</strong>, between one turning off and the other turning on. The IR2110 adds none by itself, so on this board the ESP32's MCPWM hardware inserts it, and a software bug cannot remove it.<a class="ref" href="#refs">[9]</a></p>
+<figure class="fig"><svg viewBox="0 0 720 230" role="img" aria-label="Timing diagram: high-side and low-side gate signals with dead-time gaps between them">
+<g font-size="13" fill="var(--ink2)"><text x="10" y="64">HO</text><text x="10" y="154">LO</text></g>
+<g fill="none" stroke-width="2.4"><path stroke="#c94f3c" d="M50 80 H130 V40 H290 V80 H410 V40 H570 V80 H700"/><path stroke="#3d7fc0" d="M50 130 H110 V170 H310 V130 H390 V170 H590 V130 H700"/></g>
+<g fill="color-mix(in oklab,var(--acc) 26%,transparent)"><rect x="110" y="30" width="20" height="150"/><rect x="290" y="30" width="20" height="150"/><rect x="390" y="30" width="20" height="150"/><rect x="570" y="30" width="20" height="150"/></g>
+<g font-size="12" fill="var(--acc-ink)"><text x="270" y="204">dead time</text></g>
+<line class="sweep2" x1="50" y1="24" x2="50" y2="186" stroke="var(--ink)" stroke-width="1.2" opacity=".45"/>
+</svg>
+<figcaption>Shaded strips are the dead time: both MOSFETs are off for a moment at every change. Widths are exaggerated.</figcaption></figure>
+<div class="plain"><b>In plain words</b><p>Think of the two doors of an airlock. You always close one before opening the other, so they are never both open at once.</p></div>
+</article>
+
+<article class="ch rv" id="current">
+<p class="tag t">Chapter 13 · Technical</p>
+<h3>Current sensing</h3>
+<p>Each motor wire passes through a tiny resistor called a <strong>shunt</strong>. Current makes a very small voltage across it, and the INA240A1 amplifies that voltage 20 times so the ESP32 can read it.<a class="ref" href="#refs">[6]</a></p>
+<div class="eq">current = amplifier output ÷ (20 × shunt resistance)</div>
+<p>The shunt's voltage jumps up and down with every PWM pulse. The INA240 is built to ignore those jumps and report only the current. The ESP32 uses it to cut the power on a stall or short, and it allows torque control in a later version.</p>
+<div class="plain"><b>In plain words</b><p>Water rushing through a narrow section of pipe makes a small pressure drop. Measure the drop and you know the flow. The shunt is that narrow section for current.</p></div>
+
+</article>
+
+<p class="part rv s">Part 5 · Our solution</p>
+
+<article class="ch rv" id="solution">
+<p class="tag s">Chapter 14 · Our solution</p>
+<h3>Flux 3D V1: everything above on one board</h3>
+<p>Arnav and I put each idea from this blog onto one two-layer board. Here is how the chapters map to the parts you can see in the flyover.</p>
+<figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="Block diagram: battery to buck and inverter, ESP32 to gate drivers to MOSFET inverter to motor, with back-EMF and current sensing fed back to the ESP32">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<g class="blkb"><rect x="20" y="40" width="120" height="56" rx="12"/><text x="80" y="73">Battery</text></g>
+<g class="blkb"><rect x="20" y="210" width="120" height="56" rx="12"/><text x="80" y="236">Buck</text><text x="80" y="254" class="sm">12 V · 3.3 V</text></g>
+<g class="blkb"><rect x="210" y="125" width="130" height="66" rx="12"/><text x="275" y="155">ESP32</text><text x="275" y="174" class="sm">six-step, PWM</text></g>
+<g class="blkb"><rect x="400" y="40" width="130" height="56" rx="12"/><text x="465" y="66">IR2110 ×3</text><text x="465" y="84" class="sm">gate drivers</text></g>
+<g class="blkb"><rect x="590" y="40" width="150" height="56" rx="12"/><text x="665" y="66">Inverter</text><text x="665" y="84" class="sm">6 MOSFETs</text></g>
+<g class="blkb"><rect x="610" y="190" width="110" height="80" rx="40"/><text x="665" y="235">Motor</text></g>
+<g class="blkb"><rect x="400" y="160" width="140" height="50" rx="12"/><text x="470" y="182">Back-EMF</text><text x="470" y="199" class="sm">LMV324</text></g>
+<g class="blkb"><rect x="400" y="245" width="140" height="50" rx="12"/><text x="470" y="267">Current</text><text x="470" y="284" class="sm">INA240 ×3</text></g>
+</g>
+<g fill="none" stroke-width="2.4" marker-end="url(#ah)">
+<path class="fl pw" d="M140 68 H580"/><path class="fl pw" d="M80 96 V200"/><path class="fl pw" d="M665 96 V180"/>
+<path class="fl ct" d="M140 238 H180 V158 H200"/><path class="fl ct" d="M340 140 H370 V68 H390"/>
+<path class="fl sn" d="M610 215 H550"/><path class="fl sn" d="M400 185 H350"/>
+<path class="fl sn" d="M620 255 H550"/><path class="fl sn" d="M400 270 H370 V185"/>
+</g>
+<g font-size="12" class="leg"><circle cx="30" cy="312" r="5" fill="#c94f3c"/><text x="42" y="316">power</text><circle cx="110" cy="312" r="5" fill="#3d7fc0"/><text x="122" y="316">control</text><circle cx="196" cy="312" r="5" fill="#3f9a57"/><text x="208" y="316">sensing</text></g>
+</svg>
+<figcaption>The five blocks. Red lines carry power, blue lines carry control, green lines carry sensing back to the ESP32.</figcaption></figure>
+<div class="cmp"><table>
+<thead><tr><th>Job</th><th>Part on Flux 3D V1</th><th>Chapter</th></tr></thead>
+<tbody>
+<tr><th>Switch the three coils</th><td>6 N-channel MOSFETs, D2PAK, in three half-bridges</td><td><a href="#six-step">6</a></td></tr>
+<tr><th>Set the speed</th><td>PWM from the ESP32's MCPWM</td><td><a href="#pwm">7</a></td></tr>
+<tr><th>Find the rotor</th><td>Dividers, virtual neutral and LMV324 comparators</td><td><a href="#bemf">8</a></td></tr>
+<tr><th>Start the motor</th><td>Align and ramp in the ESP32 firmware</td><td><a href="#start">9</a></td></tr>
+<tr><th>Drive the gates</th><td>3 × IR2110 with bootstrap</td><td><a href="#gate">11</a></td></tr>
+<tr><th>Prevent shoot-through</th><td>Hardware dead time in MCPWM</td><td><a href="#dead">12</a></td></tr>
+<tr><th>Watch the current</th><td>3 × INA240A1 with in-line shunts</td><td><a href="#current">13</a></td></tr>
+<tr><th>Power the logic</th><td>Buck section: 12 V and 3.3 V rails</td><td>-</td></tr>
+</tbody></table></div>
+<p>On the board, the high-current path from the battery through the MOSFETs to the motor pads runs on wide copper on the front, and the signals run on the back. A line on the silkscreen keeps the noisy switching section away from the logic, and the ESP32's antenna sits at the edge, clear of copper.<a class="ref" href="#refs">[8]</a></p>
+<a class="btn solid" href="#fly">Fly over the board</a>
+</article>
+
+<article class="ch rv" id="minute">
+<div class="say">
+<p class="k">Chapter 15 · The one-minute version</p>
+<h3>If you only read one part</h3>
+<p>A brushless motor only spins if its three coils are switched on in the right order at the right moment. This board does that switching.</p>
+<ol>
+<li>Six MOSFETs connect each motor wire to the battery or to ground, two wires at a time.</li>
+<li>The ESP32 steps through six switching patterns per electrical turn, and PWM sets the speed.</li>
+<li>Instead of position sensors, it listens to the voltage the spinning magnet makes in the unused coil, the back-EMF, to know when to switch next.</li>
+<li>IR2110 drivers make the MOSFETs switch hard and fast, and INA240 amplifiers watch the current to protect the board.</li>
+</ol>
+</div>
+</article>
+
+</div></div>
+</div></section>
+
+<section class="blk" id="build"><div class="wrap">
+<h2 class="rv">From perfboard to PCB</h2>
+<p class="lede rv">Flux 3D V1 started as a hand-wired prototype. Here is the build, from the first perfboard to the finished board powered up.</p>
+<div class="vids">
+<figure class="vid rv"><video src="../media/bldc-proto.mp4?v=2" poster="../media/bldc-proto.jpg?v=2" muted loop playsinline controls preload="none" data-auto width="848" height="478"></video><figcaption><b>1 · Perfboard prototype.</b> TO-220 MOSFETs and DIP driver chips, wired to an outrunner BLDC motor. The motor runs on a fixed step sequence here, with no back-EMF feedback yet.</figcaption></figure>
+<figure class="vid rv"><video src="../media/bldc-boards.mp4" poster="../media/bldc-boards.jpg" muted loop playsinline controls preload="none" data-auto width="648" height="708"></video><figcaption><b>2 · Bare boards from the fab.</b> Flux 3D V1, front and back, before assembly.</figcaption></figure>
+<figure class="vid rv"><video src="../media/bldc-powerup.mp4" poster="../media/bldc-powerup.jpg" muted loop playsinline controls preload="none" data-auto width="576" height="1032"></video><figcaption><b>3 · Powered up.</b> The ESP32 side, with a status LED on and both headers connected.</figcaption></figure>
+</div>
+<h3 class="rv proto-h">More from the bench</h3>
+<p class="rv proto-l">Other hand-built prototypes and tests on the way to Flux 3D V1.</p>
+<div class="jrow rv">
+<figure style="--a:1"><img src="../img/bldc-proto-phases.jpg" alt="A hand-wired perfboard with six TO-220 MOSFETs in three pairs, three empty driver sockets and three blue phase wires" width="900" height="900" loading="lazy" decoding="async"><figcaption>A hand-wired three-phase power stage: six MOSFETs, with the driver sockets still empty.</figcaption></figure>
+<figure style="--a:1.098"><img src="../img/bldc-proto-underside.jpg" alt="The underside of a perfboard with hand-soldered tracks, three blue phase wires and a capacitor" width="900" height="820" loading="lazy" decoding="async"><figcaption>The underside of a hand-built board, every track soldered by hand.</figcaption></figure>
+<figure style="--a:2.025"><img src="../img/bldc-proto-bench.jpg" alt="A bench setup seen from above: a power supply, an Arduino, a driver board and a gold BLDC motor, joined by wires" width="1600" height="790" loading="lazy" decoding="async"><figcaption>On the bench: a power supply, an Arduino, a driver board and a BLDC motor.</figcaption></figure>
+</div>
+<div class="jrow rv">
+<figure style="--a:.562"><video src="../media/bldc-red-motor.mp4" poster="../media/bldc-red-motor.jpg" muted loop playsinline controls preload="none" data-auto width="480" height="854"></video><figcaption>A more compact board spinning a red outrunner motor, also on a fixed step sequence.</figcaption></figure>
+<figure style="--a:1.774"><video src="../media/bldc-scope.mp4" poster="../media/bldc-scope.jpg" muted loop playsinline controls preload="none" data-auto width="848" height="478"></video><figcaption>Pulses on the oscilloscope during testing.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="blk" id="lessons"><div class="wrap">
+<h2 class="rv">What earlier versions taught me</h2>
+<p class="lede rv">Flux 3D V1 is the latest of several versions. Each problem below shaped this board.</p>
+<div class="lesson">
+<div class="rv"><b>Drivers failing on stall and restart</b><p>Negative spikes on the IR2110's VS pin from inductive switching damaged drivers. Tighter power loops and protection around VS came from this.</p></div>
+<div class="rv"><b>Shoot-through</b><p>The IR2110 has no dead time of its own. Moving PWM to the ESP32's MCPWM made the dead time a hardware setting, not a firmware hope.</p></div>
+<div class="rv"><b>Slow bootstrap diode</b><p>A 1N4007 is too slow for PWM switching. A fast diode, plus gate resistors and pull-downs, made the gate drive dependable.</p></div>
+<div class="rv"><b>Stalls during start-up</b><p>Too little duty cycle made the rotor slip. A smoother ramp and a bootstrap pre-charge pulse at power-up fixed the hand-over.</p></div>
+</div>
+</div></section>
+
+<section class="blk" id="files"><div class="wrap">
+<h2 class="rv">From the design files</h2>
+<p class="lede rv">The real KiCad views of Flux 3D V1, the source for the 3D model at the top of this page.</p>
+<div class="gal">
+<figure class="rv wide"><img src="../img/schematic.jpg" alt="Schematic sheet with six blocks: power, MCU, driver circuitry, inverter, back-EMF sensing and current sensing" width="1167" height="810" loading="lazy"><figcaption>Schematic: power, MCU, drivers, inverter, back-EMF and current sensing</figcaption></figure>
+<figure class="rv"><img src="../img/layer-fcu.jpg" alt="Front copper layer with VBUS and phase pours" width="690" height="765" loading="lazy"><figcaption>Front copper: VBUS, phase and return pours</figcaption></figure>
+<figure class="rv"><img src="../img/layer-bcu.jpg" alt="Back copper layer with signal routing" width="690" height="765" loading="lazy"><figcaption>Back copper: gate and sensing signals</figcaption></figure>
+<figure class="rv"><img src="../img/render-top.jpg" alt="KiCad 3D render of the board's top side: buck stages, two bulk capacitors and six MOSFETs" width="680" height="740" loading="lazy"><figcaption>Top: power input, buck section and the three-phase inverter</figcaption></figure>
+<figure class="rv"><img src="../img/render-bottom.jpg" alt="KiCad 3D render of the board's bottom side: ESP32 module, three IR2110 drivers and sensing ICs" width="613" height="679" loading="lazy"><figcaption>Bottom: ESP32, IR2110 drivers, current and back-EMF sensing</figcaption></figure>
+</div>
+</div></section>
+
+<section class="blk" id="specs"><div class="wrap">
+<h2 class="rv">Key specs</h2>
+<p class="lede rv">What is on the board.</p>
+<div class="tbl-wrap rv"><table class="tbl">
+<tr><th>Control</th><td>Six-step (trapezoidal), sensorless back-EMF zero crossing</td></tr>
+<tr><th>Controller</th><td>ESP32-WROOM-32E, MCPWM with hardware dead time</td></tr>
+<tr><th>Power stage</th><td>6 × N-channel MOSFET, D2PAK, three half-bridges</td></tr>
+<tr><th>Gate drivers</th><td>3 × IR2110, bootstrap high side</td></tr>
+<tr><th>Current sensing</th><td>3 × INA240A1 (gain 20), in-line phase shunts</td></tr>
+<tr><th>Back-EMF sensing</th><td>Dividers to a virtual neutral, RC filter, LMV324 comparators</td></tr>
+<tr><th>Supply</th><td>DC bus about 24 V; 12 V and 3.3 V rails on board</td></tr>
+<tr><th>Interfaces</th><td>UART header, 2-GPIO header, DIP switch, BOOT and RESET, status LEDs</td></tr>
+<tr><th>Board</th><td>2 layers, about 71 × 87 mm; 469 pads, 100 vias, 717 tracks, 102 nets</td></tr>
+<tr><th>Tools</th><td>KiCad</td></tr>
+<tr><th>Team</th><td>Harshal Gawande and Arnav Patil</td></tr>
+<tr><th>Status</th><td>Assembled</td></tr>
+</table></div>
+</div></section>
+
+<section class="blk" id="qa"><div class="wrap th">
+<div class="rv"><h3>Questions people ask</h3><p>Short answers for a viva or an expo stall.</p></div>
+<dl class="qa rv">
+<dt>Why sensorless?</dt><dd>No Hall sensors means fewer wires, a cheaper motor and nothing to fail inside it. The cost is a start-up routine, because back-EMF only appears once the motor turns.</dd>
+<dt>Why the 30° wait after the zero crossing?</dt><dd>The zero crossing happens in the middle of a 60° step. Switching 30° later puts the current in the best place for torque.</dd>
+<dt>Why separate high and low inputs on the driver?</dt><dd>They give the ESP32 full control of each MOSFET, so it can set dead time, run the floating phase and test each switch on its own.</dd>
+<dt>What does the current sensing do?</dt><dd>It protects the board on a stall or short, and it is ready for torque control in a later version.</dd>
+</dl>
+</div></section>
+
+<section class="blk" id="glossary"><div class="wrap">
+<h2 class="rv">Glossary</h2>
+<p class="lede rv">Every technical word in this blog, in one line each.</p>
+<dl class="gloss rv">
+<div><dt>Back-EMF</dt><dd>The voltage a spinning motor makes in its own coils, like a dynamo.</dd></div>
+<div><dt>Bootstrap</dt><dd>A small capacitor that rides up with the high-side MOSFET to keep its gate above its source.</dd></div>
+<div><dt>Commutation</dt><dd>Switching which coils carry current, so the rotor keeps being pulled forward.</dd></div>
+<div><dt>Dead time</dt><dd>A short gap when both MOSFETs in a leg are off, so they never short the battery.</dd></div>
+<div><dt>Duty cycle</dt><dd>The share of time a PWM switch is on. 40% duty gives 40% of the voltage on average.</dd></div>
+<div><dt>Electrical degree</dt><dd>One electrical turn is one full cycle of the six steps. Motors with more poles do several per rotation.</dd></div>
+<div><dt>FOC</dt><dd>Field-oriented control: drives all three coils with currents split into torque and flux parts.</dd></div>
+<div><dt>Half-bridge</dt><dd>Two MOSFETs in series, one to the battery and one to ground, driving one motor wire.</dd></div>
+<div><dt>Hall sensor</dt><dd>A chip that senses a magnet's north or south pole, used to find the rotor position.</dd></div>
+<div><dt>MOSFET</dt><dd>A fast electronic switch, turned on and off by the voltage on its gate.</dd></div>
+<div><dt>PWM</dt><dd>Pulse-width modulation: switching fast and changing the on-time to set the average power.</dd></div>
+<div><dt>Shunt</dt><dd>A very small resistor whose tiny voltage drop shows how much current flows.</dd></div>
+<div><dt>Shoot-through</dt><dd>Both MOSFETs in a leg on at once, shorting the battery. Dead time prevents it.</dd></div>
+<div><dt>Zero crossing</dt><dd>The moment the floating coil's back-EMF passes the neutral voltage, marking the rotor position.</dd></div>
+</dl>
+</div></section>
+
+<section class="blk" id="refs"><div class="wrap">
+<h2 class="rv">References</h2>
+<p class="lede rv">Datasheets and application notes behind the explanations above.</p>
+<ol class="refs rv">
+<li><a href="https://www.microchip.com/en-us/application-notes/an885">Microchip AN885, Brushless DC (BLDC) Motor Fundamentals</a></li>
+<li><a href="https://developerhelp.microchip.com/xwiki/bin/view/applications/motors/control-algorithms/bldc/sensorless/">Microchip Developer Help, How Sensorless Brushless DC Motors Work</a></li>
+<li><a href="https://www.microchip.com/AN1160">Microchip AN1160, Sensorless BLDC Control with Back-EMF Filtering Using a Majority Function</a></li>
+<li><a href="https://www.infineon.com/assets/row/public/documents/24/42/infineon-hv-floating-mos-gate-drivers-applicationnotes-en.pdf">Infineon (IR) AN-978, HV Floating MOS-Gate Driver ICs</a></li>
+<li><a href="https://infineon.com/api/redirect/ispn/IR2110">Infineon IR2110 high- and low-side driver datasheet</a></li>
+<li><a href="https://www.ti.com/lit/gpn/ina240">Texas Instruments INA240 current-sense amplifier datasheet</a></li>
+<li><a href="https://www.ti.com/product/LMV324">Texas Instruments LMV324 op amp</a></li>
+<li><a href="https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf">Espressif ESP32-WROOM-32E datasheet</a></li>
+<li><a href="https://docs.espressif.com/projects/esp-idf/en/latest/api-reference/peripherals/mcpwm.html">Espressif ESP-IDF, Motor Control PWM (MCPWM), including dead time</a></li>
+<li><a href="https://digikey.com/en/articles/an-introduction-to-brushless-dc-motor-control">DigiKey, An Introduction to Brushless DC Motor Control</a></li>
+<li><a href="https://developerhelp.microchip.com/xwiki/bin/view/applications/motors/control-algorithms/bldc/foc/">Microchip Developer Help, Field-Oriented Control (FOC) of BLDC motors</a></li>
+<li><a href="https://www.ti.com/document-viewer/lit/html/SLVAEG3">Texas Instruments SLVAEG3, Brushless DC Motor Commutation Using Hall-Effect Sensors</a></li>
+</ol>
+</div></section>
+
+<section class="blk"><div class="wrap next">
+<div class="rv"><h2>What comes next</h2></div>
+<div class="rv"><p>Scope captures of the phase voltages, back-EMF and currents will go here once testing is done, with a video of the board spinning a motor.</p>
+<p>It grew out of my <a href="./dcm.html">DC motor driver</a>, a single H-bridge with the same gate drive ideas.</p>
+<p>Board designed with Arnav Patil.</p>
+<a class="btn solid" href="./index.html#projects">Back to all projects</a></div>
+</div></section>
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="../files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>3D model built from the KiCad renders of Flux 3D V1.</span></div></footer>
+</div>
+<script src="./js/site.js?v=20261227a"></script>
+<script src="./js/common.js?v=20261227a"></script>
+<script src="./js/flyover.js?v=20261227a"></script>
+<script src="./js/pages/bldc.js?v=20261227a"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="./js/scene.js?v=20261227a"></script>
+</body>
+</html>

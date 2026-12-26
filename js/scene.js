@@ -445,6 +445,14 @@ const cur = { p: keys[0].p.clone(), t: keys[0].t.clone(), e: 0, ry: keys[0].ry, 
 const tgt = { p: new THREE.Vector3(), t: new THREE.Vector3(), e: 0, ry: 0, fl: 0, ox: 0, oy: 0, glow: 0 };
 // Project pages: the camera follows the flyover (js/flyover.js). While it is shut, the board holds the title shot behind the top section.
 const FLY = window.FLY || { open: false, p: () => 0 };
+// the vertical view offset that centres the board on .hero-board, above the Fly over button that sits at its bottom
+const zoneEl = document.querySelector('.hero-board'), zoneBtn = zoneEl && zoneEl.querySelector('.fly-btn');
+const zoneMQ = matchMedia('(max-width: 800px) and (orientation: portrait)'); // the same rule as css/flyover.css
+function boardZone() {
+  if (!zoneEl || !zoneMQ.matches) return null;
+  const r = zoneEl.getBoundingClientRect(), b = zoneBtn ? zoneBtn.offsetHeight + 8 : 0;
+  return 0.5 - (r.top + (r.height - b) / 2) / H;
+}
 const progress = () => (HERO ? 0 : Math.min(N - 1, Math.max(0, FLY.p())));
 function sample(pr) {
   if (N === 1) { const k = keys[0]; tgt.p.copy(k.p); tgt.t.copy(k.t); Object.assign(tgt, { e: k.e, ry: k.ry, fl: k.fl, ox: k.ox, glow: k.glow }); return; }
@@ -553,11 +561,15 @@ function frame(now) {
   if (op <= 0) return;
   sample(pr);
   // on a tall phone screen the card sits low, so the board moves up instead of sideways
+  // phone held upright, flyover shut: the board sits in its own zone in the top section (.hero-board) and scrolls with it
+  const zone = portrait && !HERO && !FLY.open ? boardZone() : null;
   if (phoneHero) { tgt.ox = 0; tgt.oy = phoneOy; cur.ox = 0; }
+  else if (zone) { tgt.ox = 0; tgt.oy = zone; }
   else if (portrait) { tgt.oy = Math.abs(tgt.ox) > 0.05 ? 0.16 : 0.06; tgt.ox = 0; } else tgt.oy = 0;
   const k = reduce ? 1 : 1 - Math.exp(-dt * 3.4);
   cur.p.lerp(tgt.p, k); cur.t.lerp(tgt.t, k);
   for (const n of ['e', 'ry', 'fl', 'ox', 'oy', 'glow']) cur[n] += (tgt[n] - cur[n]) * k;
+  if (zone) { cur.oy = tgt.oy; cur.ox = 0; } // follow the zone exactly while the page scrolls
   const km = reduce ? 1 : 1 - Math.exp(-dt * 2.6);
   mouse.sx += (mouse.x - mouse.sx) * km; mouse.sy += (mouse.y - mouse.sy) * km;
 

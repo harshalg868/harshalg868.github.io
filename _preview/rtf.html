@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Robo-Tech Forum and Robocon, Harshal Gawande</title>
+<meta name="description" content="The Robo-Tech Forum, GCOE Amravati robotics club: DD Robocon robots, photos and clips, and how a Robocon robot's electronics fit together.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harshal Gawande">
+<meta property="og:title" content="The Robo-Tech Forum and Robocon, Harshal Gawande">
+<meta property="og:description" content="The Robo-Tech Forum, GCOE Amravati robotics club: DD Robocon robots, photos and clips, and how a Robocon robot's electronics fit together.">
+<meta property="og:url" content="https://harshalg868.github.io/rtf.html">
+<meta property="og:image" content="https://harshalg868.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Harshal Gawande, electrical engineer, beside a render of his BLDC motor controller board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Page about the Robo-Tech Forum, the robotics club at GCOE Amravati, and three seasons of DD Robocon: a dark hero over the team photo, the club's results, then a short blog on what Robocon asks of a robot, how a robot's electronics are laid out, and closing the loop with sensors, with an animated diagram and a heading-hold demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/site.css?v=20261227a">
+<link rel="stylesheet" href="./css/blog.css?v=20261227a">
+<link rel="stylesheet" href="./css/pages/rtf.css?v=20261227a">
+<script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><img src="../img/rtf-team.jpg" alt="" width="1600" height="1200"></div>
+
+<nav id="nav"><div class="wrap">
+<a class="mark" href="./index.html">Harshal Gawande</a>
+<a class="l" href="./index.html#projects">Projects</a><a class="l" href="#club">The club</a><a class="l" href="#robocon">Robocon</a><a class="l" href="./index.html#about">About</a>
+<a class="cta" href="./index.html#contact">Contact</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="hero-copy">
+<a class="back" href="./index.html">← Back to my portfolio</a>
+<p class="who">Club work · 2024 to 2026</p>
+<h1>Robo-Tech<br><em>Forum</em></h1>
+<p class="sub">GCOE Amravati's robotics club, and the team I build Robocon robots with. I've been on its electronics team since 2024, and was student co-coordinator from August 2025 to August 2026.</p>
+<div class="acts"><a class="pri" href="#club">The club ↓</a><a href="#robocon">Robocon robots →</a></div>
+</div>
+</div><div class="hint"><span>Scroll</span><i></i></div></header>
+
+<div class="fade" aria-hidden="true"></div>
+<div class="paper-zone">
+
+<section class="blk" id="club"><div class="wrap">
+<div class="clubhead rv"><img src="../img/rtf-logo.jpg" alt="The Robo-Tech Forum logo: a robot arm lifting a small robot inside a ring" width="480" height="573"><div><p class="num">The club</p>
+<h2>A team that builds robots to compete</h2></div></div>
+<p class="lede rv">The Robo-Tech Forum builds robots for national contests. On its electronics team I work on PCBs, motor drivers, battery systems and robot control hardware.</p>
+<div class="figs light rv" style="margin-top:28px">
+<div><strong>AIR 12</strong><span>DD Robocon 2025 national finals</span></div>
+<div><strong>AIR 1</strong><span>DD Robocon 2026, Stages 1 and 2, joint club result</span></div>
+<div><strong>1st</strong><span>Glidelinex line follower, GCOE Jalgaon</span></div>
+<div><strong>3</strong><span>Robocon seasons, 2024 to 2026</span></div>
+</div>
+<figure class="team rv"><img src="../img/rtf-team.jpg" alt="The Robo-Tech Forum team in club jerseys with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy"><figcaption>The Robo-Tech Forum team with both robots at DD Robocon 2025</figcaption></figure>
+<div class="gal media rv" style="margin-top:28px">
+<figure class="wide"><img src="../img/robocon-2026-display.jpg?v=2" alt="Two Robo-Tech Forum robots on display at DD Robocon 2026, IIT Delhi: a tall black frame with angled plates and mecanum wheels, and a frame with four wrapped air tanks and blue pneumatic tubing" width="1600" height="1249" loading="lazy"><figcaption>Both of our robots on display at DD Robocon 2026, IIT Delhi.</figcaption></figure>
+<figure><img src="../img/robocon-2026-bot.jpg?v=2" alt="A Robo-Tech Forum robot at DD Robocon 2026: a black frame with a Team RTF sign, a clear sloped plate, two angled pads on an arm, pneumatic grippers and the electronics deck on a mecanum base" width="900" height="1216" loading="lazy"><figcaption>One robot at the event: the arm with its two pads, pneumatic grippers, and the electronics deck at its base.</figcaption></figure>
+<figure class="vid"><video src="../media/rtf-gripper.mp4" poster="../img/gripper-poster.jpg" width="360" height="640" muted loop playsinline preload="none" aria-label="A pneumatic gripper on a club robot opening and closing during a test in the lab"></video><figcaption>A gripper test in the club lab.</figcaption></figure>
+<figure class="wide vid"><video src="../media/rtf-r2-nav.mp4" poster="../img/r2-nav-poster.jpg" width="536" height="360" muted loop playsinline preload="none" aria-label="A simulation of a robot driving and climbing across raised blocks on the contest field"></video><figcaption>R2 Autonomous Navigation V1: a simulation of the robot finding its way across the field, sped up 8 times.</figcaption></figure>
+</div>
+<p class="credit rv">Photos and clips: The Robo-Tech Forum.</p>
+<p class="rv" style="margin-top:24px"><a class="btn solid" href="https://therobotechforum.in/">Visit the club's site <span aria-hidden="true">↗</span></a></p>
+</div></section>
+
+<section class="blk" id="seasons"><div class="wrap">
+<p class="num rv">Three seasons</p>
+<h2 class="rv">Team RTF at DD Robocon</h2>
+<p class="lede rv">Every season brings a new game, new robots and a new team photo. Here is Team RTF at DD Robocon in 2024, 2025 and 2026, with the robots we built each year, and I'm in all three.</p>
+<div class="gal trio rv">
+<figure><img src="../img/robocon-2024-team.jpg" alt="The Robo-Tech Forum team in navy club polos beside their two robots in an indoor stadium at Robocon 2024" width="800" height="600" loading="lazy"><figcaption>Team RTF at DD Robocon 2024</figcaption></figure>
+<figure><img src="../img/rtf-team.jpg" alt="The Robo-Tech Forum team in club jerseys with their two robots at DD Robocon 2025" width="1600" height="1200" loading="lazy"><figcaption>Team RTF at DD Robocon 2025</figcaption></figure>
+<figure><img src="../img/robocon-2026-team.jpg?v=2" alt="The Robo-Tech Forum team in black club polos around their two robots, one with a blue Robocon 2026 box and one with a red one, at DD Robocon 2026, IIT Delhi" width="1600" height="1200" loading="lazy"><figcaption>Team RTF at DD Robocon 2026, IIT Delhi</figcaption></figure>
+</div>
+
+<p class="num rv" style="margin-top:72px">IIT Indore</p>
+<h2 class="rv">Contests at IIT Indore, 2024 and 2026</h2>
+<p class="lede rv">Beyond Robocon, the club has also taken its builds to IIT Indore.</p>
+<div class="gal media rv">
+<figure class="wide"><img src="../img/iit-indore-2024.jpg" alt="Five students at the IIT Indore gate with two white foam model planes and a trophy" width="1080" height="806" loading="lazy"><figcaption>2024: at the IIT Indore gate, with two foam planes and a trophy.</figcaption></figure>
+<figure><img src="../img/ingenium-2026-trophy.jpg" alt="Three students standing on steps at IIT Indore behind a table with a foam plane, a trophy and radio transmitters" width="900" height="1200" loading="lazy"><figcaption>2026, Ingenium 3.0: our team won first place in Robo Soccer.</figcaption></figure>
+<figure class="wide"><img src="../img/ingenium-2026-group.jpg" alt="A group of students on the steps at IIT Indore with a foam plane, a trophy and radio transmitters" width="1600" height="1200" loading="lazy"><figcaption>2026: the team on the steps at IIT Indore.</figcaption></figure>
+<figure><img src="../img/ingenium-2026-stage.jpg" alt="A group of students in front of the Ingenium 3.0 backdrop at IIT Indore, with a foam plane" width="1600" height="1200" loading="lazy"><figcaption>In front of the Ingenium 3.0 backdrop.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="blk" id="robocon"><div class="wrap">
+<p class="num rv">The blog</p>
+<h2 class="rv">Robocon robots, from the electronics side</h2>
+<p class="lede rv">A short read in four steps: what the contest asks for, how a Robocon robot's electronics fit together, how sensors keep it on target, and our three seasons.</p>
+<div class="blog">
+<aside class="side"><div class="toc2" role="navigation" aria-label="Chapters"><p class="toc-h">In this blog <span id="readpct">0%</span></p><div class="bar"><i id="readbar"></i></div>
+<p class="lv b">Part 1 · The contest</p><a href="#r-what">1. What Robocon is</a>
+<p class="lv c">Part 2 · The electronics</p><a href="#r-arch">2. Power, control, sensing</a><a href="#r-loop">3. Closing the loop</a>
+<p class="lv s">Part 3 · Our seasons</p><a href="#r-seasons">4. 2024 to 2026</a>
+<p class="lv">More</p><a href="#refs">References</a>
+</div></aside>
+<div class="post">
+
+<p class="part rv b">Part 1 · The contest</p>
+
+<article class="ch rv" id="r-what">
+<p class="tag b">Chapter 1 · Basic</p>
+<h3>What Robocon is</h3>
+<p><strong>ABU Robocon</strong> is a college robot contest across Asia and Oceania, started in 2002 by the Asia-Pacific Broadcasting Union. Robots must finish set tasks within a time limit, and each country holds a national contest to choose its team.<a class="ref" href="#r1">[1]</a> India's national contest is <strong>DD Robocon</strong>.</p>
+<p>Every year brings a new game, so every year means a new robot. The robots have to be fast, accurate and, above all, reliable: one loose wire in a match and the run is over.</p>
+<div class="plain"><b>In plain words</b><p>A new sport each year, played by robots that students design and build from scratch in a few months.</p></div>
+</article>
+
+<p class="part rv c">Part 2 · The electronics</p>
+
+<article class="ch rv" id="r-arch">
+<p class="tag c">Chapter 2 · Core</p>
+<h3>Power, control, sensing</h3>
+<p>Every Robocon robot's electronics have the same three paths. <strong>Power</strong> runs from the battery through protection to the motor drivers. <strong>Control</strong> runs from the controller to the drivers. <strong>Sensing</strong> runs back from encoders and other sensors to the controller.</p>
+<figure class="fig blocks"><svg viewBox="0 0 720 300" role="img" aria-label="Block diagram: battery to protection to motor drivers to motors in red; controller to drivers in blue; sensors back to controller in green">
+<g font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle">
+<rect x="20" y="40" width="120" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="80" y="73">Battery</text>
+<rect x="190" y="40" width="140" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="260" y="66">Fuse, switch,</text><text x="260" y="84">emergency stop</text>
+<rect x="380" y="40" width="140" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="450" y="73">Motor drivers</text>
+<rect x="570" y="40" width="130" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="635" y="73">Motors</text>
+<rect x="380" y="200" width="140" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="450" y="233">Controller</text>
+<rect x="570" y="200" width="130" height="56" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="635" y="226">Encoders,</text><text x="635" y="244">IMU, sensors</text>
+</g>
+<path class="fl pw" d="M140 68H190M330 68H380M520 68H570"/>
+<path class="fl ct" d="M450 200V96"/>
+<path class="fl sn" d="M570 228H520"/><path class="fl sn" d="M635 96V200" style="animation-direction:reverse"/>
+<g font-size="13" fill="var(--mut)"><text x="20" y="140">red: power</text><text x="20" y="160">blue: control</text><text x="20" y="180">green: sensing</text></g>
+</svg><figcaption>The three paths in a typical Robocon robot. Moving dashes show the direction of power and signals.</figcaption></figure>
+<div class="gal" style="margin:26px 0">
+<figure><img src="../img/robocon-bot-2.jpg" alt="A Robo-Tech Forum robot in the club lab: mecanum wheels, an aluminium lift, a clear guide plate, blue pneumatic tubes and an electronics deck with driver and controller boards" width="899" height="1599" loading="lazy"><figcaption>One of our Robocon robots in the club lab: mecanum wheels, pneumatics in blue tubing, and the electronics deck.</figcaption></figure>
+<figure><img src="../img/robocon-bot-1.jpg" alt="The same style of robot from behind: a black frame, four wrapped tanks marked RTF, a red emergency stop and the electronics deck" width="899" height="1599" loading="lazy"><figcaption>From the other side: the red emergency stop, the battery and the boards that drive every motor.</figcaption></figure>
+</div>
+<p>Most of the electronics team's work is making these paths clean and tough: wiring that survives a crash, drivers that don't overheat in a long match, and power that stays steady when every motor starts at once.</p>
+<div class="plain"><b>In plain words</b><p>The battery is the heart, the controller is the brain, the sensors are the senses, and the motor drivers are the muscles that turn the brain's orders into movement.</p></div>
+</article>
+
+<article class="ch rv" id="r-loop">
+<p class="tag c">Chapter 3 · Core</p>
+<h3>Closing the loop</h3>
+<p>No two motors are exactly alike. Give two of them the same power and one runs slightly faster, so a robot told to drive straight slowly curves off. A sensor fixes that: the controller measures what really happened and corrects it, many times a second. That is a <strong>closed loop</strong>.</p>
+<p>Here a gyroscope, part of an IMU, measures the robot's heading. When the heading drifts, the controller slows one side down. Switch between the two modes:</p>
+<figure class="fig"><div class="modes" id="lm"><button data-m="0">No feedback</button><button class="on" data-m="1">Heading held by the IMU</button></div>
+<canvas id="hcv" width="960" height="320" role="img" aria-label="A robot drives across the field; without feedback it curves away, with heading feedback it stays straight"></canvas>
+<figcaption>The right motor is made 6% weaker than the left in both runs. The dashed line is the path the robot was told to follow.</figcaption></figure>
+<p>The same idea, with wheel encoders, sets each wheel's exact speed. It is the same feedback as my <a href="./lf.html#pid">line follower's PID loop</a>, on a bigger robot.</p>
+<div class="plain"><b>In plain words</b><p>Without feedback the robot drives with its eyes shut. With feedback it peeks every few milliseconds and steers back.</p></div>
+</article>
+
+<p class="part rv s">Part 3 · Our seasons</p>
+
+<article class="ch rv" id="r-seasons">
+<p class="tag s">Chapter 4 · Our results</p>
+<h3>2024 to 2026</h3>
+<div class="two">
+<ul class="tl">
+<li><b>2024</b><span>My first Robocon season with the club's electronics team.</span></li>
+<li><b>2025</b><span>All India Rank 12 at the DD Robocon national finals.</span></li>
+<li><b>2026</b><span>All India Rank 1, joint, in Stages 1 and 2, as a club.</span></li>
+<li><b>2027</b><span>The next robot is in design now.</span></li>
+</ul>
+<figure class="gal" style="display:block;margin:0"><img src="../img/robocon-2024-harshal.jpg" alt="Harshal in the club polo and contest badge in front of the Robocon 2024 backdrop" width="720" height="857" loading="lazy"><figcaption>Me at Robocon 2024, my first season.</figcaption></figure>
+</div>
+</article>
+</div></div>
+</div></section>
+
+<section class="blk" id="refs"><div class="wrap">
+<h2 class="rv">References</h2>
+<ol class="refs rv">
+<li id="r1"><a href="https://en.wikipedia.org/wiki/ABU_Robocon">Wikipedia, ABU Robocon: the contest, its organiser and national qualifying rounds</a></li>
+</ol>
+</div></section>
+
+<section class="blk"><div class="wrap next">
+<div class="rv"><h2>My own projects</h2></div>
+<div class="rv"><p>Away from the club: my <a href="./bldc.html">sensorless BLDC controller</a>, the <a href="./holonomic.html">three-wheel holonomic robot</a> and the <a href="./lf.html">PID line follower</a>.</p>
+<a class="btn solid" href="./index.html#projects">See all projects</a></div>
+</div></section>
+
+<footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="../files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>Designed and built by Harshal Gawande.</span></div></footer>
+</div>
+<script src="./js/site.js?v=20261227a"></script>
+<script src="./js/common.js?v=20261227a"></script>
+<script src="./js/pages/rtf.js?v=20261227a"></script>
+
+</body>
+</html>

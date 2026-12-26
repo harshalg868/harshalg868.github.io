@@ -4,9 +4,12 @@
   const upd = () => { ticking = false; nav.classList.toggle('paper', scrollY > innerHeight * (window.NAV_AT || 0.72)); };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
   upd();
+  // the bar's height, for page layouts that start below it
+  const navh = () => root.style.setProperty('--navh', nav.offsetHeight + 'px');
+  addEventListener('resize', navh); navh();
   // phone menu: the section links fold into a button on narrow screens
   { const w = nav.querySelector('.wrap'), cta = w.querySelector('.cta'), b = document.createElement('button');
-    b.className = 'menu'; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<i aria-hidden="true"></i>Menu';
+    b.className = 'menu'; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Menu'); b.innerHTML = '<i aria-hidden="true"></i><span class="ml">Menu</span>';
     w.insertBefore(b, cta ? cta.nextSibling : null);
     const set = (o) => { nav.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); };
     b.addEventListener('click', () => set(!nav.classList.contains('open')));
