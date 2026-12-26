@@ -33,6 +33,10 @@ renderer.toneMappingExposure = 1.0;
 renderer.setClearColor(0x000000, 0);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// On phones the shadow map is redrawn on every other frame. The board moves slowly, so the shadows look the same,
+// and the phone skips half of the second full pass over every part.
+if (PHONE) renderer.shadowMap.autoUpdate = false;
+let frameNo = 0;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -614,6 +618,7 @@ function frame(now) {
   if (!reduce && !HERO) { camera.position.x += Math.sin(t * 0.21) * 0.16; camera.position.y += Math.cos(t * 0.17) * 0.1; }
   if (HERO) { camera.position.sub(cur.t).multiplyScalar((intro.zoom || 1) * phoneFit).add(cur.t); if (!phoneHero) camera.position.y += (window.scrollY / innerHeight) * 3; }
   camera.lookAt(cur.t);
+  if (PHONE) renderer.shadowMap.needsUpdate = frameNo++ % 2 === 0 || drag.on || (cur.e > 0.002 && cur.e < 0.998);
   renderer.render(scene, camera);
 }
 frame();
