@@ -1,13 +1,121 @@
 # Harshal Gawande, engineering portfolio
 
-Live at https://harshalg868.github.io
+Live site: https://harshalg868.github.io
 
-Multi-page static site: `index.html` (home), `bldc.html` (sensorless BLDC controller), `dcm.html` (DC motor driver), `lf.html` (PID line follower).
+A plain static website. There is no build step. GitHub Pages serves these files exactly as they are, so what you see in this folder is what goes live.
 
-Run locally with a small server, because the 3D board loads as an ES module:
+## The rule for every change
+
+The site should be **lightweight, full of detail, and never lag.**
+
+- Keep every detail. Make things faster by doing less hidden work, not by removing parts, text or image quality.
+- Check each change on a phone as well as a laptop.
+- Keep to the size limits below.
+
+## What is where
+
+| Place | What it holds |
+| --- | --- |
+| `index.html` | Home page: intro, 3D board, projects, about, contact |
+| `bldc.html` | Sensorless BLDC controller, with the 3D walkthrough and the blog |
+| `dcm.html` | DC motor driver |
+| `lf.html` | PID line follower |
+| `holonomic.html` | Three-wheel holonomic robot |
+| `rcboat.html` | RC airboat |
+| `rtf.html` | Robo-Tech Forum club page and Robocon |
+| `css/site.css` | Look shared by every page: colours, fonts, top bar, footer, buttons |
+| `css/blog.css` | Parts shared by the project pages: cards, chapters, figures, photo grids |
+| `css/pages/<page>.css` | Styles used by one page only, named after the page |
+| `js/site.js` | Top bar and phone menu, on every page |
+| `js/common.js` | Shared helpers: `REDUCE` (less motion), `live()` (runs an animation only while it is on screen), autoplay for videos marked `data-auto` |
+| `js/pages/<page>.js` | Animations and simulators used by one page only |
+| `js/scene.js` | The 3D board (three.js), used on the home page and the BLDC page |
+| `3d/` | Textures of the board and `parts.json`, the list of every part with its size and place |
+| `img/` | Photos and pictures |
+| `media/` | Videos and their poster pictures |
+| `files/` | The resume PDF |
+
+The page addresses (`bldc.html` and so on) stay at the top level, so old links keep working.
+
+## Change some text
+
+Open the page's `.html` file, find the sentence and change it. Text sits in normal HTML tags such as `<p>`, `<h2>` and `<li>`. Save, preview, publish.
+
+## Swap a photo
+
+1. Get the photo ready (see the size limits), and give the new file the same name as the old one in `img/`. Then nothing else needs to change.
+2. If you use a new name, change the `src="./img/..."` in the page and the `width` and `height` beside it, so the page does not jump while it loads.
+3. Write a short `alt` text that says what the photo shows.
+4. Raise the version number (see below), so phones load the new photo.
+
+## Add a project page
+
+1. Copy the page that is closest to it, for example `lf.html`, and rename it.
+2. Change the title, the `<meta name="description">`, the `og:` lines and the content.
+3. If it needs its own styles or animations, add `css/pages/<page>.css` and `js/pages/<page>.js`, and link them the same way as the page you copied.
+4. Add a card for it in the Projects section of `index.html`.
+
+## Preview on your computer
+
+The 3D board only loads from a small local server, not by double-clicking the file. In this folder run:
 
 ```
 python -m http.server 8000
 ```
 
-then open http://localhost:8000.
+Then open http://localhost:8000 in your browser. Press Ctrl+C to stop it. To see the phone layout, open the browser's developer tools and switch on the device toolbar.
+
+## Publish
+
+Commit your change and push it to the `main` branch, with GitHub Desktop or with:
+
+```
+git add -A
+git commit -m "Say what you changed"
+git push
+```
+
+GitHub Pages puts it live in about a minute. The Actions tab on GitHub shows when it is done.
+
+## Version numbers
+
+Every page loads its styles and scripts with a version at the end, such as `./css/site.css?v=20261226f`. Phones keep old copies for a while, and a new version makes them fetch the new files. When you change any file in `css/`, `js/` or `3d/`, put a new version in every page, for example today's date and a letter:
+
+```
+sed -i 's/v=20261226f/v=20270110a/g' *.html
+```
+
+On Windows without `sed`, use your editor's "replace in all files".
+
+## Undo a bad change
+
+On GitHub, open the commit in the History and choose "Revert", or run:
+
+```
+git revert <commit id>
+git push
+```
+
+This adds a new commit that undoes the old one, so nothing is lost.
+
+## Size limits
+
+| Kind | Limit |
+| --- | --- |
+| Photo | Longest side 1600 px at most, JPEG at quality about 80, under 400 KB. Remove location data (EXIF) before you add it. |
+| Photo you can zoom into | Up to 2400 px, only where the page links to the full size. |
+| Video | H.264 MP4, up to 848 × 480 (or 576 × 1032 if upright), about 1.5 Mbit/s at most, under 4 MB, no sound track. Give it a poster JPEG, `preload="none"`, `muted`, `playsinline` and `data-auto`. |
+| 3D textures in `3d/` | Leave them as they are. They hold the traces and silkscreen detail. |
+
+Every photo below the first screen gets `loading="lazy"`, and every video starts only when it is on screen.
+
+## Keep it fast
+
+- Start every animation with `live(element, draw)` from `js/common.js`, so it runs only while it is on screen.
+- On phones, nothing blurs over the moving 3D board (`backdrop-filter` is switched off there in the CSS).
+- The 3D board merges its parts into a few draw calls while it is in one piece. On phones it draws at 30 frames a second when nothing moves, and it lowers the resolution only while the page scrolls, then returns to full sharpness.
+- To check the board's speed, add `?perf` to the address, for example `bldc.html?perf`, for a frame-time readout. `?phone` uses the phone settings on a computer, and `?legacy` runs the old, heavier setup to compare with.
+
+## Contact details
+
+The contact rows use an email address, a WhatsApp username link, LinkedIn and GitHub. No phone number goes on the site, in the code or in the resume copy.
