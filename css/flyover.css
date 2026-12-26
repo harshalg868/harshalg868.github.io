@@ -73,23 +73,29 @@ button.more:hover{color:#fff;border-color:#fff}
 .flyover + .fade{margin-top:0}
 
 /* the top section of a page with a flyover. On a laptop the Fly over button rests at the board's edge, bottom right.
-   On a phone held upright the section stacks in clear zones: top bar, "All projects", the board with its button
+   On a phone or tablet held upright (up to 1100px wide, which covers a phone's "Desktop site" view) the section stacks in clear zones: top bar, "All projects", the board with its button
    under it (scene.js and dcm.js centre the board or photo on .hero-board), then the title, a short intro and the buttons. */
 .hero-board{position:absolute;inset:0;pointer-events:none}
-@media(max-width:800px) and (orientation:portrait){
+@media(max-width:1100px) and (orientation:portrait){
   .fly-hero{align-items:flex-start;min-height:auto;padding:calc(var(--navh,68px) + 2px) 0 44px}
-  .fly-hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--navh,68px) + 44px + clamp(180px,34svh,320px) - 30px),rgba(12,14,17,.9) calc(var(--navh,68px) + 44px + clamp(180px,34svh,320px) + 10px),#0c0e11 100%)}
+  .fly-hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--navh,68px) + 44px + clamp(180px,34svh,520px) - 30px),rgba(12,14,17,.9) calc(var(--navh,68px) + 44px + clamp(180px,34svh,520px) + 10px),#0c0e11 100%)}
   .fly-hero .back{margin-bottom:0}
-  .fly-hero .hero-board{position:relative;inset:auto;height:clamp(180px,34svh,320px);margin:0 0 18px}
-  .fly-hero .fly-btn{top:auto;bottom:3px;right:0;min-height:38px;gap:9px;padding:3px 14px 3px 3px;font-size:13px}
+  .fly-hero .hero-board{position:relative;inset:auto;height:clamp(180px,34svh,520px);margin:0 0 18px}
+  .fly-hero .fly-btn{top:auto;bottom:3px;right:0}
+  .fly-hero .who{margin-bottom:10px}
+  .fly-hero h1{text-shadow:0 2px 24px rgba(12,14,17,.9)}
+  .fly-hero .hint{display:none}
+}
+/* phones held upright: a slimmer Fly over pill (its tap area stays 46px tall), a shorter intro and smaller buttons */
+@media(max-width:800px) and (orientation:portrait){
+  .fly-hero .fly-btn{min-height:38px;gap:9px;padding:3px 14px 3px 3px;font-size:13px}
   .fly-hero .fly-btn::before{content:"";position:absolute;inset:-4px -2px}
   .fly-hero .fly-ic{width:30px;height:30px}
   .fly-hero .fly-ic svg{width:17px;height:17px}
-  .fly-hero .who{margin-bottom:10px}
-  .fly-hero h1{font-size:clamp(42px,13vw,72px);text-shadow:0 2px 24px rgba(12,14,17,.9)}
+  .fly-hero h1{font-size:clamp(42px,13vw,72px)}
   .fly-hero .sub{margin-top:16px}
   .fly-hero .sub-more{display:none}
   .fly-hero .acts{margin-top:20px;gap:10px}
   .fly-hero .acts a{padding:11px 16px;font-size:14px;min-height:44px}
-  .fly-hero .hint{display:none}
 }
+

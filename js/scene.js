@@ -447,7 +447,7 @@ const tgt = { p: new THREE.Vector3(), t: new THREE.Vector3(), e: 0, ry: 0, fl: 0
 const FLY = window.FLY || { open: false, p: () => 0 };
 // the vertical view offset that centres the board on .hero-board, above the Fly over button that sits at its bottom
 const zoneEl = document.querySelector('.hero-board'), zoneBtn = zoneEl && zoneEl.querySelector('.fly-btn');
-const zoneMQ = matchMedia('(max-width: 800px) and (orientation: portrait)'); // the same rule as css/flyover.css
+const zoneMQ = matchMedia('(max-width: 1100px) and (orientation: portrait)'); // the same rule as css/flyover.css
 function boardZone() {
   if (!zoneEl || !zoneMQ.matches) return null;
   const r = zoneEl.getBoundingClientRect(), b = zoneBtn ? zoneBtn.offsetHeight + 8 : 0;

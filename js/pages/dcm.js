@@ -18,7 +18,7 @@ const sm=(x)=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
   const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
   {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
   // on a phone held upright with the flyover shut, the photo's subject sits in the top section's board zone (.hero-board)
-  const zone=document.querySelector('.hero-board'),zb=zone&&zone.querySelector('.fly-btn'),zmq=matchMedia('(max-width: 800px) and (orientation: portrait)');
+  const zone=document.querySelector('.hero-board'),zb=zone&&zone.querySelector('.fly-btn'),zmq=matchMedia('(max-width: 1100px) and (orientation: portrait)');
   const zoneY=(mob)=>{if(!FLY.open&&zone&&zmq.matches){const r=zone.getBoundingClientRect();return r.top+(r.height-(zb?zb.offsetHeight+8:0))/2}return mob?innerHeight*.36:innerHeight/2};
   let t0=performance.now();
   function frame(now){
