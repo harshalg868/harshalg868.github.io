@@ -10,12 +10,13 @@ const root = document.documentElement;
 const canvas = document.getElementById('gl');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HERO = canvas.dataset.mode === 'hero';
-// Phones get a lighter setup: fewer pixels, a smaller shadow map, a 30 fps idle rate and a resolution that drops by itself
-// when frames run slow. ?legacy runs the old desktop setup everywhere, ?perf shows a frame-time readout.
+// Phones keep every detail. The savings are work nobody sees: merged parts, a 30 fps rate while nothing moves on screen,
+// and, only while the page is scrolling and frames run slow, a slightly lower resolution that returns to full sharpness
+// the moment scrolling stops. ?legacy runs the old setup, ?perf shows a frame-time readout, ?phone forces the phone path.
 const QS = new URLSearchParams(location.search);
 const LEGACY = QS.has('legacy'), PERF = QS.has('perf');
 const PHONE = !LEGACY && (QS.has('phone') || matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) <= 820);
-const DPR_MAX = Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 1.75), DPR_MIN = Math.min(DPR_MAX, 1);
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, 1.75), DPR_MIN = Math.min(DPR_MAX, 1.25);
 let dpr = DPR_MAX;
 
 let renderer;
@@ -31,7 +32,7 @@ renderer.toneMapping = THREE.NeutralToneMapping; // keeps the KiCad colours true
 renderer.toneMappingExposure = 1.0;
 renderer.setClearColor(0x000000, 0);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -42,7 +43,7 @@ const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 const key = new THREE.DirectionalLight(0xfff6ec, 2.1);
 key.position.set(5, 12, 6);
 key.castShadow = true;
-key.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
+key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 2, far: 30 });
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.015;
@@ -503,7 +504,7 @@ resize();
 // six-step order: the two conducting phases glow, the floating one stays dim (A+B-, A+C-, B+C-, B+A-, C+A-, C+B-)
 const SIX = [[1, 1, 0.08], [1, 0.08, 1], [0.08, 1, 1], [1, 1, 0.08], [1, 0.08, 1], [0.08, 1, 1]];
 const clock = new THREE.Clock();
-let lastScroll = -1e9, lastFrame = 0, slow = 0, fast = 0;
+let lastScroll = -1e9, lastFrame = 0, slow = 0;
 addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
 const hud = PERF ? Object.assign(document.createElement('div'), { style: 'position:fixed;left:8px;bottom:8px;z-index:9999;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.75);color:#9f9;padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none' }) : null;
 if (hud) document.body.appendChild(hud);
@@ -518,10 +519,13 @@ function frame(now) {
   const busy = now - lastScroll < 700 || drag.on || !intro.done || (cur.e > 0.002 && cur.e < 0.998);
   if (PHONE && !busy && now - lastFrame < 31) return;
   const gap = now - lastFrame; lastFrame = now;
-  if (PHONE && busy && gap < 200) { // drop or raise the resolution by itself
-    if (gap > 24) { slow += gap; fast = 0; } else if (gap < 15) { fast += gap; slow = Math.max(0, slow - gap); }
-    if (slow > 1200 && dpr > DPR_MIN) { dpr = Math.max(DPR_MIN, dpr - 0.25); slow = 0; resize(); }
-    else if (fast > 4000 && dpr < DPR_MAX) { dpr = Math.min(DPR_MAX, dpr + 0.25); fast = 0; resize(); }
+  if (PHONE) {
+    const scrolling = now - lastScroll < 300;
+    if (!scrolling) { slow = 0; if (dpr !== DPR_MAX) { dpr = DPR_MAX; resize(); } } // at rest: always full sharpness
+    else if (gap < 200) { // while scrolling only: step down if frames run slow
+      if (gap > 24) slow += gap; else slow = Math.max(0, slow - gap);
+      if (slow > 250 && dpr > DPR_MIN) { dpr = Math.max(DPR_MIN, dpr - 0.25); slow = 0; resize(); }
+    }
   }
   if (hud && gap < 500) {
     ft.push(gap); if (ft.length > 120) ft.shift();
