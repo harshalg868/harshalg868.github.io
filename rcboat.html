@@ -18,22 +18,9 @@
 <meta name="claude:search" content="Project page for a small RC airboat built for a competition: a dark hero with an animated side view of the boat skimming water, then a short blog on how airboats work, thrust from a BLDC motor and propeller with a throttle slider, steering with air rudders with a rudder slider, scaling the hull plan, and the parts.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261226e">
-<link rel="stylesheet" href="./blog.css?v=20261226e">
-<style>
-#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
-#stage canvas{position:absolute;right:0;top:0;width:64vw;height:100%}
-#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,17,.96) 0%,rgba(12,14,17,.7) 34%,rgba(12,14,17,0) 56%)}
-@media(max-width:800px){#stage canvas{width:100%;height:44svh}#stage::after{background:linear-gradient(180deg,rgba(12,14,17,0) 28svh,rgba(12,14,17,.9) 46svh)}.hero{align-items:flex-start;padding:calc(40svh + 20px) 0 72px;min-height:auto}.hero .hint{display:none}}
-.keyl{list-style:none;padding:0;margin:0 0 18px;counter-reset:k}
-.keyl li{position:relative;padding-left:40px;margin-bottom:10px}
-.keyl li::before{counter-increment:k;content:counter(k);position:absolute;left:0;top:3px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font:600 13px/26px var(--body);text-align:center}
-.readout{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px;font:500 14px var(--mono);color:var(--ink2)}
-.readout b{color:var(--ink)}
-.sizes .bar{transform-origin:left;transform:scaleX(0);transition:transform 1.2s var(--ease)}
-.sizes.in .bar{transform:scaleX(1)}
-@media(prefers-reduced-motion:reduce){.sizes .bar{transform:none;transition:none}}
-</style>
+<link rel="stylesheet" href="./css/site.css?v=20261226f">
+<link rel="stylesheet" href="./css/blog.css?v=20261226f">
+<link rel="stylesheet" href="./css/pages/rcboat.css?v=20261226f">
 <script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
 </head>
 <body>
@@ -168,76 +155,8 @@
 
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="./files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
-
-<script src="./site.js?v=20261226e"></script>
-<script>
-const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};
-  new IntersectionObserver(es=>{const was=on;on=es[0].isIntersecting;if(on&&!was){last=performance.now();requestAnimationFrame(loop)}}).observe(el);}
-{ // chapter list and reading progress
-  const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
-  {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
-  let t=false;const upd=()=>{t=false;let k=-1;chs.forEach((c,i)=>{if(c&&c.getBoundingClientRect().top<innerHeight*0.35)k=i});toc.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
-    const post=document.querySelector('.post'),r=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*0.35-r.top)/r.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'};
-  addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(upd)}},{passive:true});upd();
-}
-function boatSide(g,x,y,s,ang,blur){ // side view, nose to the left
-  g.save();g.translate(x,y);g.scale(s,s);
-  g.fillStyle='#2a5c8f';g.beginPath();g.moveTo(-120,0);g.lineTo(110,0);g.lineTo(110,-16);g.lineTo(-100,-16);g.quadraticCurveTo(-128,-14,-130,-6);g.closePath();g.fill(); // hull
-  g.fillStyle='#e8b04a';g.fillRect(-100,-20,210,5);
-  g.fillStyle='#d9dde2';g.fillRect(-40,-34,40,14);g.fillStyle='#3a4048';g.fillRect(-36,-31,14,8); // deck box
-  g.fillStyle='#8a929b';g.fillRect(48,-80,8,64);g.fillRect(36,-22,40,6); // mount
-  g.fillStyle='#4a5058';g.fillRect(56,-88,16,20); // motor
-  g.save();g.translate(78,-78);g.fillStyle='rgba(200,210,220,'+(blur?.28:.9)+')';
-  if(blur){g.beginPath();g.ellipse(0,0,5,46,0,0,Math.PI*2);g.fill()}else{g.rotate(ang);g.fillRect(-3,-46,6,92)}g.restore();
-  g.fillStyle='#c9772f';g.fillRect(96,-92,4,52);g.fillRect(104,-92,4,52); // rudders
-  g.restore()}
-{ // hero: the boat skims across the water with its air stream
-  const cv=document.getElementById('herocv'),g=cv.getContext('2d');
-  const fit=()=>{const r=cv.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);cv.width=Math.max(300,r.width*d|0);cv.height=Math.max(300,r.height*d|0)};fit();addEventListener('resize',fit);
-  const P=[...Array(70)].map(()=>[Math.random(),Math.random(),Math.random()]);
-  const loop=(ts)=>{const t=REDUCE?1:ts/1000,W=cv.width,H=cv.height,s=Math.min(W,H)/360,cx=W*(W>H?.58:.47),wy=H*(W>H?.62:.66);
-    g.clearRect(0,0,W,H);
-    const gr=g.createLinearGradient(0,wy,0,H);gr.addColorStop(0,'rgba(46,106,168,.35)');gr.addColorStop(1,'rgba(46,106,168,0)');g.fillStyle=gr;g.fillRect(0,wy,W,H-wy);
-    g.strokeStyle='rgba(140,190,230,.35)';g.lineWidth=1.5*devicePixelRatio;
-    for(let k=0;k<5;k++){g.beginPath();for(let x=0;x<=W;x+=8){const yy=wy+k*14*s+Math.sin(x/(40*s)+t*2.2+k)*3*s;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
-    const by=wy+Math.sin(t*1.6)*2*s,bx=cx+Math.sin(t*.5)*14*s;
-    // air stream behind the propeller
-    P.forEach(p=>{p[0]+=REDUCE?0:.012;if(p[0]>1){p[0]=0;p[1]=Math.random()}const x=bx+78*s+p[0]*240*s,y=by-78*s+(p[1]-.5)*80*s*(1+p[0]*.6);g.strokeStyle='rgba(127,183,217,'+(.55*(1-p[0]))+')';g.lineWidth=2*devicePixelRatio;g.beginPath();g.moveTo(x,y);g.lineTo(x+22*s,y);g.stroke()});
-    // spray from the bow
-    g.fillStyle='rgba(220,235,245,.5)';for(let k=0;k<10;k++){const a=(t*3+k*.7)%1;g.beginPath();g.arc(bx-128*s-a*30*s,by-2*s-Math.sin(a*Math.PI)*12*s,(2+k%3)*s*(1-a),0,Math.PI*2);g.fill()}
-    boatSide(g,bx,by,s*(W>H?1.1:.82),t*40,true);
-    if(!REDUCE&&vis)requestAnimationFrame(loop)};let vis=true;requestAnimationFrame(loop);
-  new IntersectionObserver(es=>{const w=vis;vis=es[0].isIntersecting;if(vis&&!w&&!REDUCE)requestAnimationFrame(loop)}).observe(cv);
-}
-{ // chapter 2: throttle
-  const cv=document.getElementById('thcv'),g=cv.getContext('2d'),th=document.getElementById('thr'),o=document.getElementById('thro'),tv=document.getElementById('tv'),tr=document.getElementById('tr'),tt=document.getElementById('tt');
-  let ang=0;const P=[...Array(60)].map(()=>[Math.random(),Math.random()]);
-  live(cv,(T,dt)=>{const u=th.value/100,rpm=2300*7.4*u;o.textContent=Math.round(u*100)+'%';tv.textContent=(7.4*u).toFixed(1)+' V';tr.textContent=Math.round(rpm/100)*100+' rpm';tt.textContent=Math.round(u*u*100)+'% of full';
-    ang+=rpm/60*2*Math.PI*dt*0.02;g.clearRect(0,0,960,300);
-    g.fillStyle='#ebe8e0';g.fillRect(0,226,960,74);
-    P.forEach(p=>{p[0]+=dt*(.2+u*1.6);if(p[0]>1){p[0]=0;p[1]=Math.random()}const x=470+p[0]*470,y=130+(p[1]-.5)*110*(1+p[0]*.5);g.strokeStyle='rgba(46,106,168,'+(u*.8*(1-p[0]))+')';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+20+u*40,y);g.stroke()});
-    g.save();g.translate(160,230);boatSide(g,140,0,1.25,ang,u>.35);g.restore();
-    g.font='500 14px Geist, sans-serif';g.fillStyle='#4a4944';g.textAlign='left';g.fillText('air pushed back',700,40);g.fillText('boat pushed forward',40,40);
-    g.strokeStyle='#c9772f';g.lineWidth=4;const L=30+u*u*150;g.beginPath();g.moveTo(200,60);g.lineTo(200-L,60);g.stroke();g.beginPath();g.moveTo(212-L,50);g.lineTo(200-L,60);g.lineTo(212-L,70);g.stroke()});
-}
-{ // chapter 3: steering, top view
-  const cv=document.getElementById('stcv'),g=cv.getContext('2d'),ru=document.getElementById('rud'),o=document.getElementById('rudo');
-  let b={x:480,y:300,h:-Math.PI/2},trl=[];
-  live(cv,(T,dt)=>{const r=+ru.value;o.textContent=r===0?'0°, straight':Math.abs(r)+'° '+(r>0?'left':'right');
-    b.h-=r/30*1.1*dt;b.x+=Math.cos(b.h)*90*dt;b.y+=Math.sin(b.h)*90*dt;
-    if(b.x<-40||b.x>1000||b.y<-40||b.y>420){b={x:480,y:340,h:-Math.PI/2};trl=[]}
-    trl.push([b.x,b.y]);if(trl.length>200)trl.shift();
-    g.clearRect(0,0,960,380);g.fillStyle='rgba(46,106,168,.08)';g.fillRect(0,0,960,380);
-    g.strokeStyle='rgba(201,119,47,.55)';g.lineWidth=3;g.beginPath();trl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
-    g.save();g.translate(b.x,b.y);g.rotate(b.h+Math.PI/2);
-    const ra=r*Math.PI/180;
-    for(let k=0;k<6;k++){const a=((T*2+k/6)%1);g.strokeStyle='rgba(46,106,168,'+(.6*(1-a))+')';g.lineWidth=2.5;g.beginPath();const d=40+a*90;g.moveTo(-12+k*5,40);g.lineTo(-12+k*5-Math.sin(ra)*d,40+Math.cos(ra)*d);g.stroke()}
-    g.fillStyle='#2a5c8f';g.beginPath();g.moveTo(0,-46);g.quadraticCurveTo(18,-40,18,-20);g.lineTo(18,34);g.lineTo(-18,34);g.lineTo(-18,-20);g.quadraticCurveTo(-18,-40,0,-46);g.fill();
-    g.fillStyle='#8a929b';g.fillRect(-20,20,40,6);g.fillStyle='rgba(200,210,220,.9)';g.fillRect(-22,24,44,4);
-    g.fillStyle='#c9772f';[-8,8].forEach(x=>{g.save();g.translate(x,32);g.rotate(ra);g.fillRect(-1.5,0,3,16);g.restore()});
-    g.restore()});
-}
-</script>
+<script src="./js/site.js?v=20261226f"></script>
+<script src="./js/common.js?v=20261226f"></script>
+<script src="./js/pages/rcboat.js?v=20261226f"></script>
 </body>
 </html>

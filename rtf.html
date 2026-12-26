@@ -18,44 +18,9 @@
 <meta name="claude:search" content="Page about the Robo-Tech Forum, the robotics club at GCOE Amravati, and three seasons of DD Robocon: a dark hero over the team photo, the club's results, then a short blog on what Robocon asks of a robot, how a robot's electronics are laid out, and closing the loop with sensors, with an animated diagram and a heading-hold demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site.css?v=20261226e">
-<link rel="stylesheet" href="./blog.css?v=20261226e">
-<style>
-#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0c0e11}
-#stage img{position:absolute;right:0;top:50%;height:100vh;width:auto;max-width:none;transform:translate(14%,-50%);opacity:.7;animation:drift 30s ease-in-out infinite alternate}
-#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,17,.97) 0%,rgba(12,14,17,.82) 36%,rgba(12,14,17,.15) 70%)}
-@keyframes drift{from{transform:translate(14%,-50%) scale(1)}to{transform:translate(10%,-49%) scale(1.05)}}
-@media(max-width:800px){#stage img{height:auto;width:170vw;top:8svh;right:-35vw;transform:none;animation:none}#stage::after{background:linear-gradient(180deg,rgba(12,14,17,.2) 0%,rgba(12,14,17,.2) 30svh,rgba(12,14,17,.92) 50svh)}.hero{align-items:flex-start;padding:calc(44svh + 20px) 0 72px;min-height:auto}.hero .hint{display:none}}
-@media(prefers-reduced-motion:reduce){#stage img{animation:none}}
-.team{margin:40px 0 0}.team img{width:100%;height:auto;border-radius:18px;border:1px solid var(--rule)}.team figcaption{margin-top:10px;font-size:14px;color:var(--mut)}
-.figs.light{background:var(--rule);border-color:var(--rule)}.figs.light div{background:var(--card)}.figs.light span{color:var(--mut)}
-.blocks .pw{stroke:#c94f3c}.blocks .ct{stroke:#2e6aa8}.blocks .sn{stroke:#2f7d45}
-.blocks .fl{fill:none;stroke-width:3;stroke-dasharray:7 9;animation:flowd 1.2s linear infinite}
-@keyframes flowd{to{stroke-dashoffset:-32}}
-@media(prefers-reduced-motion:reduce){.blocks .fl{animation:none}}
-.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.modes button{font:500 14px var(--body);border:1px solid var(--rule-strong);background:var(--card);color:var(--ink2);padding:8px 16px;border-radius:999px;cursor:pointer}
-.modes button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule-strong)}
-.tl li{position:relative;padding:0 0 22px 26px}
-.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
-.tl b{display:block;font:400 26px/1.1 var(--serif);color:var(--ink)}.tl span{color:var(--ink2)}
-.clubhead{display:flex;align-items:center;gap:26px;margin-bottom:18px}.clubhead img{width:110px;height:auto;border-radius:18px;background:#000;flex:none}.clubhead h2{margin-bottom:0}
-@media(max-width:560px){.clubhead{flex-direction:column;align-items:flex-start;gap:16px}.clubhead img{width:84px}}
-#robocon .gal img{max-height:560px;object-fit:cover}
-.gal.media video{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--rule);background:#000}
-.gal.media figure:not(.wide) img,.gal.media figure:not(.wide) video{aspect-ratio:3/4;object-fit:cover;height:auto}
-@media(min-width:960px){.gal.media{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.gal.media .wide{grid-column:span 2}
-.gal.media img,.gal.media video,.gal.media figure:not(.wide) img,.gal.media figure:not(.wide) video{aspect-ratio:auto;height:440px;width:100%;object-fit:cover}
-.gal.media figure.vid img,.gal.media figure.vid video,.gal.media figure:not(.wide).vid video{height:380px}}
-.gal.media figcaption{color:var(--mut)}
-.gal.trio figcaption{color:var(--mut)}
-@media(min-width:600px){.gal.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.gal.trio img{aspect-ratio:4/3;object-fit:cover}}
-@media(min-width:960px){.gal.trio{gap:20px}}
-.blk .credit{margin-top:14px;font-size:13px;color:var(--mut);text-align:left}
-.ch ul.tl{padding-left:0;margin-left:6px}.ch ul.tl li{margin:0}
-</style>
+<link rel="stylesheet" href="./css/site.css?v=20261226f">
+<link rel="stylesheet" href="./css/blog.css?v=20261226f">
+<link rel="stylesheet" href="./css/pages/rtf.css?v=20261226f">
 <script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=0.8</script>
 </head>
 <body>
@@ -218,35 +183,9 @@
 
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="./files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>Designed and built by Harshal Gawande.</span></div></footer>
 </div>
+<script src="./js/site.js?v=20261226f"></script>
+<script src="./js/common.js?v=20261226f"></script>
+<script src="./js/pages/rtf.js?v=20261226f"></script>
 
-<script src="./site.js?v=20261226e"></script>
-<script>
-const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function live(el,draw){let on=false,last=0,T=0;const loop=(ts)=>{if(!on)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!REDUCE)T+=dt;draw(T,dt);if(!REDUCE)requestAnimationFrame(loop)};
-  new IntersectionObserver(es=>{const was=on;on=es[0].isIntersecting;if(on&&!was){last=performance.now();requestAnimationFrame(loop)}}).observe(el);}
-{ // chapter list and reading progress
-  const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
-  {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
-  let t=false;const upd=()=>{t=false;let k=-1;chs.forEach((c,i)=>{if(c&&c.getBoundingClientRect().top<innerHeight*0.35)k=i});toc.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
-    const post=document.querySelector('.post'),r=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*0.35-r.top)/r.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'};
-  addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(upd)}},{passive:true});upd();
-}
-{ // chapter 3: heading hold
-  const cv=document.getElementById('hcv'),g=cv.getContext('2d'),bt=[...document.querySelectorAll('#lm button')];let m=1,b,tr;
-  const reset=()=>{b={x:60,y:160,h:0,i:0};tr=[]};reset();
-  bt.forEach(x=>x.addEventListener('click',()=>{m=+x.dataset.m;bt.forEach(y=>y.classList.toggle('on',y===x));reset()}));
-  live(cv,(T,dt)=>{const e=b.h;let c=0;if(m){b.i+=e*dt;c=-(2.2*e+0.8*b.i)}
-    const vl=1+c*.5,vr=0.94-c*.5,v=(vl+vr)/2*120;b.h+=(vl-vr)*1.1*dt;b.x+=Math.cos(b.h)*v*dt;b.y+=Math.sin(b.h)*v*dt;
-    if(b.x>920||b.y<10||b.y>310)reset();tr.push([b.x,b.y]);
-    g.clearRect(0,0,960,320);g.fillStyle='#ebe8e0';g.fillRect(0,0,960,320);
-    g.strokeStyle='rgba(26,26,24,.35)';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(40,160);g.lineTo(940,160);g.stroke();g.setLineDash([]);
-    g.strokeStyle=m?'#2f7d45':'#c94f3c';g.lineWidth=3;g.beginPath();tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
-    g.save();g.translate(b.x,b.y);g.rotate(b.h);g.fillStyle='#2e6aa8';g.beginPath();g.roundRect(-24,-20,48,40,8);g.fill();g.fillStyle='#1a1a18';g.fillRect(-14,-26,28,7);g.fillRect(-14,19,28,7);g.fillStyle='#fff';g.beginPath();g.moveTo(18,0);g.lineTo(6,-7);g.lineTo(6,7);g.fill();g.restore();
-    g.font='500 14px Geist, sans-serif';g.fillStyle='#4a4944';g.fillText('heading error '+(b.h*180/Math.PI).toFixed(1)+'°',24,300)});
-}
-</script>
-<script>(function(){var vs=document.querySelectorAll('.gal.media video');if(!('IntersectionObserver' in window)){return}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(v.preload==='none'){v.preload='auto'}var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{rootMargin:'120px'});
-vs.forEach(function(v){io.observe(v)})})();</script>
 </body>
 </html>

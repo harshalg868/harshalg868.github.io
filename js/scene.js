@@ -60,7 +60,7 @@ const X0 = -4.40, X1 = 3.65, Z0 = -4.45, Z1 = 4.45; // world rect each texture c
 const loader = new THREE.TextureLoader();
 const aniso = Math.min(12, renderer.capabilities.getMaxAnisotropy());
 const tex = (name, color = true) => {
-  const t = loader.load(`./tex/${name}.jpg`);
+  const t = loader.load(`./3d/${name}.jpg`);
   if (color) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = aniso;
   return t;
@@ -352,7 +352,7 @@ const fcu = new THREE.Mesh(face(), M.fcu); model.add(fcu);
 const bcu = new THREE.Mesh(face(), M.bcu); model.add(bcu);
 
 const parts = [];
-fetch('./tex/parts.json').then((r) => r.json()).then((list) => {
+fetch('./3d/parts.json').then((r) => r.json()).then((list) => {
   list.forEach((q, i) => {
     if (q.t === 'ic' && q.s < 0) q.label = q.n === 8 ? ['IR2110S'] : q.n === 7 ? ['LMV324'] : ['INA240'];
     const build = B[q.t]; if (!build) return;
