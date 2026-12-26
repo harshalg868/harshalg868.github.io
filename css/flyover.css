@@ -70,3 +70,5 @@ button.more:hover{color:#fff;border-color:#fff}
 @keyframes flyping{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
 @media(max-width:800px){.fly-btn{top:84px;bottom:auto;right:16px;min-height:48px;padding:4px 16px 4px 4px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.fly-ic::after{animation:none}}
+/* the page fade starts below the top section, so the top keeps its dark background and the Fly over button stays clear */
+.flyover + .fade{margin-top:0}
