@@ -10,6 +10,7 @@ The site should be **lightweight, full of detail, and never lag.**
 
 - Keep every detail. Make things faster by doing less hidden work, not by removing parts, text or image quality.
 - Check each change on a phone as well as a laptop.
+- Check these widths: 360 px (a phone), 980 px tall (a phone's "Desktop site" view) and 1366 px (a laptop).
 - Keep to the size limits below.
 
 ## What is where
@@ -44,6 +45,10 @@ The page addresses (`bldc.html` and so on) stay at the top level, so old links k
 `bldc.html` and `dcm.html` read top to bottom in this order: the top section (its two buttons go to the blog and to the build, and the round "Fly over" button at the edge of the board opens the flyover), a short "Why we built it", the blog, the build, the lessons (BLDC only), the design files (BLDC only), key specs, questions, glossary, references and "What comes next". Scrolling goes straight from the top into the blog.
 
 The flyover is the block `<div class="flyover" id="fly">` right after the top section. Each `<section class="step" data-i="...">` inside it is one screen, numbered 0 (the opening screen) to 10 (the end screen). To change a card, edit its text there. The camera stop for each screen is in the list `keys` in `js/scene.js` (BLDC) or `K` in `js/pages/dcm.js` (DC motor driver), in the same order. A link to `#fly` anywhere on the page opens it, and `bldc.html#fly` opens it straight away.
+
+**Screen sizes.** Held upright up to 1100 px wide (phones, tablets and a phone's "Desktop site" view), the top section stacks: top bar, "All projects", the board area (`.hero-board`) with the Fly over button under it, then the title, intro and buttons. `css/flyover.css` holds this rule, and `js/scene.js` and `js/pages/dcm.js` use the same media query to centre the board or photo on `.hero-board`; change all three together. On a laptop the button sits at the board's edge.
+
+**Chapter list.** The "In this blog" list (`.blog .side`) sits beside the blog down to 861 px wide. Below that, `js/common.js` adds a Chapters button that opens the same list as a sheet, on every page that has one.
 
 ## Change some text
 
