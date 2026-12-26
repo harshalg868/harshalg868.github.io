@@ -79,11 +79,12 @@ button.more:hover{color:#fff;border-color:#fff}
 @media(max-width:1100px) and (orientation:portrait){
   .fly-hero{align-items:flex-start;min-height:auto;padding:calc(var(--navh,68px) + 2px) 0 44px}
   .fly-hero::before{background:linear-gradient(180deg,rgba(12,14,17,0) 0,rgba(12,14,17,0) calc(var(--navh,68px) + 44px + clamp(180px,34svh,520px) - 30px),rgba(12,14,17,.9) calc(var(--navh,68px) + 44px + clamp(180px,34svh,520px) + 10px),#0c0e11 100%)}
+  .fly-hero .hero-copy{max-width:none}
   .fly-hero .back{margin-bottom:0}
   .fly-hero .hero-board{position:relative;inset:auto;height:clamp(180px,34svh,520px);margin:0 0 18px}
   .fly-hero .fly-btn{top:auto;bottom:3px;right:0}
   .fly-hero .who{margin-bottom:10px}
-  .fly-hero h1{text-shadow:0 2px 24px rgba(12,14,17,.9)}
+  .fly-hero h1{max-width:13ch;text-shadow:0 2px 24px rgba(12,14,17,.9)}
   .fly-hero .hint{display:none}
 }
 /* phones held upright: a slimmer Fly over pill (its tap area stays 46px tall), a shorter intro and smaller buttons */
