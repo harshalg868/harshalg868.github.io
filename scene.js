@@ -10,6 +10,13 @@ const root = document.documentElement;
 const canvas = document.getElementById('gl');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HERO = canvas.dataset.mode === 'hero';
+// Phones get a lighter setup: fewer pixels, a smaller shadow map, a 30 fps idle rate and a resolution that drops by itself
+// when frames run slow. ?legacy runs the old desktop setup everywhere, ?perf shows a frame-time readout.
+const QS = new URLSearchParams(location.search);
+const LEGACY = QS.has('legacy'), PERF = QS.has('perf');
+const PHONE = !LEGACY && (QS.has('phone') || matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) <= 820);
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 1.75), DPR_MIN = Math.min(DPR_MAX, 1);
+let dpr = DPR_MAX;
 
 let renderer;
 try {
@@ -18,13 +25,13 @@ try {
   root.classList.add('noscene');
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(dpr);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping; // keeps the KiCad colours true
 renderer.toneMappingExposure = 1.0;
 renderer.setClearColor(0x000000, 0);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -35,7 +42,7 @@ const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 const key = new THREE.DirectionalLight(0xfff6ec, 2.1);
 key.position.set(5, 12, 6);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
 Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 2, far: 30 });
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.015;
@@ -356,9 +363,42 @@ fetch('./tex/parts.json').then((r) => r.json()).then((list) => {
     const big = q.w * q.d > 0.3;
     parts.push({ obj: g, base, lift: q.s * (big ? 1.5 + q.h * 1.6 : 0.9 + (i % 5) * 0.08), rot: Math.sin(q.x * 3 + q.z * 5) * 0.12, delay: (Math.abs(q.x) + Math.abs(q.z)) * 0.025 });
   });
+  if (!LEGACY) buildStatic();
   root.classList.add('parts-ready');
   if (!intro.ready) { intro.t0 = clock.elapsedTime; intro.ready = true; }
 }).catch((err) => console.warn('parts', err));
+
+// While the board is in one piece, all the parts are drawn as one merged mesh per material (about 25 draw calls instead of
+// about 300). The parts' own meshes come back only while the layers are pulled apart.
+const merged = new THREE.Group(); merged.visible = false; model.add(merged);
+const mergeable = [];
+let exploded = true;
+function buildStatic() {
+  model.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(model.matrixWorld).invert(), m4 = new THREE.Matrix4(), bins = new Map();
+  for (const q of parts) q.obj.traverse((o) => {
+    if (!o.isMesh || o.material.transparent || o.material.map) return; // labels and the antenna keep their own mesh
+    m4.multiplyMatrices(inv, o.matrixWorld);
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    g.applyMatrix4(m4);
+    if (m4.determinant() < 0) { // mirrored onto the underside: flip the triangle order so the faces stay outward
+      for (const name of ['position', 'normal', 'uv']) {
+        const a = g.attributes[name]; if (!a) continue; const s = a.itemSize, arr = a.array;
+        for (let i = 0; i < arr.length; i += 3 * s) for (let c = 0; c < s; c++) { const k = arr[i + s + c]; arr[i + s + c] = arr[i + 2 * s + c]; arr[i + 2 * s + c] = k; }
+      }
+    }
+    if (!bins.has(o.material)) bins.set(o.material, []);
+    bins.get(o.material).push(g);
+    mergeable.push(o);
+  });
+  bins.forEach((list, mat) => { const mesh = new THREE.Mesh(mergeGeometries(list, false), mat); mesh.castShadow = mesh.receiveShadow = true; merged.add(mesh); });
+  exploded = true; setExploded(false);
+}
+function setExploded(on) {
+  if (on === exploded || !mergeable.length) return;
+  exploded = on; merged.visible = !on;
+  for (const o of mergeable) o.visible = on;
+}
 
 // soft floor shadow under the board
 const shadow = (() => {
@@ -449,7 +489,7 @@ function resize() {
   canvas.style.top = phoneHero ? top + 'px' : '';
   canvas.style.height = phoneHero ? H + 'px' : '';
   if (phoneHero) document.documentElement.style.setProperty('--boardh', (top + H) + 'px'); else document.documentElement.style.removeProperty('--boardh');
-  renderer.setSize(W, H, false);
+  renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
   camera.aspect = W / H;
   camera.fov = phoneHero ? THREE.MathUtils.radToDeg(2 * Math.atan((vT - vB) / 2)) : portrait ? 48 : 32;
   camera.updateProjectionMatrix();
@@ -463,10 +503,33 @@ resize();
 // six-step order: the two conducting phases glow, the floating one stays dim (A+B-, A+C-, B+C-, B+A-, C+A-, C+B-)
 const SIX = [[1, 1, 0.08], [1, 0.08, 1], [0.08, 1, 1], [1, 1, 0.08], [1, 0.08, 1], [0.08, 1, 1]];
 const clock = new THREE.Clock();
+let lastScroll = -1e9, lastFrame = 0, slow = 0, fast = 0;
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+const hud = PERF ? Object.assign(document.createElement('div'), { style: 'position:fixed;left:8px;bottom:8px;z-index:9999;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.75);color:#9f9;padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none' }) : null;
+if (hud) document.body.appendChild(hud);
+const ft = [];
+let hudT = 0;
 setTimeout(() => { if (!intro.ready) { intro.ready = true; intro.t0 = clock.elapsedTime; } }, 2500);
-function frame() {
+function frame(now) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
+  now = now || performance.now();
+  // on a phone, when nobody is scrolling or dragging, 30 frames a second is enough for the slow sway and the blinking LEDs
+  const busy = now - lastScroll < 700 || drag.on || !intro.done || (cur.e > 0.002 && cur.e < 0.998);
+  if (PHONE && !busy && now - lastFrame < 31) return;
+  const gap = now - lastFrame; lastFrame = now;
+  if (PHONE && busy && gap < 200) { // drop or raise the resolution by itself
+    if (gap > 24) { slow += gap; fast = 0; } else if (gap < 15) { fast += gap; slow = Math.max(0, slow - gap); }
+    if (slow > 1200 && dpr > DPR_MIN) { dpr = Math.max(DPR_MIN, dpr - 0.25); slow = 0; resize(); }
+    else if (fast > 4000 && dpr < DPR_MAX) { dpr = Math.min(DPR_MAX, dpr + 0.25); fast = 0; resize(); }
+  }
+  if (hud && gap < 500) {
+    ft.push(gap); if (ft.length > 120) ft.shift();
+    if (now - hudT > 500) {
+      hudT = now; const s = [...ft].sort((a, b) => a - b), med = s[s.length >> 1] || 0, p90 = s[Math.floor(s.length * 0.9)] || 0;
+      hud.textContent = `${LEGACY ? 'legacy' : PHONE ? 'phone' : 'desktop'}  ${W}x${H} @${dpr.toFixed(2)}\nframe ${med.toFixed(1)} ms (p90 ${p90.toFixed(1)})  ${(1000 / (med || 1)).toFixed(0)} fps\ncalls ${renderer.info.render.calls}  tris ${(renderer.info.render.triangles / 1000).toFixed(0)}k`;
+    }
+  }
   const dt = Math.min(clock.getDelta(), 0.05);
   const pr = progress();
   if (HERO) {
@@ -525,7 +588,9 @@ function frame() {
     q.obj.position.y = q.base + s * q.lift;
     q.obj.rotation.z = s * q.rot * 0.25;
   }
+  setExploded(e > 0.002);
   const se = ease(clamp01(e));
+  fcu.visible = bcu.visible = se > 0.004;
   fcu.position.y = HALF + se * 0.78; M.fcu.opacity = se * 0.92;
   bcu.position.y = -HALF - se * 0.78; M.bcu.opacity = se * 0.92;
   shadow.material.opacity = 1 - se;
