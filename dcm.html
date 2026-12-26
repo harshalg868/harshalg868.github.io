@@ -18,10 +18,11 @@
 <meta name="claude:search" content="Project page for a DC motor driver prototype: a scroll-driven flyover of the real photo, part by part (battery, H-bridge MOSFETs, gate drivers, control board, OLED, motor), then a blog explaining brushed DC motors, MOSFET switching, flyback diodes, PWM, the H-bridge, dead time and bootstrap gate drive, with interactive animations, specs and references.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/site.css?v=20261226g">
-<link rel="stylesheet" href="./css/blog.css?v=20261226g">
-<link rel="stylesheet" href="./css/pages/dcm.css?v=20261226g">
-<script>document.documentElement.classList.add('js','scene-ready');window.NAV_AT=10.3</script>
+<link rel="stylesheet" href="./css/site.css?v=20261227a">
+<link rel="stylesheet" href="./css/blog.css?v=20261227a">
+<link rel="stylesheet" href="./css/flyover.css?v=20261227a">
+<link rel="stylesheet" href="./css/pages/dcm.css?v=20261227a">
+<script>document.documentElement.classList.add('js','scene-ready')</script>
 </head>
 <body>
 <div id="stage" aria-hidden="true"><div id="ph"><img src="./img/dcm-1.jpg" alt="" width="2400" height="1659"></div><div id="spot"></div><div id="ring"></div></div>
@@ -31,20 +32,26 @@
 <a class="l" href="./index.html#projects">Projects</a><a class="l" href="#theory">Blog</a><a class="l" href="./index.html#about">About</a><a class="l" href="./rtf.html">Robo-Tech Forum</a>
 <a class="cta" href="./index.html#contact">Contact</a>
 </div></nav>
-<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <header class="hero" id="top"><div class="wrap">
 <div class="hero-copy">
 <a class="back" href="./index.html#projects">← All projects</a>
 <p class="who">Minor project</p>
 <h1>DC motor<br><em>driver</em></h1>
-<p class="sub">A single-channel H-bridge with four N-channel MOSFETs, a gate driver and its own control board with an OLED and buttons. Fly over the real prototype part by part, or read the blog first to learn how a DC motor is driven from zero.</p>
-<div class="acts"><a class="pri" href="#fly">Fly over the prototype ↓</a><a href="#theory">Read the blog first →</a></div>
+<p class="sub">A single-channel H-bridge with four N-channel MOSFETs, a gate driver and its own control board with an OLED and buttons. Fly over the real prototype part by part, or scroll on to the blog to learn how a DC motor is driven from zero.</p>
+<div class="acts"><a class="pri" href="#fly">Fly over the prototype</a><a href="#theory">Read the blog ↓</a></div>
 </div>
 </div><div class="hint"><span>Scroll</span><i></i></div></header>
 
-<main class="story">
-<section class="step r" data-i="1" id="fly"><div class="wrap"><div class="card">
+<div class="flyover" id="fly" role="dialog" aria-modal="true" aria-labelledby="fly-t">
+<div class="fly-scroll" tabindex="-1">
+<button class="fly-x" type="button" data-fly-close>Close <span aria-hidden="true">✕</span></button>
+<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<section class="step" data-i="0"><div class="wrap"><div class="card">
+<span class="idx">Flyover</span><h2 id="fly-t">Fly over the DC motor driver.</h2>
+<p>Scroll, swipe or use the arrow keys to move around the real prototype, one part at a time. Close it whenever you like to go back to the page.</p>
+</div></div></section>
+<section class="step r" data-i="1"><div class="wrap"><div class="card">
 <span class="idx">A · Why I built it</span><h2>My first step into power electronics.</h2>
 <p>Ready-made boards like the L298N work, but they hide everything and waste a lot of power as heat. I wanted to build the switching stage myself, with MOSFETs, and understand every part of it.</p>
 <p>This driver came before the <b>BLDC controller</b>. The same ideas, a MOSFET pair and a gate driver, became one leg of that board's three-phase inverter.</p>
@@ -110,11 +117,24 @@
 <p>Swap which side is on and the shaft turns the other way. Change the PWM and the speed changes. That is the whole job of this driver.</p>
 <dl class="spec"><div><dt>Motor</dt><dd>Brushed DC</dd></div><div><dt>Control</dt><dd>Speed + direction</dd></div></dl>
 </div></div></section>
-<section class="step" data-i="10" aria-hidden="true"><div class="wrap"></div></section>
-</main>
+<section class="step fly-end" data-i="10"><div class="wrap"><div class="card">
+<span class="idx">End of the flyover</span><h2>That is the whole prototype.</h2>
+<p>The blog explains every part you just saw, starting from zero.</p>
+<div class="fly-acts"><a class="more" href="#theory">Read the blog ↓</a><button class="more" type="button" data-fly-close>Back to the page</button></div>
+</div></div></section>
+</div>
+</div>
 
 <div class="fade" aria-hidden="true"></div>
 <div class="paper-zone">
+
+<section class="blk" id="why"><div class="wrap th">
+<div class="rv"><p class="num">The project</p><h3>Why I built it</h3></div>
+<div class="rv">
+<p>Ready-made boards like the L298N work, but they hide everything and waste a lot of power as heat. I wanted to build the switching stage myself, with MOSFETs, and understand every part of it.</p>
+<p>This driver came before my <a href="./bldc.html">BLDC controller</a>. The same ideas, a MOSFET pair and a gate driver, became one leg of that board's three-phase inverter.</p>
+</div>
+</div></section>
 
 <section class="blk" id="theory"><div class="wrap">
 <p class="num rv">The blog</p>
@@ -126,7 +146,7 @@
 <p class="lv c">Part 2 · Switching it</p><a href="#d-mosfet">3. Why a MOSFET</a><a href="#d-low">4. One MOSFET, one way</a><a href="#d-pwm">5. Speed with PWM</a>
 <p class="lv t">Part 3 · Both directions</p><a href="#d-hb">6. The H-bridge</a><a href="#d-dead">7. Shoot-through, dead time</a><a href="#d-boot">8. Driving the top MOSFETs</a>
 <p class="lv s">Part 4 · My driver</p><a href="#d-power">9. The power board</a><a href="#d-ctrl">10. The control board</a><a href="#d-next">11. From here to BLDC</a><a href="#d-minute">12. The one-minute version</a>
-<p class="lv">More</p><a href="#build">The build</a><a href="#glossary">Glossary</a><a href="#specs">Specs</a><a href="#refs">References</a>
+<p class="lv">More</p><a href="#build">The build</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
 </div></aside>
 <div class="post">
 
@@ -381,27 +401,6 @@
 </div>
 </div></section>
 
-<section class="blk" id="glossary"><div class="wrap">
-<h2 class="rv">Glossary</h2>
-<p class="lede rv">Every technical word on this page, in one line each.</p>
-<dl class="gloss rv">
-<div><dt>Back-EMF</dt><dd>The voltage a spinning motor makes against the battery. It grows with speed.</dd></div>
-<div><dt>Bootstrap</dt><dd>A small capacitor that lifts a top MOSFET's gate above the battery voltage.</dd></div>
-<div><dt>Brake</dt><dd>Both bottom switches on: the motor's wires are tied together and it stops fast.</dd></div>
-<div><dt>Coast</dt><dd>All switches off: the motor is disconnected and slows down by itself.</dd></div>
-<div><dt>Commutator</dt><dd>The split ring on a brushed motor's shaft that flips the coil current every half turn.</dd></div>
-<div><dt>Dead time</dt><dd>A short gap when both MOSFETs in a half-bridge are off, so they never short the battery.</dd></div>
-<div><dt>Duty cycle</dt><dd>The share of time a PWM switch is on. 47% duty gives about 47% of the voltage.</dd></div>
-<div><dt>Flyback diode</dt><dd>A diode across a coil that gives its current a safe path when the switch turns off.</dd></div>
-<div><dt>Gate driver</dt><dd>A chip that turns a weak logic signal into a strong, fast pulse on a MOSFET's gate.</dd></div>
-<div><dt>H-bridge</dt><dd>Four switches around a motor, letting current flow through it either way.</dd></div>
-<div><dt>Half-bridge</dt><dd>A top and a bottom MOSFET in series, driving one motor wire.</dd></div>
-<div><dt>MOSFET</dt><dd>A fast electronic switch, turned on and off by the voltage on its gate.</dd></div>
-<div><dt>PWM</dt><dd>Switching fast and changing the on-time to set the average voltage.</dd></div>
-<div><dt>Shoot-through</dt><dd>Top and bottom MOSFETs on together, shorting the battery.</dd></div>
-</dl>
-</div></section>
-
 <section class="blk" id="specs"><div class="wrap">
 <h2 class="rv">Key specs</h2>
 <p class="lede rv">What is on the prototype.</p>
@@ -428,6 +427,27 @@
 </dl>
 </div></section>
 
+<section class="blk" id="glossary"><div class="wrap">
+<h2 class="rv">Glossary</h2>
+<p class="lede rv">Every technical word on this page, in one line each.</p>
+<dl class="gloss rv">
+<div><dt>Back-EMF</dt><dd>The voltage a spinning motor makes against the battery. It grows with speed.</dd></div>
+<div><dt>Bootstrap</dt><dd>A small capacitor that lifts a top MOSFET's gate above the battery voltage.</dd></div>
+<div><dt>Brake</dt><dd>Both bottom switches on: the motor's wires are tied together and it stops fast.</dd></div>
+<div><dt>Coast</dt><dd>All switches off: the motor is disconnected and slows down by itself.</dd></div>
+<div><dt>Commutator</dt><dd>The split ring on a brushed motor's shaft that flips the coil current every half turn.</dd></div>
+<div><dt>Dead time</dt><dd>A short gap when both MOSFETs in a half-bridge are off, so they never short the battery.</dd></div>
+<div><dt>Duty cycle</dt><dd>The share of time a PWM switch is on. 47% duty gives about 47% of the voltage.</dd></div>
+<div><dt>Flyback diode</dt><dd>A diode across a coil that gives its current a safe path when the switch turns off.</dd></div>
+<div><dt>Gate driver</dt><dd>A chip that turns a weak logic signal into a strong, fast pulse on a MOSFET's gate.</dd></div>
+<div><dt>H-bridge</dt><dd>Four switches around a motor, letting current flow through it either way.</dd></div>
+<div><dt>Half-bridge</dt><dd>A top and a bottom MOSFET in series, driving one motor wire.</dd></div>
+<div><dt>MOSFET</dt><dd>A fast electronic switch, turned on and off by the voltage on its gate.</dd></div>
+<div><dt>PWM</dt><dd>Switching fast and changing the on-time to set the average voltage.</dd></div>
+<div><dt>Shoot-through</dt><dd>Top and bottom MOSFETs on together, shorting the battery.</dd></div>
+</dl>
+</div></section>
+
 <section class="blk" id="refs"><div class="wrap">
 <h2 class="rv">References</h2>
 <p class="lede rv">Datasheets and application notes behind the explanations above.</p>
@@ -450,8 +470,9 @@
 </div></section>
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="./files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>Flyover built from a real photo of the prototype.</span></div></footer>
 </div>
-<script src="./js/site.js?v=20261226g"></script>
-<script src="./js/common.js?v=20261226g"></script>
-<script src="./js/pages/dcm.js?v=20261226g"></script>
+<script src="./js/site.js?v=20261227a"></script>
+<script src="./js/common.js?v=20261227a"></script>
+<script src="./js/flyover.js?v=20261227a"></script>
+<script src="./js/pages/dcm.js?v=20261227a"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Animations and simulators used only on dcm.html. Uses REDUCE and live() from js/common.js.
 const sm=(x)=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
-{ // photo flyover: keys are in photo units (0..1), z is zoom over "cover", ox pushes the subject away from the card
+{ // photo flyover: keys are in photo units (0..1), z is zoom over "cover", ox pushes the subject away from the card.
+  // FLY (js/flyover.js) gives the position in the flyover. While it is shut the photo holds the title shot behind the top section.
   const W=2400,H=1659,ph=document.getElementById('ph'),spot=document.getElementById('spot'),ring=document.getElementById('ring');
   const K=[
     {u:.5,v:.42,z:1.25,ox:.15},
@@ -14,12 +15,11 @@ const sm=(x)=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
     {u:.81,v:.48,z:2.8,ox:-.2,s:[.807,.483,.07]},
     {u:.38,v:.75,z:2.3,ox:.2,s:[.38,.75,.065]},
     {u:.53,v:.5,z:1.02,ox:0}];
-  const steps=[...document.querySelectorAll('.step')],dots=[...document.querySelectorAll('#prog i')],prog=document.getElementById('prog');
   const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
   {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}
   let t0=performance.now();
   function frame(now){
-    const vw=innerWidth,vh=innerHeight,mob=vw<800,p=Math.max(0,Math.min(10,scrollY/vh)),i=Math.min(9,Math.floor(p)),f=p-i,e=sm((f-.28)/.44);
+    const vw=innerWidth,vh=innerHeight,mob=vw<800,p=Math.max(0,Math.min(10,FLY.p())),i=Math.min(9,Math.floor(p)),f=p-i,e=sm((f-.28)/.44);
     const a=K[i],b=K[i+1],L=(x,y)=>x+(y-x)*e,tt=REDUCE?0:(now-t0)/1000,dr=p<1?1-p:0;
     let u=L(a.u,b.u)+.006*Math.sin(tt*.21)*dr,v=L(a.v,b.v)+.004*Math.cos(tt*.17)*dr,z=L(a.z,b.z)*(1+.012*Math.sin(tt*.13)*dr),ox=mob?0:L(a.ox,b.ox);
     const s=Math.max(vw/W,vh/H)*1.04*z;let tx=vw/2+ox*vw-u*W*s,ty=(mob?vh*.36:vh/2)-v*H*s;
@@ -30,13 +30,11 @@ const sm=(x)=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
       spot.style.background=`radial-gradient(circle at ${X.toFixed(0)}px ${Y.toFixed(0)}px,rgba(8,10,12,0) ${R.toFixed(0)}px,rgba(8,10,12,${(.62*sa).toFixed(3)}) ${(R*1.9+40).toFixed(0)}px)`;
       ring.style.cssText=`opacity:${sa.toFixed(3)};width:${(2*R).toFixed(0)}px;height:${(2*R).toFixed(0)}px;transform:translate(${(X-R).toFixed(0)}px,${(Y-R).toFixed(0)}px)`;}
     else{spot.style.background='none';ring.style.opacity=0}
-    steps.forEach(st=>{const c=st.querySelector('.card');if(c)c.classList.toggle('on',Math.abs(p-(+st.dataset.i))<0.55)});
-    dots.forEach((d,j)=>d.classList.toggle('on',Math.round(p)===j+1));prog.classList.toggle('off',p<0.5||p>9.6);
     let kk=-1;chs.forEach((c,j)=>{if(c&&c.getBoundingClientRect().top<vh*0.35)kk=j});toc.forEach((x,j)=>{x.classList.toggle('on',j===kk);x.classList.toggle('done',j<kk)});
     const post=document.querySelector('.post');if(post){const rr=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(vh*0.35-rr.top)/rr.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'}
   }
-  let queued=false;const tick=(now)=>{queued=false;frame(now);if(!REDUCE&&scrollY<innerHeight*0.9&&!document.hidden)req()};const req=()=>{if(!queued){queued=true;requestAnimationFrame(tick)}};
-  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);document.addEventListener('visibilitychange',req);
+  let queued=false;const tick=(now)=>{queued=false;frame(now);if(!REDUCE&&(FLY.open||scrollY<innerHeight*0.9)&&!document.hidden)req()};const req=()=>{if(!queued){queued=true;requestAnimationFrame(tick)}};
+  addEventListener('scroll',req,{passive:true,capture:true});document.addEventListener('fly',req);addEventListener('resize',req);document.addEventListener('visibilitychange',req);
   const img=ph.querySelector('img');if(img.complete)req();else img.addEventListener('load',req);req();
 }
 { // chapter 1: brushed DC motor

@@ -443,7 +443,9 @@ const ease = (x) => x * x * (3 - 2 * x);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const cur = { p: keys[0].p.clone(), t: keys[0].t.clone(), e: 0, ry: keys[0].ry, fl: keys[0].fl, ox: keys[0].ox, oy: 0, glow: keys[0].glow };
 const tgt = { p: new THREE.Vector3(), t: new THREE.Vector3(), e: 0, ry: 0, fl: 0, ox: 0, oy: 0, glow: 0 };
-const progress = () => (HERO ? 0 : Math.min(N - 1, Math.max(0, window.scrollY / window.innerHeight)));
+// Project pages: the camera follows the flyover (js/flyover.js). While it is shut, the board holds the title shot behind the top section.
+const FLY = window.FLY || { open: false, p: () => 0 };
+const progress = () => (HERO ? 0 : Math.min(N - 1, Math.max(0, FLY.p())));
 function sample(pr) {
   if (N === 1) { const k = keys[0]; tgt.p.copy(k.p); tgt.t.copy(k.t); Object.assign(tgt, { e: k.e, ry: k.ry, fl: k.fl, ox: k.ox, glow: k.glow }); return; }
   const i = Math.min(N - 2, Math.floor(pr));
@@ -509,7 +511,12 @@ resize();
 const SIX = [[1, 1, 0.08], [1, 0.08, 1], [0.08, 1, 1], [1, 1, 0.08], [1, 0.08, 1], [0.08, 1, 1]];
 const clock = new THREE.Clock();
 let lastScroll = -1e9, lastFrame = 0, slow = 0;
-addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true, capture: true }); // capture: the flyover scrolls in its own box
+// closing the flyover far down the page: put the board straight back on the title shot, ready for when the top comes back into view
+document.addEventListener('fly', (e) => {
+  lastScroll = performance.now();
+  if (!e.detail.open && window.scrollY > innerHeight * 0.8) { sample(0); cur.p.copy(tgt.p); cur.t.copy(tgt.t); for (const n of ['e', 'ry', 'fl', 'ox', 'glow']) cur[n] = tgt[n]; }
+});
 const hud = PERF ? Object.assign(document.createElement('div'), { style: 'position:fixed;left:8px;bottom:8px;z-index:9999;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.75);color:#9f9;padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none' }) : null;
 if (hud) document.body.appendChild(hud);
 const ft = [];
@@ -540,14 +547,10 @@ function frame(now) {
   }
   const dt = Math.min(clock.getDelta(), 0.05);
   const pr = progress();
-  if (HERO) {
-    const op = Math.max(0, 1 - window.scrollY / (innerHeight * 0.8));
-    canvas.style.opacity = op.toFixed(3);
-    if (op <= 0) return;
-  } else {
-    if (pr > N - 1.05 && window.scrollY > innerHeight * (N - 0.5)) { canvas.style.opacity = '0'; return; }
-    canvas.style.opacity = '1';
-  }
+  // the board fades as the top section scrolls away and is not drawn at all once it is gone, unless the flyover is open
+  const op = !HERO && FLY.open ? 1 : Math.max(0, 1 - window.scrollY / (innerHeight * 0.8));
+  canvas.style.opacity = op.toFixed(3);
+  if (op <= 0) return;
   sample(pr);
   // on a tall phone screen the card sits low, so the board moves up instead of sideways
   if (phoneHero) { tgt.ox = 0; tgt.oy = phoneOy; cur.ox = 0; }

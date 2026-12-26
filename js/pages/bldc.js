@@ -1,10 +1,9 @@
 // Animations and simulators used only on bldc.html. Uses REDUCE and live() from js/common.js.
 {
-  // walkthrough cards and the progress dots
-  const steps=[...document.querySelectorAll('.step')], dots=[...document.querySelectorAll('#prog i')], prog=document.getElementById('prog');let t=false;
+  // the blog's chapter list: the chapter on screen, the ones already read, and the reading bar (the flyover is in js/flyover.js)
+  let t=false;
   const toc=[...document.querySelectorAll('.toc2 a')],chs=toc.map(a=>document.querySelector(a.getAttribute('href')));
-  const upd=()=>{t=false;const p=scrollY/innerHeight;steps.forEach(s=>{const c=s.querySelector('.card');if(c)c.classList.toggle('on',Math.abs(p-(+s.dataset.i))<0.55)});
-    dots.forEach((d,i)=>d.classList.toggle('on',Math.round(p)===i+1));prog.classList.toggle('off',p<0.5||p>9.6);
+  const upd=()=>{t=false;
     let k=-1;chs.forEach((c,i)=>{if(c&&c.getBoundingClientRect().top<innerHeight*0.35)k=i});toc.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
     const post=document.querySelector('.post');if(post){const r=post.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*0.35-r.top)/r.height));document.getElementById('readbar').style.width=(q*100).toFixed(1)+'%';document.getElementById('readpct').textContent=Math.round(q*100)+'%'}};
   {let p='';document.querySelectorAll('.toc2 > *').forEach(n=>{if(n.classList.contains('lv'))p=['b','r','c','t','s'].find(c=>n.classList.contains(c))||'';else if(n.tagName==='A')n.dataset.p=p})}

@@ -18,9 +18,10 @@
 <meta name="claude:search" content="Project page for Flux 3D V1, a sensorless BLDC motor controller board: a 3D model of the real board that the camera glides over as the visitor scrolls, then a plain-language explanation of six-step commutation, back-EMF zero-crossing sensing, gate drive, current sensing, the specs and the KiCad design files.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/site.css?v=20261226g">
-<link rel="stylesheet" href="./css/pages/bldc.css?v=20261226g">
-<script>document.documentElement.classList.add('js');window.NAV_AT=10.3</script>
+<link rel="stylesheet" href="./css/site.css?v=20261227a">
+<link rel="stylesheet" href="./css/flyover.css?v=20261227a">
+<link rel="stylesheet" href="./css/pages/bldc.css?v=20261227a">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <canvas id="gl" data-mode="story" aria-label="3D model of the Flux 3D V1 sensorless BLDC controller board" role="img"></canvas>
@@ -30,20 +31,26 @@
 <a class="l" href="./index.html#projects">Projects</a><a class="l" href="#theory">Blog</a><a class="l" href="./index.html#about">About</a><a class="l" href="./rtf.html">Robo-Tech Forum</a>
 <a class="cta" href="./index.html#contact">Contact</a>
 </div></nav>
-<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <header class="hero" id="top"><div class="wrap">
 <div class="hero-copy">
 <a class="back" href="./index.html#projects">← All projects</a>
 <p class="who">Major project, 2026 to 2027</p>
 <h1>Sensorless BLDC<br><em>controller</em></h1>
-<p class="sub">Flux 3D V1, a two-sided motor controller board designed with Arnav Patil. Fly over the real board part by part, or read the blog first to learn how BLDC motors work from zero.</p>
-<div class="acts"><a class="pri" href="#fly">Fly over the board ↓</a><a href="#theory">Read the blog first →</a></div>
+<p class="sub">Flux 3D V1, a two-sided motor controller board designed with Arnav Patil. Fly over the real board part by part, or scroll on to the blog to learn how BLDC motors work from zero.</p>
+<div class="acts"><a class="pri" href="#fly">Fly over the board</a><a href="#theory">Read the blog ↓</a></div>
 </div>
 </div><div class="hint"><span>Scroll</span><i></i></div></header>
 
-<main class="story">
-<section class="step r" data-i="1" id="fly"><div class="wrap"><div class="card">
+<div class="flyover" id="fly" role="dialog" aria-modal="true" aria-labelledby="fly-t">
+<div class="fly-scroll" tabindex="-1">
+<button class="fly-x" type="button" data-fly-close>Close <span aria-hidden="true">✕</span></button>
+<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<section class="step" data-i="0"><div class="wrap"><div class="card">
+<span class="idx">Flyover</span><h2 id="fly-t">Fly over Flux 3D V1.</h2>
+<p>Scroll, swipe or use the arrow keys to move around the real board, one part at a time. Close it whenever you like to go back to the page.</p>
+</div></div></section>
+<section class="step r" data-i="1"><div class="wrap"><div class="card">
 <span class="idx">A · Why we built it</span><h2>A motor controller we understand end to end.</h2>
 <p>Drones, e-scooters, robot joints and our own RC airboat all run on <b>brushless motors</b>, and each one needs a controller like this. Ready-made ESCs work, but they are sealed boxes: you can't read the firmware, change the control or measure what happens inside.</p>
 <p>So Arnav and I designed our own, from the copper pours to the switching code, to learn how a real motor drive works and to have one we can change.</p>
@@ -95,11 +102,24 @@
 <p>Designed in KiCad with Arnav Patil. High-current paths run on wide pours on the front copper, and the gate and sensing signals are routed on the back. The dashed line on the silkscreen splits the buck section from the inverter.</p>
 <dl class="spec"><div><dt>Pads, vias</dt><dd>469, 100</dd></div><div><dt>Tracks, nets</dt><dd>717, 102</dd></div><div><dt>Board size</dt><dd>about 71 × 87 mm</dd></div><div><dt>Status</dt><dd>Assembled</dd></div></dl>
 </div></div></section>
-<section class="step" data-i="10" aria-hidden="true"><div class="wrap"></div></section>
-</main>
+<section class="step fly-end" data-i="10"><div class="wrap"><div class="card">
+<span class="idx">End of the flyover</span><h2>That is the whole board.</h2>
+<p>The blog explains every part you just saw, starting from zero.</p>
+<div class="fly-acts"><a class="more" href="#theory">Read the blog ↓</a><button class="more" type="button" data-fly-close>Back to the page</button></div>
+</div></div></section>
+</div>
+</div>
 
 <div class="fade" aria-hidden="true"></div>
 <div class="paper-zone">
+
+<section class="blk" id="why"><div class="wrap th">
+<div class="rv"><p class="num">The project</p><h3>Why we built it</h3></div>
+<div class="rv">
+<p>Drones, e-scooters, robot joints and our own RC airboat all run on <strong>brushless motors</strong>, and each one needs a controller like this. Ready-made ESCs work, but they are sealed boxes: you can't read the firmware, change the control or measure what happens inside.</p>
+<p>So Arnav and I designed our own, from the copper pours to the switching code, to learn how a real motor drive works and to have one we can change. It is my B.Tech major project.</p>
+</div>
+</div></section>
 
 <section class="blk" id="theory"><div class="wrap">
 <p class="num rv">The blog</p>
@@ -112,7 +132,7 @@
 <p class="lv c">Part 3 · The controller</p><a href="#six-step">6. Six-step switching</a><a href="#pwm">7. Speed with PWM</a><a href="#bemf">8. Back-EMF zero crossing</a><a href="#start">9. Starting from standstill</a><a href="#techniques">10. Six-step, sinusoidal, FOC</a>
 <p class="lv t">Part 4 · The hardware</p><a href="#gate">11. Gate drive and bootstrap</a><a href="#dead">12. Dead time</a><a href="#current">13. Current sensing</a>
 <p class="lv s">Part 5 · Our solution</p><a href="#solution">14. Flux 3D V1</a><a href="#minute">15. The one-minute version</a>
-<p class="lv">More</p><a href="#build">The build</a><a href="#glossary">Glossary</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#refs">References</a>
+<p class="lv">More</p><a href="#build">Perfboard to PCB</a><a href="#lessons">What earlier versions taught me</a><a href="#files">Design files</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
 </div></aside>
 <div class="post">
 
@@ -385,7 +405,7 @@
 <article class="ch rv" id="solution">
 <p class="tag s">Chapter 14 · Our solution</p>
 <h3>Flux 3D V1: everything above on one board</h3>
-<p>Arnav and I put each idea from this blog onto one two-layer board. Here is how the chapters map to the parts you saw in the flyover.</p>
+<p>Arnav and I put each idea from this blog onto one two-layer board. Here is how the chapters map to the parts you can see in the flyover.</p>
 <figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="Block diagram: battery to buck and inverter, ESP32 to gate drivers to MOSFET inverter to motor, with back-EMF and current sensing fed back to the ESP32">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
 <g font-size="14" text-anchor="middle">
@@ -420,7 +440,7 @@
 <tr><th>Power the logic</th><td>Buck section: 12 V and 3.3 V rails</td><td>-</td></tr>
 </tbody></table></div>
 <p>On the board, the high-current path from the battery through the MOSFETs to the motor pads runs on wide copper on the front, and the signals run on the back. A line on the silkscreen keeps the noisy switching section away from the logic, and the ESP32's antenna sits at the edge, clear of copper.<a class="ref" href="#refs">[8]</a></p>
-<a class="btn solid" href="#fly">Now fly over the board ↑</a>
+<a class="btn solid" href="#fly">Fly over the board</a>
 </article>
 
 <article class="ch rv" id="minute">
@@ -438,46 +458,6 @@
 </article>
 
 </div></div>
-</div></section>
-
-<section class="blk" id="glossary"><div class="wrap">
-<h2 class="rv">Glossary</h2>
-<p class="lede rv">Every technical word in this blog, in one line each.</p>
-<dl class="gloss rv">
-<div><dt>Back-EMF</dt><dd>The voltage a spinning motor makes in its own coils, like a dynamo.</dd></div>
-<div><dt>Bootstrap</dt><dd>A small capacitor that rides up with the high-side MOSFET to keep its gate above its source.</dd></div>
-<div><dt>Commutation</dt><dd>Switching which coils carry current, so the rotor keeps being pulled forward.</dd></div>
-<div><dt>Dead time</dt><dd>A short gap when both MOSFETs in a leg are off, so they never short the battery.</dd></div>
-<div><dt>Duty cycle</dt><dd>The share of time a PWM switch is on. 40% duty gives 40% of the voltage on average.</dd></div>
-<div><dt>Electrical degree</dt><dd>One electrical turn is one full cycle of the six steps. Motors with more poles do several per rotation.</dd></div>
-<div><dt>FOC</dt><dd>Field-oriented control: drives all three coils with currents split into torque and flux parts.</dd></div>
-<div><dt>Half-bridge</dt><dd>Two MOSFETs in series, one to the battery and one to ground, driving one motor wire.</dd></div>
-<div><dt>Hall sensor</dt><dd>A chip that senses a magnet's north or south pole, used to find the rotor position.</dd></div>
-<div><dt>MOSFET</dt><dd>A fast electronic switch, turned on and off by the voltage on its gate.</dd></div>
-<div><dt>PWM</dt><dd>Pulse-width modulation: switching fast and changing the on-time to set the average power.</dd></div>
-<div><dt>Shunt</dt><dd>A very small resistor whose tiny voltage drop shows how much current flows.</dd></div>
-<div><dt>Shoot-through</dt><dd>Both MOSFETs in a leg on at once, shorting the battery. Dead time prevents it.</dd></div>
-<div><dt>Zero crossing</dt><dd>The moment the floating coil's back-EMF passes the neutral voltage, marking the rotor position.</dd></div>
-</dl>
-</div></section>
-
-<section class="blk" id="specs"><div class="wrap">
-<h2 class="rv">Key specs</h2>
-<p class="lede rv">What is on the board.</p>
-<div class="tbl-wrap rv"><table class="tbl">
-<tr><th>Control</th><td>Six-step (trapezoidal), sensorless back-EMF zero crossing</td></tr>
-<tr><th>Controller</th><td>ESP32-WROOM-32E, MCPWM with hardware dead time</td></tr>
-<tr><th>Power stage</th><td>6 × N-channel MOSFET, D2PAK, three half-bridges</td></tr>
-<tr><th>Gate drivers</th><td>3 × IR2110, bootstrap high side</td></tr>
-<tr><th>Current sensing</th><td>3 × INA240A1 (gain 20), in-line phase shunts</td></tr>
-<tr><th>Back-EMF sensing</th><td>Dividers to a virtual neutral, RC filter, LMV324 comparators</td></tr>
-<tr><th>Supply</th><td>DC bus about 24 V; 12 V and 3.3 V rails on board</td></tr>
-<tr><th>Interfaces</th><td>UART header, 2-GPIO header, DIP switch, BOOT and RESET, status LEDs</td></tr>
-<tr><th>Board</th><td>2 layers, about 71 × 87 mm; 469 pads, 100 vias, 717 tracks, 102 nets</td></tr>
-<tr><th>Tools</th><td>KiCad</td></tr>
-<tr><th>Team</th><td>Harshal Gawande and Arnav Patil</td></tr>
-<tr><th>Status</th><td>Assembled</td></tr>
-</table></div>
 </div></section>
 
 <section class="blk" id="build"><div class="wrap">
@@ -501,7 +481,7 @@
 </div>
 </div></section>
 
-<section class="blk"><div class="wrap">
+<section class="blk" id="lessons"><div class="wrap">
 <h2 class="rv">What earlier versions taught me</h2>
 <p class="lede rv">Flux 3D V1 is the latest of several versions. Each problem below shaped this board.</p>
 <div class="lesson">
@@ -512,6 +492,37 @@
 </div>
 </div></section>
 
+<section class="blk" id="files"><div class="wrap">
+<h2 class="rv">From the design files</h2>
+<p class="lede rv">The real KiCad views of Flux 3D V1, the source for the 3D model at the top of this page.</p>
+<div class="gal">
+<figure class="rv wide"><img src="./img/schematic.jpg" alt="Schematic sheet with six blocks: power, MCU, driver circuitry, inverter, back-EMF sensing and current sensing" width="1167" height="810" loading="lazy"><figcaption>Schematic: power, MCU, drivers, inverter, back-EMF and current sensing</figcaption></figure>
+<figure class="rv"><img src="./img/layer-fcu.jpg" alt="Front copper layer with VBUS and phase pours" width="690" height="765" loading="lazy"><figcaption>Front copper: VBUS, phase and return pours</figcaption></figure>
+<figure class="rv"><img src="./img/layer-bcu.jpg" alt="Back copper layer with signal routing" width="690" height="765" loading="lazy"><figcaption>Back copper: gate and sensing signals</figcaption></figure>
+<figure class="rv"><img src="./img/render-top.jpg" alt="KiCad 3D render of the board's top side: buck stages, two bulk capacitors and six MOSFETs" width="680" height="740" loading="lazy"><figcaption>Top: power input, buck section and the three-phase inverter</figcaption></figure>
+<figure class="rv"><img src="./img/render-bottom.jpg" alt="KiCad 3D render of the board's bottom side: ESP32 module, three IR2110 drivers and sensing ICs" width="613" height="679" loading="lazy"><figcaption>Bottom: ESP32, IR2110 drivers, current and back-EMF sensing</figcaption></figure>
+</div>
+</div></section>
+
+<section class="blk" id="specs"><div class="wrap">
+<h2 class="rv">Key specs</h2>
+<p class="lede rv">What is on the board.</p>
+<div class="tbl-wrap rv"><table class="tbl">
+<tr><th>Control</th><td>Six-step (trapezoidal), sensorless back-EMF zero crossing</td></tr>
+<tr><th>Controller</th><td>ESP32-WROOM-32E, MCPWM with hardware dead time</td></tr>
+<tr><th>Power stage</th><td>6 × N-channel MOSFET, D2PAK, three half-bridges</td></tr>
+<tr><th>Gate drivers</th><td>3 × IR2110, bootstrap high side</td></tr>
+<tr><th>Current sensing</th><td>3 × INA240A1 (gain 20), in-line phase shunts</td></tr>
+<tr><th>Back-EMF sensing</th><td>Dividers to a virtual neutral, RC filter, LMV324 comparators</td></tr>
+<tr><th>Supply</th><td>DC bus about 24 V; 12 V and 3.3 V rails on board</td></tr>
+<tr><th>Interfaces</th><td>UART header, 2-GPIO header, DIP switch, BOOT and RESET, status LEDs</td></tr>
+<tr><th>Board</th><td>2 layers, about 71 × 87 mm; 469 pads, 100 vias, 717 tracks, 102 nets</td></tr>
+<tr><th>Tools</th><td>KiCad</td></tr>
+<tr><th>Team</th><td>Harshal Gawande and Arnav Patil</td></tr>
+<tr><th>Status</th><td>Assembled</td></tr>
+</table></div>
+</div></section>
+
 <section class="blk" id="qa"><div class="wrap th">
 <div class="rv"><h3>Questions people ask</h3><p>Short answers for a viva or an expo stall.</p></div>
 <dl class="qa rv">
@@ -519,6 +530,27 @@
 <dt>Why the 30° wait after the zero crossing?</dt><dd>The zero crossing happens in the middle of a 60° step. Switching 30° later puts the current in the best place for torque.</dd>
 <dt>Why separate high and low inputs on the driver?</dt><dd>They give the ESP32 full control of each MOSFET, so it can set dead time, run the floating phase and test each switch on its own.</dd>
 <dt>What does the current sensing do?</dt><dd>It protects the board on a stall or short, and it is ready for torque control in a later version.</dd>
+</dl>
+</div></section>
+
+<section class="blk" id="glossary"><div class="wrap">
+<h2 class="rv">Glossary</h2>
+<p class="lede rv">Every technical word in this blog, in one line each.</p>
+<dl class="gloss rv">
+<div><dt>Back-EMF</dt><dd>The voltage a spinning motor makes in its own coils, like a dynamo.</dd></div>
+<div><dt>Bootstrap</dt><dd>A small capacitor that rides up with the high-side MOSFET to keep its gate above its source.</dd></div>
+<div><dt>Commutation</dt><dd>Switching which coils carry current, so the rotor keeps being pulled forward.</dd></div>
+<div><dt>Dead time</dt><dd>A short gap when both MOSFETs in a leg are off, so they never short the battery.</dd></div>
+<div><dt>Duty cycle</dt><dd>The share of time a PWM switch is on. 40% duty gives 40% of the voltage on average.</dd></div>
+<div><dt>Electrical degree</dt><dd>One electrical turn is one full cycle of the six steps. Motors with more poles do several per rotation.</dd></div>
+<div><dt>FOC</dt><dd>Field-oriented control: drives all three coils with currents split into torque and flux parts.</dd></div>
+<div><dt>Half-bridge</dt><dd>Two MOSFETs in series, one to the battery and one to ground, driving one motor wire.</dd></div>
+<div><dt>Hall sensor</dt><dd>A chip that senses a magnet's north or south pole, used to find the rotor position.</dd></div>
+<div><dt>MOSFET</dt><dd>A fast electronic switch, turned on and off by the voltage on its gate.</dd></div>
+<div><dt>PWM</dt><dd>Pulse-width modulation: switching fast and changing the on-time to set the average power.</dd></div>
+<div><dt>Shunt</dt><dd>A very small resistor whose tiny voltage drop shows how much current flows.</dd></div>
+<div><dt>Shoot-through</dt><dd>Both MOSFETs in a leg on at once, shorting the battery. Dead time prevents it.</dd></div>
+<div><dt>Zero crossing</dt><dd>The moment the floating coil's back-EMF passes the neutral voltage, marking the rotor position.</dd></div>
 </dl>
 </div></section>
 
@@ -541,18 +573,6 @@
 </ol>
 </div></section>
 
-<section class="blk"><div class="wrap">
-<h2 class="rv">From the design files</h2>
-<p class="lede rv">The real KiCad views of Flux 3D V1, the source for the 3D model above.</p>
-<div class="gal">
-<figure class="rv"><img src="./img/render-top.jpg" alt="KiCad 3D render of the board's top side: buck stages, two bulk capacitors and six MOSFETs" width="680" height="740" loading="lazy"><figcaption>Top: power input, buck section and the three-phase inverter</figcaption></figure>
-<figure class="rv"><img src="./img/render-bottom.jpg" alt="KiCad 3D render of the board's bottom side: ESP32 module, three IR2110 drivers and sensing ICs" width="613" height="679" loading="lazy"><figcaption>Bottom: ESP32, IR2110 drivers, current and back-EMF sensing</figcaption></figure>
-<figure class="rv"><img src="./img/layer-fcu.jpg" alt="Front copper layer with VBUS and phase pours" width="690" height="765" loading="lazy"><figcaption>Front copper: VBUS, phase and return pours</figcaption></figure>
-<figure class="rv"><img src="./img/layer-bcu.jpg" alt="Back copper layer with signal routing" width="690" height="765" loading="lazy"><figcaption>Back copper: gate and sensing signals</figcaption></figure>
-<figure class="rv wide"><img src="./img/schematic.jpg" alt="Schematic sheet with six blocks: power, MCU, driver circuitry, inverter, back-EMF sensing and current sensing" width="1167" height="810" loading="lazy"><figcaption>Schematic: power, MCU, drivers, inverter, back-EMF and current sensing</figcaption></figure>
-</div>
-</div></section>
-
 <section class="blk"><div class="wrap next">
 <div class="rv"><h2>What comes next</h2></div>
 <div class="rv"><p>Scope captures of the phase voltages, back-EMF and currents will go here once testing is done, with a video of the board spinning a motor.</p>
@@ -562,10 +582,11 @@
 </div></section>
 <footer><div class="wrap"><span>Harshal Gawande, Amravati, Maharashtra</span><span class="flinks"><a href="https://www.linkedin.com/in/harshal-gawande-83163b326/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a href="https://github.com/harshalg868" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a href="./files/Harshal_Gawande_Resume.pdf?v=2" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 2.5h8l4.5 4.5v14.5H6z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M14 2.5V7h4.5M8.8 12h7M8.8 15.5h7M8.8 19h4.5"/></svg>Resume</a></span><span>3D model built from the KiCad renders of Flux 3D V1.</span></div></footer>
 </div>
-<script src="./js/site.js?v=20261226g"></script>
-<script src="./js/common.js?v=20261226g"></script>
-<script src="./js/pages/bldc.js?v=20261226g"></script>
+<script src="./js/site.js?v=20261227a"></script>
+<script src="./js/common.js?v=20261227a"></script>
+<script src="./js/flyover.js?v=20261227a"></script>
+<script src="./js/pages/bldc.js?v=20261227a"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script type="module" src="./js/scene.js?v=20261226g"></script>
+<script type="module" src="./js/scene.js?v=20261227a"></script>
 </body>
 </html>

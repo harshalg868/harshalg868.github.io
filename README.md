@@ -17,17 +17,19 @@ The site should be **lightweight, full of detail, and never lag.**
 | Place | What it holds |
 | --- | --- |
 | `index.html` | Home page: intro, 3D board, projects, about, contact |
-| `bldc.html` | Sensorless BLDC controller, with the 3D walkthrough and the blog |
-| `dcm.html` | DC motor driver |
+| `bldc.html` | Sensorless BLDC controller: the 3D flyover, the blog, the build, design files, specs, questions, glossary and references |
+| `dcm.html` | DC motor driver, laid out the same way with a photo flyover |
 | `lf.html` | PID line follower |
 | `holonomic.html` | Three-wheel holonomic robot |
 | `rcboat.html` | RC airboat |
 | `rtf.html` | Robo-Tech Forum club page and Robocon |
 | `css/site.css` | Look shared by every page: colours, fonts, top bar, footer, buttons |
-| `css/blog.css` | Parts shared by the project pages: cards, chapters, figures, photo grids |
+| `css/blog.css` | Parts shared by the project pages: chapters, figures, photo grids |
+| `css/flyover.css` | The full-screen flyover on `bldc.html` and `dcm.html`: its screens, text cards, close button and dots |
 | `css/pages/<page>.css` | Styles used by one page only, named after the page |
 | `js/site.js` | Top bar and phone menu, on every page |
 | `js/common.js` | Shared helpers: `REDUCE` (less motion), `live()` (runs an animation only while it is on screen), autoplay for videos marked `data-auto` |
+| `js/flyover.js` | Opens and closes the flyover: the "Fly over" button, the close button, Esc and the Back button, and links from a card to a chapter |
 | `js/pages/<page>.js` | Animations and simulators used by one page only |
 | `js/scene.js` | The 3D board (three.js), used on the home page and the BLDC page |
 | `3d/` | Textures of the board and `parts.json`, the list of every part with its size and place |
@@ -36,6 +38,12 @@ The site should be **lightweight, full of detail, and never lag.**
 | `files/` | The resume PDF |
 
 The page addresses (`bldc.html` and so on) stay at the top level, so old links keep working.
+
+## How a project page with a flyover is laid out
+
+`bldc.html` and `dcm.html` read top to bottom in this order: the top section with the "Fly over" button, a short "Why we built it", the blog, the build, the lessons (BLDC only), the design files (BLDC only), key specs, questions, glossary, references and "What comes next". Scrolling goes straight from the top into the blog.
+
+The flyover is the block `<div class="flyover" id="fly">` right after the top section. Each `<section class="step" data-i="...">` inside it is one screen, numbered 0 (the opening screen) to 10 (the end screen). To change a card, edit its text there. The camera stop for each screen is in the list `keys` in `js/scene.js` (BLDC) or `K` in `js/pages/dcm.js` (DC motor driver), in the same order. A link to `#fly` anywhere on the page opens it, and `bldc.html#fly` opens it straight away.
 
 ## Change some text
 
@@ -79,10 +87,10 @@ GitHub Pages puts it live in about a minute. The Actions tab on GitHub shows whe
 
 ## Version numbers
 
-Every page loads its styles and scripts with a version at the end, such as `./css/site.css?v=20261226g`. Phones keep old copies for a while, and a new version makes them fetch the new files. When you change any file in `css/`, `js/` or `3d/`, put a new version in every page, for example today's date and a letter:
+Every page loads its styles and scripts with a version at the end, such as `./css/site.css?v=20261227a`. Phones keep old copies for a while, and a new version makes them fetch the new files. When you change any file in `css/`, `js/` or `3d/`, put a new version in every page, for example today's date and a letter:
 
 ```
-sed -i 's/v=20261226g/v=20270110a/g' *.html
+sed -i 's/v=20261227a/v=20270110a/g' *.html
 ```
 
 On Windows without `sed`, use your editor's "replace in all files".
