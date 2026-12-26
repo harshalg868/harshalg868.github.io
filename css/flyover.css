@@ -59,3 +59,14 @@ button.more:hover{color:#fff;border-color:#fff}
 
 @media(prefers-reduced-motion:reduce){.card{opacity:1!important;transform:none!important}}
 [tabindex="-1"]:focus:not(:focus-visible){outline:none}
+
+/* the Fly over button: a pill that rests at the edge of the board in the top section, apart from the two page buttons */
+.fly-btn{position:absolute;z-index:3;right:clamp(24px,7vw,120px);bottom:15vh;pointer-events:auto;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:6px 20px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(12,14,17,.74);color:#f4f5f6;font:500 15px var(--body);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
+.fly-btn:hover{background:#f4f5f6;color:#0c0e11;border-color:#f4f5f6}
+.fly-ic{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#f4f5f6;color:#0c0e11;transition:background-color .2s,color .2s}
+.fly-btn:hover .fly-ic{background:#0c0e11;color:#f4f5f6}
+.fly-ic svg{width:22px;height:22px}
+.fly-ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #f4f5f6;opacity:0;animation:flyping 1.8s var(--ease) 1.4s 1 both}
+@keyframes flyping{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+@media(max-width:800px){.fly-btn{top:84px;bottom:auto;right:16px;min-height:48px;padding:4px 16px 4px 4px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.fly-ic::after{animation:none}}

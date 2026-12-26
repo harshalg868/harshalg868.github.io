@@ -41,7 +41,7 @@ The page addresses (`bldc.html` and so on) stay at the top level, so old links k
 
 ## How a project page with a flyover is laid out
 
-`bldc.html` and `dcm.html` read top to bottom in this order: the top section with the "Fly over" button, a short "Why we built it", the blog, the build, the lessons (BLDC only), the design files (BLDC only), key specs, questions, glossary, references and "What comes next". Scrolling goes straight from the top into the blog.
+`bldc.html` and `dcm.html` read top to bottom in this order: the top section (its two buttons go to the blog and to the build, and the round "Fly over" button at the edge of the board opens the flyover), a short "Why we built it", the blog, the build, the lessons (BLDC only), the design files (BLDC only), key specs, questions, glossary, references and "What comes next". Scrolling goes straight from the top into the blog.
 
 The flyover is the block `<div class="flyover" id="fly">` right after the top section. Each `<section class="step" data-i="...">` inside it is one screen, numbered 0 (the opening screen) to 10 (the end screen). To change a card, edit its text there. The camera stop for each screen is in the list `keys` in `js/scene.js` (BLDC) or `K` in `js/pages/dcm.js` (DC motor driver), in the same order. A link to `#fly` anywhere on the page opens it, and `bldc.html#fly` opens it straight away.
 
