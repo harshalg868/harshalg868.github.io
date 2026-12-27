@@ -143,8 +143,10 @@ The site counts page views with [GoatCounter](https://www.goatcounter.com), whic
 
 ### Private stats page
 
-`stats.html` (with `css/pages/stats.css` and `js/pages/stats.js`) shows the visitor numbers in the site's own style. No page links to it, search engines are told not to list it, and it does not count its own visits.
+`stats.html` (with `css/pages/stats.css` and `js/pages/stats.js`) shows the visitor numbers in the site's own style. The only link to it is the small **Owner** link in the home page footer; search engines are told not to list it, and it does not count its own visits.
 
 - It opens locked. The owner pastes a GoatCounter API key that can only read statistics; the key is kept in that browser's local storage and sent only to `harshal.goatcounter.com`. **Lock** removes it. Never put a key in any file in this repo.
-- It asks GoatCounter's API for the totals, top pages, referrers, countries and systems, a few requests at a time (the API allows 4 a second).
+- It asks GoatCounter's API for the totals, top pages, referrers, countries and systems, a few requests at a time (the API allows 4 a second). Each list loads on its own, so one failed list leaves the rest. If the totals call fails, it tries again without a start date, then adds up the per-page numbers, and if all fail it shows GoatCounter's own error text and checks the key with `/me`.
+- It reloads the numbers when the page comes back into view, every 2 minutes while open, and on **Refresh**. Errors show a **Try again** button.
+- Brave Shields (and other blockers) can stop it reaching GoatCounter, and stop visits from Brave being counted. Turning Shields off for the site fixes the page.
 - Its content-security policy lets it talk only to `harshal.goatcounter.com` and load only its own scripts. If the GoatCounter account name changes, update `API` in `js/pages/stats.js` and `connect-src` in `stats.html`.

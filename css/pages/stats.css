@@ -44,3 +44,4 @@ body.stats{background:var(--paper);color:var(--ink)}
 .st-refresh{font:500 13px var(--body);border-radius:999px;border:1px solid var(--rule-strong);background:transparent;color:var(--ink);padding:7px 14px;min-height:36px;cursor:pointer}
 .st-help b{font-weight:600}
 @media(max-width:700px){.st-lists{grid-template-columns:minmax(0,1fr)}.st-nums{gap:8px}.st-nums div{padding:12px 12px}.st-main{padding-top:26px}}
+.st-foot span:empty{display:none}
