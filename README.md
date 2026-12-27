@@ -98,7 +98,7 @@ GitHub Pages puts it live in about a minute. The Actions tab on GitHub shows whe
 Every page loads its styles and scripts with a version at the end, such as `./css/site.css?v=20261227a`. Phones keep old copies for a while, and a new version makes them fetch the new files. When you change any file in `css/`, `js/` or `3d/`, put a new version in every page, for example today's date and a letter:
 
 ```
-sed -i 's/v=20261227a/v=20270110a/g' *.html
+sed -i -E 's/v=20[0-9]{6}[a-z]/v=20270110a/g' *.html
 ```
 
 On Windows without `sed`, use your editor's "replace in all files".
