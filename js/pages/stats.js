@@ -12,12 +12,14 @@
   const iso = (d) => d.toISOString().slice(0, 13) + ':00:00Z'; // rounded to the hour, as the API asks
   const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 
-  class ApiError extends Error { constructor(code) { super('api ' + code); this.code = code; } }
+  class ApiError extends Error { constructor(code, path, text) { super('api ' + code); this.code = code; this.path = path; this.text = text || ''; } }
+  // The server's own short error text, so a screenshot of the page shows what went wrong.
+  const errText = async (r) => { try { const t = await r.text(); let m = t; try { const j = JSON.parse(t); m = j.error || (j.errors && JSON.stringify(j.errors)) || t; } catch {} return String(m).replace(/\s+/g, ' ').slice(0, 140); } catch { return ''; } };
   async function get(path, q) {
     const url = new URL(API + path);
     for (const [k, v] of Object.entries(q || {})) url.searchParams.set(k, v);
     const r = await (window.GC_FETCH || fetch)(url.href, { headers: { Authorization: 'Bearer ' + getKey() }, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
-    if (!r.ok) throw new ApiError(r.status);
+    if (!r.ok) throw new ApiError(r.status, path, await errText(r));
     return r.json();
   }
   const pause = (ms) => new Promise((res) => setTimeout(res, ms)); // GoatCounter allows 4 requests a second
@@ -32,6 +34,22 @@
       name.textContent = label(r); n.textContent = fmt(r.count);
       li.append(bar, name, n); ol.append(li);
     }
+  }
+
+  // Totals for the range. If /stats/total fails with 404, try it without a start date, then add up /stats/hits.
+  async function totals(start, notes) {
+    const soft = (e) => e instanceof ApiError && e.code !== 401 && e.code !== 403 && e.code !== 429;
+    const note = (e, what) => notes.push(what + ': ' + e.code + (e.text ? ' "' + e.text + '"' : ''));
+    try { return await get('/stats/total', { start }); } catch (e) { if (!soft(e)) throw e; note(e, 'totals'); }
+    await pause(260);
+    try { return await get('/stats/total'); } catch (e) { if (!soft(e)) throw e; note(e, 'totals, no date'); }
+    await pause(260);
+    try {
+      const h = await get('/stats/hits', { start, limit: 100 }), byDay = new Map(); let total = 0;
+      for (const p of h.hits || []) { total += p.count || 0; for (const d of p.stats || []) byDay.set(d.day, (byDay.get(d.day) || 0) + (d.daily || 0)); }
+      return { total, stats: [...byDay].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([day, daily]) => ({ day, daily })) };
+    } catch (e) { if (!soft(e)) throw e; note(e, 'pages'); }
+    return null;
   }
 
   function chart(stats) {
@@ -54,8 +72,16 @@
     const me = ++busy, start = iso(new Date(Date.now() - (days - 1) * 864e5 - new Date().getHours() * 36e5));
     say('Loading…');
     try {
-      const tot = await get('/stats/total', { start });
+      const notes = [];
+      let tot = await totals(start, notes);
       if (me !== busy) return;
+      if (!tot) { // the totals call failed: tell why, and whether GoatCounter accepted the key at all
+        let keyOk = false; await pause(260);
+        try { await get('/me'); keyOk = true; } catch (e) { if (e instanceof ApiError && (e.code === 401 || e.code === 403)) throw e; }
+        if (me !== busy) return;
+        say((keyOk ? 'GoatCounter accepted your key, but could not give the visitor numbers. ' : 'GoatCounter could not give the visitor numbers. ') + 'Details: ' + notes.join(' · '), true);
+        return;
+      }
       const stats = tot.stats || [], total = tot.total || 0;
       $('n-total').textContent = fmt(total);
       $('n-today').textContent = fmt(stats.length ? stats[stats.length - 1].daily : 0);
@@ -79,7 +105,7 @@
     } catch (e) {
       if (me !== busy) return;
       if (e instanceof ApiError && (e.code === 401 || e.code === 403)) { setKey(''); show(false); gateSay("That key didn't work. Check that it can read statistics, then paste it again."); return; }
-      say(e instanceof ApiError ? (e.code === 429 ? 'GoatCounter asked to slow down. Try again in a moment.' : `GoatCounter answered with an error (${e.code}). Try again later.`)
+      say(e instanceof ApiError ? (e.code === 429 ? 'GoatCounter asked to slow down. Try again in a moment.' : `GoatCounter answered with an error (${e.code}${e.path ? ' on ' + e.path : ''})${e.text ? ': ' + e.text : ''}. Tap Try again.`)
         : "Can't reach GoatCounter. In Brave, Shields can block it: tap the lion icon in the address bar, turn Shields off for this site, then tap Try again. Otherwise check your internet connection.", true);
     }
   }
