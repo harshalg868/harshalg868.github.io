@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/site.css?v=20261227l">
 <link rel="stylesheet" href="./css/flyover.css?v=20261227e">
-<link rel="stylesheet" href="./css/pages/bldc.css?v=20261227e">
+<link rel="stylesheet" href="./css/pages/bldc.css?v=20261227f">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -133,7 +133,7 @@
 <p class="lv c">Part 3 · The controller</p><a href="#six-step">6. Six-step switching</a><a href="#pwm">7. Speed with PWM</a><a href="#bemf">8. Back-EMF zero crossing</a><a href="#start">9. Starting from standstill</a><a href="#techniques">10. Six-step, sinusoidal, FOC</a>
 <p class="lv t">Part 4 · The hardware</p><a href="#gate">11. Gate drive and bootstrap</a><a href="#dead">12. Dead time</a><a href="#current">13. Current sensing</a>
 <p class="lv s">Part 5 · Our solution</p><a href="#solution">14. Flux 3D V1</a><a href="#minute">15. The one-minute version</a>
-<p class="lv">More</p><a href="#build">Perfboard to PCB</a><a href="#lessons">What earlier versions taught me</a><a href="#files">Design files</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
+<p class="lv">More</p><a href="#build">Perfboard to PCB</a><a href="#lessons">What earlier versions taught me</a><a href="#files">Design files</a><a href="#configurator">Configurator app</a><a href="#specs">Specs</a><a href="#qa">Questions</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
 </div></aside>
 <div class="post">
 
@@ -509,6 +509,26 @@
 <figure class="rv"><img src="./img/layer-bcu.jpg" alt="Back copper layer with signal routing" width="690" height="765" loading="lazy"><figcaption>Back copper: gate and sensing signals</figcaption></figure>
 <figure class="rv"><img src="./img/render-top.jpg" alt="KiCad 3D render of the board's top side: buck stages, two bulk capacitors and six MOSFETs" width="680" height="740" loading="lazy"><figcaption>Top: power input, buck section and the three-phase inverter</figcaption></figure>
 <figure class="rv"><img src="./img/render-bottom.jpg" alt="KiCad 3D render of the board's bottom side: ESP32 module, three IR2110 drivers and sensing ICs" width="613" height="679" loading="lazy"><figcaption>Bottom: ESP32, IR2110 drivers, current and back-EMF sensing</figcaption></figure>
+</div>
+</div></section>
+
+<section class="blk" id="configurator"><div class="wrap">
+<h2 class="rv">Configurator app</h2>
+<p class="lede rv">The firmware is written so that the ESP32 runs its own Wi-Fi access point and serves this page to a phone or laptop. This is the design of the software. The demo below runs on a simulated controller in your browser.</p>
+<div class="cfg">
+<a class="cfg-shot rv" href="./configurator.html"><img src="./img/configurator-800.jpg" srcset="./img/configurator-800.jpg 800w, ./img/configurator.jpg 1200w" sizes="(max-width: 899px) calc(100vw - 40px), 640px" alt="Configurator Home tab with live speed, drive duty, bus voltage, phase current and zero-crossing counts" width="1200" height="680" loading="lazy"></a>
+<div class="cfg-txt rv">
+<ul>
+<li><b>Home:</b> live speed, duty, bus voltage, phase currents, zero-crossing counts and faults, with charts.</li>
+<li><b>Settings:</b> every firmware parameter with its range and default, written to the controller and saved to flash.</li>
+<li><b>Testing:</b> phase bridge, open-loop, closed-loop, FOC and gate scope tests, plus a board self-test.</li>
+<li><b>CLI:</b> the same commands as the serial port.</li>
+<li><b>Features:</b> what each DIP switch mode does, and the fault codes.</li>
+</ul>
+<p>An E-STOP button sits in the top bar on every tab.</p>
+<a class="btn solid" href="./configurator.html">Open the configurator demo</a>
+<p class="cfg-note">Every number, test result and log in the demo is made up in your browser. Nothing connects to a real board.</p>
+</div>
 </div>
 </div></section>
 

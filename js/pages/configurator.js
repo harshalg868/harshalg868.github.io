@@ -241,7 +241,7 @@ setInterval(renderDip,1000);renderDip();
 
 /* ---------------- tabs & start ---------------- */
 function showTab(n){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===n));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+n));
-  $("toolbar").style.display=n==="settings"?"flex":"none";if(n==="cli")$("cli").focus();setTimeout(drawAll,0)}
+  $("toolbar").style.display=n==="settings"?"flex":"none";var mn=document.querySelector("main");if(mn)mn.scrollTop=0;var nv=document.querySelector("nav");if(nv&&window.scrollY>0){var top=nv.getBoundingClientRect().top+window.scrollY;if(window.scrollY>top)window.scrollTo(0,top)}if(n==="cli")$("cli").focus();setTimeout(drawAll,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $("btn-conn").onclick=()=>{if(S.ws&&S.state!=="error"&&S.state!=="disconnected"){S.ws.close()}else connect()};
 setLink("disconnected");

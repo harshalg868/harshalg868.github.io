@@ -163,3 +163,14 @@ svg text{font-family:var(--body)}
 .jrow img,.jrow video{display:block;width:100%;height:auto;aspect-ratio:var(--a);object-fit:cover;border-radius:16px;border:1px solid var(--rule);background:#111}
 .jrow figcaption{margin-top:10px;font-size:14px;color:var(--mut)}
 @media(max-width:700px){.jrow{flex-direction:column;gap:22px}.jrow figure{width:100%}.jrow video[height="854"]{width:min(100%,calc(80vh * .562));margin:0 auto}}
+/* Configurator app: still picture links to configurator.html, which loads only when opened */
+.cfg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:899px){.cfg{grid-template-columns:minmax(0,1fr);gap:24px}}
+.cfg-shot{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--rule);background:#111}
+.cfg-shot img{display:block;width:100%;height:auto;transition:transform .3s}
+.cfg-shot:hover img{transform:scale(1.015)}
+.cfg-txt ul{margin:0 0 14px;padding-left:18px;color:var(--ink2);font-size:15.5px}
+.cfg-txt li{margin:0 0 8px}
+.cfg-txt li b{color:var(--ink)}
+.cfg-txt p{color:var(--ink2);font-size:15.5px;margin:0 0 10px}
+.cfg-txt .cfg-note{margin-top:14px;font-size:13.5px;color:var(--mut)}

@@ -24,6 +24,8 @@ The site should be **lightweight, full of detail, and never lag.**
 | `holonomic.html` | Three-wheel holonomic robot |
 | `rcboat.html` | RC airboat |
 | `rtf.html` | Robo-Tech Forum club page and Robocon |
+| `configurator.html` | Demo of the Flux 3D V1 configurator app, on a simulated controller. Linked from the "Configurator app" section of `bldc.html` |
+| `stats.html` | Private visitor stats page for the owner (see below) |
 | `css/site.css` | Look shared by every page: colours, fonts, top bar, footer, buttons |
 | `css/blog.css` | Parts shared by the project pages: chapters, figures, photo grids |
 | `css/flyover.css` | The full-screen flyover on `bldc.html` and `dcm.html`: its screens, text cards, close button and dots |
@@ -152,3 +154,14 @@ The site counts page views with [GoatCounter](https://www.goatcounter.com), whic
 - It reloads the numbers when the page comes back into view, every 2 minutes while open, and on **Refresh**. Errors show a **Try again** button.
 - Brave Shields (and other blockers) can stop it reaching GoatCounter, and stop visits from Brave being counted. Turning Shields off for the site fixes the page.
 - Its content-security policy lets it talk only to `harshal.goatcounter.com` and load only its own scripts. If the GoatCounter account name changes, update `API` in `js/pages/stats.js` and `connect-src` in `stats.html`.
+
+## Configurator demo
+
+`configurator.html` is the configurator app that the Flux 3D V1 firmware serves from the ESP32 over its own Wi-Fi, running here on a simulated controller so it works in any browser. The BLDC page shows only a still picture (`img/configurator.jpg`, with an `-800` copy) and a button, so none of the app loads until someone opens it.
+
+- `js/pages/configurator-sim.js` is the simulator. It replaces `WebSocket` with a fake controller, answers every command with made-up numbers, and connects on load. The **100 CONFIG** and **000 RUN** buttons in the yellow strip stand in for the board's DIP switch.
+- `js/pages/configurator.js` is the app itself, the same code the board serves. It must load after the simulator.
+- `css/pages/configurator.css` is its look, including the phone layout (tabs across the top, toolbar at the bottom).
+- To use this copy with a real board, remove the simulator script from `configurator.html`, type the board's address in the box and press **Connect**. The copy on the board connects to the address it was loaded from by itself; that line is left out here (see the comment in `configurator.js`), because the simulator connects instead.
+- Every number, test result and log on the demo is simulated. Keep the yellow strip and the "(simulated)" labels, and never put the board's Wi-Fi name or password in any file here.
+
