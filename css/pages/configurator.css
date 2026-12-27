@@ -113,6 +113,17 @@ footer{background:#101113;border-top:1px solid var(--line);font-size:12px;color:
   #runcard input[type=range]{width:100%!important}
   #term{height:55vh}
   .ptable .help{max-width:none}
+  /* settings tables: each parameter becomes a stacked row so nothing scrolls sideways */
+  .ptable,.ptable tbody{display:block}
+  .ptable thead{display:none}
+  .ptable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 4px;border-bottom:1px solid #2c2f33}
+  .ptable tr.dirty{background:#2f2a17}.ptable tr.bad{background:#3a1717}.ptable tr.mismatch{background:#3a1a2a}
+  .ptable td{border:0;padding:0;background:none!important}
+  .ptable td:nth-child(1){grid-column:1/-1}
+  .ptable td:nth-child(2)::before{content:"Controller: ";color:var(--dim);font-family:inherit}
+  .ptable td:nth-child(3){justify-self:end}
+  .ptable td:nth-child(4),.ptable td:nth-child(5){grid-column:1/-1}
+  .ptable td:nth-child(4)::before{content:"Range \00b7 default: "}
   input[type=number]{width:90px}
   .pv .pv-dip{margin-left:0}
 }
