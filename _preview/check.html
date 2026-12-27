@@ -1,16 +1,16 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>width check</title>
 <style>body{margin:8px;font:13px sans-serif}iframe{border:1px solid #999;vertical-align:top;margin:4px}#out{white-space:pre;font:12px monospace}</style></head><body>
-<div id="out">checking…</div>
-<iframe id="a" src="../configurator.html" width="360" height="740"></iframe>
-<iframe id="b" src="../configurator.html" width="412" height="800"></iframe>
-<iframe id="c" src="../bldc.html#configurator" width="360" height="740"></iframe>
-<iframe id="d" src="../bldc.html#configurator" width="412" height="800"></iframe>
+<div id="out">checking…</div><div id="fr"></div>
 <script>
-function run(){var o=[];['a','b','c','d'].forEach(function(id){var f=document.getElementById(id),d=f.contentDocument;if(!d){o.push(id+' no doc');return}
-var e=d.documentElement;var line=id+' '+f.width+' sw='+e.scrollWidth+' cw='+e.clientWidth;
-if(id<'c'){var tabs=['home','settings','testing','cli','features'];tabs.forEach(function(t){var b=d.querySelector('nav button[data-tab='+t+']');if(b){b.click();var w=e.scrollWidth;if(w>e.clientWidth)line+=' OVER:'+t+'='+w}});d.querySelector('nav button[data-tab=home]').click()}
-else{var s=d.getElementById('configurator');if(s){var r=s.getBoundingClientRect();line+=' sec w='+Math.round(r.width)}var im=d.querySelector('.cfg-shot img');if(im)line+=' img='+im.currentSrc.split('/').pop()+' '+im.naturalWidth}
-var bad=[].slice.call(d.querySelectorAll('img')).filter(function(i){return i.complete&&i.naturalWidth===0&&i.loading!=='lazy'}).length;line+=' brokenImgs='+bad;o.push(line)});
-document.getElementById('out').textContent=o.join('\n')}
-setTimeout(run,6000);
+var L=[['a','../configurator.html',360,740],['b','../configurator.html',412,800],['e','../configurator.html',980,700],['c','../bldc.html#configurator',360,740],['d','../bldc.html#configurator',412,800],['f','../bldc.html#configurator',980,700]];
+var keep=location.hash.slice(1);
+setTimeout(function(){L.forEach(function(x){var f=document.createElement('iframe');f.id=x[0];f.src=x[1];f.width=x[2];f.height=x[3];document.getElementById('fr').appendChild(f)})},1500);
+function run(){var o=[];L.forEach(function(x){var id=x[0],f=document.getElementById(id),d=f.contentDocument;if(!d){o.push(id+' no doc');return}
+var e=d.documentElement;var line=id+' '+x[2]+' sw='+e.scrollWidth+' cw='+e.clientWidth;
+if(x[1].indexOf('configurator.html')>0&&x[1].indexOf('bldc')<0){['home','settings','testing','cli','features'].forEach(function(t){var b=d.querySelector('nav button[data-tab='+t+']');if(b){b.click();var w=e.scrollWidth;if(w>e.clientWidth)line+=' OVER:'+t+'='+w}});var k=keep||'home';d.querySelector('nav button[data-tab='+k+']').click()}
+else{var im=d.querySelector('.cfg-shot img');if(im)line+=' img='+im.currentSrc.split('/').pop()+' '+im.naturalWidth}
+var bad=[].slice.call(d.querySelectorAll('img')).filter(function(i){return i.complete&&i.naturalWidth===0&&i.loading!=='lazy'}).length;line+=' broken='+bad;o.push(line)});
+document.getElementById('out').textContent=o.join(' | ');
+if(!keep)document.getElementById('fr').innerHTML=''}
+setTimeout(run,9000);
 </script></body></html>
