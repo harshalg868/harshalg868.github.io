@@ -1,0 +1,43 @@
+/* Private visitor dashboard (stats.html): the site's paper look, a few numbers, one chart, short lists. */
+body.stats{background:var(--paper);color:var(--ink)}
+.st-top{padding:18px 0;border-bottom:1px solid var(--rule)}
+.st-top .wrap{display:flex;align-items:center;gap:12px}
+.st-top .mark{font:400 25px/1 var(--serif);text-decoration:none;margin-right:auto}
+.st-lock,.st-range button,.st-gate button{font:500 14px var(--body);border-radius:999px;border:1px solid var(--rule-strong);background:transparent;color:var(--ink);padding:9px 16px;min-height:40px;cursor:pointer}
+.st-lock:hover,.st-range button:hover{border-color:var(--ink)}
+.st-main{padding-top:36px;padding-bottom:64px;max-width:980px}
+.st-kick{font:400 13px var(--mono);color:var(--mut);margin:0 0 6px;letter-spacing:.02em}
+.st-main h1{font:400 clamp(42px,7vw,72px)/1 var(--serif);letter-spacing:-.015em;margin:0 0 26px}
+.st-gate{max-width:440px}
+.st-gate form{display:grid;grid-template-columns:1fr auto;gap:10px}
+.st-gate label{grid-column:1/-1;font-weight:500;font-size:15px}
+.st-gate input{font:400 15px var(--mono);padding:10px 14px;border-radius:12px;border:1px solid var(--rule-strong);background:var(--card);color:var(--ink);min-height:44px}
+.st-gate button{background:var(--ink);color:var(--paper);border-color:var(--ink);min-height:44px}
+.st-help{color:var(--ink2);font-size:14.5px;margin:12px 0 0}
+.st-range{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.st-range button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.st-msg{margin:0 0 14px;color:var(--ink2);font-size:15px}
+.st-msg:empty{display:none}
+.st-msg.bad{color:#a3361a}
+.st-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.st-nums div{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.st-nums strong{display:block;font:400 clamp(34px,6vw,52px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.st-nums span{display:block;margin-top:6px;font:400 12.5px var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.st-chart{margin:0 0 22px;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px 18px 12px}
+.st-chart figcaption{font:400 12.5px var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px}
+.st-chart svg{display:block;width:100%;height:160px;overflow:visible}
+.st-chart rect{fill:var(--acc)}
+.st-chart rect.z{fill:var(--paper2)}
+.st-chart line{stroke:var(--rule);stroke-width:1}
+.st-axis{display:flex;justify-content:space-between;margin-top:8px;font:400 12px var(--mono);color:var(--mut)}
+.st-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st-lists section{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.st-lists h2{font:500 15px var(--body);margin:0 0 8px}
+.st-lists ol{list-style:none;margin:0;padding:0}
+.st-lists li{position:relative;display:flex;gap:10px;justify-content:space-between;padding:7px 8px;font-size:14.5px;line-height:1.35}
+.st-lists li i{position:absolute;inset:2px auto 2px 0;border-radius:8px;background:color-mix(in oklab,var(--acc) 14%,transparent);pointer-events:none}
+.st-lists li span{position:relative;overflow-wrap:anywhere}
+.st-lists li b{position:relative;font-weight:500;font-variant-numeric:tabular-nums}
+.st-lists li.none{color:var(--mut)}
+.st-foot{margin:18px 0 0;font:400 12.5px var(--mono);color:var(--mut)}
+@media(max-width:700px){.st-lists{grid-template-columns:minmax(0,1fr)}.st-nums{gap:8px}.st-nums div{padding:12px 12px}.st-main{padding-top:26px}}
