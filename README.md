@@ -132,3 +132,11 @@ Every photo below the first screen gets `loading="lazy"`, and every video starts
 ## Contact details
 
 The contact rows use an email address, a WhatsApp username link, LinkedIn and GitHub. No phone number goes on the site, in the code or in the resume copy.
+
+## Visitor counter
+
+The site counts page views with [GoatCounter](https://www.goatcounter.com), which shows counts, pages, referrers, browsers, screen sizes and countries, with no cookies and no names. The dashboard is at https://harshal.goatcounter.com (sign in there to see it).
+
+- The code lives in one place: the "Visitor counter" block at the end of `js/common.js`. It loads `https://gc.zgo.at/count.js` async and only when the page is on harshalg868.github.io, so a local copy or a preview is never counted.
+- To point it at another GoatCounter account, change `COUNTER` in that block.
+- To remove the counter, delete that block and raise the version number on `js/common.js`.

@@ -35,3 +35,16 @@ if (!REDUCE) document.querySelectorAll('video[data-auto]').forEach((v) => new In
     new IntersectionObserver((es) => { const on = es[0].isIntersecting; b.classList.toggle('show', on); if (!on) set(false); }).observe(blog);
   }
 }
+
+// Visitor counter (GoatCounter): counts page views for the dashboard at https://harshal.goatcounter.com.
+// It runs only on the live site, so local copies and previews are not counted. It loads async, so it never
+// slows the page, and if an ad blocker stops it nothing else breaks. To change the account, edit COUNTER.
+// To remove the counter, delete this block.
+{
+  const COUNTER = 'https://harshal.goatcounter.com/count', LIVE_HOST = 'harshalg868.github.io';
+  if (location.hostname === LIVE_HOST) {
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = COUNTER;
+    document.head.appendChild(s);
+  }
+}
