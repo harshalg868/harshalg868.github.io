@@ -10,7 +10,7 @@
     if (mode === 'net') throw new TypeError('Failed to fetch');
     if (mode === '401') return { ok: false, status: 401, json: async () => ({}) };
     const u = new URL(url), p = u.pathname.replace('/api/v0', ''), start = new Date(u.searchParams.get('start'));
-    const n = Math.round((Date.now() - start) / 864e5) || 7, empty = mode === 'empty';
+    const n = Math.ceil((Date.now() - start) / 864e5) || 7, empty = mode === 'empty';
     const stats = Array.from({ length: n }, (_, i) => ({ day: day(i, n), daily: empty ? 0 : vals[(i * 7) % vals.length] }));
     const body = {
       '/stats/total': { total: stats.reduce((a, s) => a + s.daily, 0), stats },

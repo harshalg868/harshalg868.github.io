@@ -35,7 +35,7 @@
   }
 
   function chart(stats) {
-    const svg = $('chart'), W = 600, H = 160, n = Math.max(stats.length, 1), gap = n > 40 ? 1 : 3, bw = W / n;
+    const svg = $('chart'), W = 600, H = 160, n = Math.max(stats.length, 1), bw = W / n, gap = n > 40 ? 1 : bw * 0.3;
     const max = Math.max(...stats.map((s) => s.daily || 0), 1), NS = 'http://www.w3.org/2000/svg';
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.textContent = '';
     const base = document.createElementNS(NS, 'line'); base.setAttribute('x1', 0); base.setAttribute('x2', W); base.setAttribute('y1', H); base.setAttribute('y2', H); svg.append(base);
