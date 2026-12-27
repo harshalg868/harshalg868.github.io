@@ -135,7 +135,7 @@ The contact rows use an email address, a WhatsApp username link, LinkedIn and Gi
 
 ## Visitor counter
 
-The site counts page views with [GoatCounter](https://www.goatcounter.com), which shows counts, pages, referrers, browsers, screen sizes and countries, with no cookies and no names. The dashboard is at https://harshal.goatcounter.com (sign in there to see it).
+The site counts page views with [GoatCounter](https://www.goatcounter.com), which shows counts, pages, referrers, browsers, screen sizes and countries, with no cookies and no names. The dashboard is private: it opens only with Harshal's own GoatCounter sign-in, and no page shows a count or links to it. Keep GoatCounter's public-access setting off so it stays that way.
 
 - The code lives in one place: the "Visitor counter" block at the end of `js/common.js`. It loads `https://gc.zgo.at/count.js` async and only when the page is on harshalg868.github.io, so a local copy or a preview is never counted.
 - To point it at another GoatCounter account, change `COUNTER` in that block.
