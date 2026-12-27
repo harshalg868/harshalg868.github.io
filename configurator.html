@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESC configurator demo, Flux 3D V1, Harshal Gawande</title>
+<meta name="description" content="A working demo of the browser configurator for the Flux 3D V1 BLDC controller: live status, settings, hardware tests and a CLI, driven by a simulated controller.">
+<meta property="og:title" content="ESC configurator demo, Flux 3D V1">
+<meta property="og:description" content="The browser configurator for the Flux 3D V1 BLDC controller, with a simulated controller.">
+<meta property="og:image" content="https://harshalg868.github.io/img/configurator.jpg">
+<link rel="stylesheet" href="./css/pages/configurator.css?v=20261227a">
+</head>
+<!-- ESC configurator demo. Styles: css/pages/configurator.css. Scripts: js/pages/configurator-sim.js (simulator, loads first) and js/pages/configurator.js (the app). Linked from bldc.html#configurator. -->
+<body>
+<div class="back-bar"><a href="./bldc.html#configurator">← Back to Flux 3D V1</a><span class="dim">Harshal Gawande</span></div>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#2b2e32" stroke="#ffbb00" stroke-width="2"/><path d="M18 4 9 18h6l-2 10 10-15h-6z" fill="#ffbb00"/></svg>
+    <div>BLDC ESC<small id="fwver">Configurator · not connected</small></div>
+  </div>
+  <div class="hstat">
+    <span class="chip"><span class="dot" id="d-link"></span><span id="t-link">Disconnected</span></span>
+    <span class="chip"><span class="dot" id="d-mode"></span><span id="t-mode">Mode —</span></span>
+    <span class="chip"><span class="dot" id="d-motor"></span><span id="t-motor">Motor —</span></span>
+    <span class="chip"><span class="dot" id="d-cfg"></span><span id="t-cfg">Config —</span></span>
+    <span class="chip"><span class="dot" id="d-fault"></span><span id="t-fault">Fault —</span></span>
+  </div>
+  <div class="conn">
+    <input id="url" class="mono" value="ws://192.168.4.1/ws" title="WebSocket address of the controller">
+    <button id="btn-conn" class="pri">Connect</button>
+    <button id="estop" title="Forces all six gate inputs LOW in firmware and latches an ESTOP fault">E-STOP</button>
+  </div>
+</header>
+<div class="pv" id="pv" role="note"><span><b>Demo with a simulated controller.</b> Every number, test result and log on this page is made up in your browser. Nothing connects to a real board.</span><span class="pv-dip">DIP switch: <button id="pv-cfg">100 CONFIG</button><button id="pv-run">000 RUN</button></span></div>
+<div id="logbar" class="collapsed" title="Click to expand / collapse the controller event log"></div>
+<div class="shell">
+<nav>
+  <button data-tab="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></button>
+  <button data-tab="testing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 20h16L14 9V3"/><path d="M7 15h10"/></svg><span>Testing</span></button>
+  <button data-tab="cli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></svg><span>CLI</span></button>
+  <button data-tab="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Features</span></button>
+</nav>
+<main>
+<!-- ======================= HOME ======================= -->
+<section class="tab active" id="tab-home">
+  <h1>Home</h1>
+  <p class="lead">Live status of the controller. Values come from the firmware about 5 times a second and keep updating while the motor spins. Anything the board does not measure is shown as <span class="na">not available</span>.</p>
+  <div id="home-banner"></div>
+  <div class="grid">
+    <div class="card"><h2>Speed</h2><div class="big" id="h-rpm">—<span class="unit">RPM</span></div>
+      <div class="kv small"><span>Electrical</span><b id="h-erpm">—</b><span>Step period</span><b id="h-zcus">—</b><span>KV estimate</span><b id="h-kvrpm">—</b></div></div>
+    <div class="card"><h2>Drive</h2><div class="big" id="h-duty">—<span class="unit">%</span></div>
+      <div class="kv small"><span>Target</span><b id="h-tgt">—</b><span>Motor state</span><b id="h-ms">—</b><span>Step</span><b id="h-step">—</b></div></div>
+    <div class="card"><h2>Bus voltage</h2><div class="big" id="h-vbus">—<span class="unit">V</span></div>
+      <div class="kv small"><span>Limits</span><b id="h-vlim">—</b><span>Temperature</span><b class="na">not measured on v1</b></div></div>
+    <div class="card"><h2>Phase current</h2><div class="big" id="h-ipk">—<span class="unit">A peak</span></div>
+      <div class="kv small"><span>A / B / C</span><b id="h-iabc">—</b><span>Trip level</span><b id="h-ilim">—</b><span>Zero offsets</span><b id="h-izero">—</b></div></div>
+    <div class="card"><h2>Zero crossings</h2>
+      <div class="kv"><span>Accepted</span><b id="h-zc">—</b><span>False (glitch)</span><b id="h-zcg">—</b><span>Rejected early</span><b id="h-zce">—</b><span>Late (clamped)</span><b id="h-zcl">—</b><span>Restarts</span><b id="h-rst">—</b><span>Comparators A/B/C</span><b id="h-bemf">—</b></div></div>
+    <div class="card"><h2>Encoder / FOC</h2>
+      <div class="kv"><span>AS5600</span><b id="h-enc">—</b><span>Angle</span><b id="h-deg">—</b><span>Electrical angle</span><b id="h-th">—</b><span>Uq</span><b id="h-uq">—</b><span>Direction / offset</span><b id="h-dir">—</b></div></div>
+    <div class="card"><h2>Controller</h2>
+      <div class="kv"><span>Mode / DIP</span><b id="h-mode">—</b><span>Uptime</span><b id="h-up">—</b><span>Loop max</span><b id="h-loop">—</b><span>Link round trip</span><b id="h-rtt">—</b><span>LEDs</span><b><span class="led red" id="l0"></span> <span class="led grn" id="l1"></span> <span class="led grn" id="l2"></span></b></div></div>
+    <div class="card"><h2>Faults &amp; warnings</h2><div id="h-faults" class="small">—</div></div>
+    <div class="card wide" id="runcard"><h2>Run control <span class="dim small">(RUN mode, DIP 000)</span></h2>
+      <div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="pri" id="run-start">Start motor</button><button id="run-stop">Stop</button>
+        <label class="dim">Throttle (duty)</label><input type="range" id="thr" min="0" max="90" step="1" value="12" style="width:240px"><b class="mono" id="thr-v">12 %</b>
+        <span class="dim small" id="run-note"></span>
+      </div></div>
+    <div class="card wide"><h2>Speed (RPM)</h2><canvas id="c-rpm"></canvas></div>
+    <div class="card"><h2>Bus voltage (V)</h2><canvas id="c-vbus"></canvas></div>
+    <div class="card"><h2>Peak current (A)</h2><canvas id="c-ipk"></canvas></div>
+    <div class="card"><h2>Duty (%)</h2><canvas id="c-duty"></canvas></div>
+  </div>
+</section>
+
+<!-- ======================= SETTINGS ======================= -->
+<section class="tab" id="tab-settings">
+  <h1>Settings</h1>
+  <p class="lead">Every parameter the firmware supports, read from the controller itself. Edit values, then <b>Write parameters</b> to send them to the running controller (it checks each one and returns the value it accepted). <b>Save to flash</b> makes them permanent and reads them back. Writing and saving only work in CONFIG mode (DIP 100) with the motor stopped.</p>
+  <div id="set-banner"></div>
+  <div id="ptables"><div class="na">Connect to load the parameter list.</div></div>
+</section>
+
+<!-- ======================= TESTING ======================= -->
+<section class="tab" id="tab-testing">
+  <h1>Testing</h1>
+  <p class="lead">Hardware tests run by the firmware, one at a time, only in CONFIG mode (gate test also in SELFTEST). Each run stops itself after its duration, if you press Stop or E-STOP, if a fault trips, or if the controller stops hearing from this page for the link timeout. Use a current-limited bench supply.</p>
+  <div id="test-banner"></div>
+  <div class="card wide" style="margin-bottom:14px"><div class="row" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <b>Current test:</b> <span id="t-kind" class="mono">none</span> <span id="t-state" class="badge b-idle">idle</span>
+    <div class="bar" style="flex:1;min-width:160px"><i id="t-prog"></i></div><span class="mono small" id="t-time">0 / 0 s</span>
+    <button id="t-stop" class="danger">Stop test</button><button id="t-reset">Reset</button>
+  </div></div>
+  <div class="grid">
+    <div class="card tcard wide"><h2>Phase bridge test <span class="badge b-danger">motor disconnected</span></h2>
+      <p class="small dim">Drives ONE half-bridge at a few hertz. HIGH half: that phase runs complementary PWM at the test duty (keeps its 1&nbsp;µF bootstrap capacitor charged). LOW half: its low-side MOSFET is on. The other two phases stay off. Watch an LED with a <b>2.2&nbsp;kΩ 0.5&nbsp;W</b> resistor from the phase pad to <b>B−</b> (lights in the HIGH half) and another from <b>B+</b> to the pad (lights in the LOW half), or use a scope. Never connect a bare LED to a phase. Green D10 on the board mirrors the HIGH half.</p>
+      <div class="row"><label>Phase</label><span class="seg" id="ph-seg"><button data-p="a" class="on">A (P1)</button><button data-p="b">B (P2)</button><button data-p="c">C (P3)</button></span>
+        <label>Frequency</label><input type="range" id="ph-hz" min="0.2" max="5" step="0.1" value="1"><b class="mono" id="ph-hz-v">1.0 Hz</b>
+        <label>Duty</label><input type="number" id="ph-duty" min="5" max="90" value="50"> %
+        <label>Duration</label><input type="number" id="ph-ms" min="1000" max="15000" step="500" value="10000"> ms</div>
+      <div class="row"><label><input type="checkbox" id="ph-ok"> Motor is disconnected, observation LED has a series resistor, supply is current-limited</label></div>
+      <div class="row"><button class="pri" id="ph-start">Start phase test</button><span class="small dim" id="ph-live"></span></div></div>
+
+    <div class="card tcard"><h2>Open-loop test</h2>
+      <p class="small dim">Align, V/f ramp, then steps at the ramp end period without back-EMF. Proves gate drive and phase order.</p>
+      <div class="row"><label>Run duty</label><input type="number" id="ol-duty" min="2" max="90" value="12"> %</div>
+      <div class="row"><label>Duration</label><input type="number" id="ol-ms" min="1000" max="30000" step="500" value="5000"> ms</div>
+      <div class="row"><button class="pri" id="ol-start">Start open-loop</button></div></div>
+
+    <div class="card tcard"><h2>Closed-loop test</h2>
+      <p class="small dim">Sensorless start: align, ramp, then commutation from back-EMF zero crossings. Needs the comparator polarity and pole pairs set.</p>
+      <div class="row"><label>Run duty</label><input type="number" id="cl-duty" min="2" max="90" value="12"> %</div>
+      <div class="row"><label>Duration</label><input type="number" id="cl-ms" min="1000" max="30000" step="500" value="10000"> ms</div>
+      <div class="row"><button class="pri" id="cl-start">Start closed-loop</button></div>
+      <div class="kv small"><span>State</span><b id="cl-state">—</b><span>RPM</span><b id="cl-rpm">—</b><span>ZC / false / early</span><b id="cl-zc">—</b><span>Restarts</span><b id="cl-rst">—</b></div></div>
+
+    <div class="card tcard"><h2>FOC test <span class="badge b-unv">voltage mode</span></h2>
+      <p class="small dim">AS5600 check, align, direction sweep, then FOC with Uq only. There is no current loop: current ≈ Uq × Vbus / R.</p>
+      <div class="row"><label>Duration</label><input type="number" id="foc-ms" min="1000" max="30000" step="500" value="10000"> ms</div>
+      <div class="row"><button class="pri" id="foc-start">Start FOC</button></div>
+      <div class="row"><label>Uq</label><input type="range" id="foc-uq" min="-0.3" max="0.3" step="0.01" value="0.03" style="width:160px"><b class="mono" id="foc-uq-v">0.03</b></div>
+      <div class="kv small"><span>Sensor</span><b id="foc-enc">—</b><span>Angle / electrical</span><b id="foc-ang">—</b><span>Calibration</span><b id="foc-cal">—</b></div></div>
+
+    <div class="card tcard"><h2>Gate scope test</h2>
+      <p class="small dim">Steps through the six six-step states with a gap between them so you can check HIN/LIN and gate waveforms on a scope.</p>
+      <div class="row"><label>Duty</label><input type="number" id="gt-duty" min="5" max="50" value="10"> %<label>Total</label><input type="number" id="gt-ms" min="600" max="5000" step="100" value="3000"> ms</div>
+      <div class="row"><button class="pri" id="gt-start">Start gate test</button></div></div>
+
+    <div class="card tcard"><h2>Board diagnostics</h2>
+      <div class="row"><button id="dg-self">Run self-test</button><button id="dg-cal">Re-zero current sense</button><button id="dg-walk">LED walk</button></div>
+      <div class="row"><label>LEDs</label><button class="ledb" data-l="red">Red D11</button><button class="ledb" data-l="bemf">Green D10</button><button class="ledb" data-l="enc">Green D9</button></div>
+      <div class="row"><label>Fault injection</label><button id="dg-inj">Inject test fault</button><button id="dg-clr">Clear faults</button></div>
+      <div class="kv small"><span>BEMF inputs A/B/C</span><b id="dg-bemf">—</b><span>Link round trip</span><b id="dg-rtt">—</b></div></div>
+  </div>
+  <div class="card wide" style="margin-top:14px"><h2>Self-test results <span class="dim small">(simulated)</span></h2><table class="simple"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody id="st-body"><tr><td colspan="3" class="na">Run the self-test.</td></tr></tbody></table></div>
+  <div class="card wide" style="margin-top:14px"><h2>Test history <span class="dim small">(simulated)</span></h2><table class="simple"><thead><tr><th>When</th><th>Test</th><th>Result</th><th>Ran</th><th>Detail</th></tr></thead><tbody id="th-body"><tr><td colspan="5" class="na">No tests yet.</td></tr></tbody></table></div>
+</section>
+
+<!-- ======================= CLI ======================= -->
+<section class="tab" id="tab-cli">
+  <h1>CLI</h1>
+  <p class="lead">Type commands exactly as on the serial port. <span class="mono">help</span> lists them. Page commands: <span class="mono">log</span> / <span class="mono">generate log</span> (save a JSON debug log to Downloads), <span class="mono">configuration</span> (show and download the current configuration), <span class="mono">config export</span>, <span class="mono">config import</span> (load a saved file, then <span class="mono">save</span>), <span class="mono">clear</span>. ↑/↓ = history, Tab = complete.</p>
+  <div id="term"></div>
+  <div class="cliin"><input id="cli" placeholder="help" autocomplete="off" spellcheck="false"><button class="pri" id="cli-send">Send</button></div>
+  <input type="file" id="importfile" accept=".json,application/json" style="display:none">
+</section>
+
+<!-- ======================= FEATURES ======================= -->
+<section class="tab" id="tab-features">
+  <h1>Features</h1>
+  <p class="lead">How the board is set up: DIP switch modes, fault codes, LED patterns, and notes on each tab.</p>
+  <div class="card wide" style="margin-bottom:14px"><h2>DIP switch SW3 (ON = closed to GND)</h2>
+    <table class="simple"><thead><tr><th>DIP1 DIP2 DIP3</th><th>Value</th><th>Mode</th><th>Motor</th><th>What it does</th></tr></thead><tbody id="dip-body"></tbody></table>
+    <p class="small dim">Workflow: set <b>100</b>, configure and press Save, then set <b>000</b>: the controller runs on the saved settings. Changing the DIP switch always turns every output off first; motor modes then wait the arming delay with the red LED blinking fast.</p></div>
+  <div class="card wide" style="margin-bottom:14px"><h2>Fault codes (red LED D11 flashes N times, then pauses; E-STOP = solid)</h2>
+    <table class="simple"><thead><tr><th>Code</th><th>Name</th><th>Severity</th><th>Meaning</th><th>Response</th><th>Recovery</th></tr></thead><tbody id="ft-body"><tr><td colspan="6" class="na">Loaded from the controller when connected.</td></tr></tbody></table></div>
+  <div class="card wide" style="margin-bottom:14px"><h2>LED patterns</h2>
+    <table class="simple"><thead><tr><th>LED</th><th>Pattern</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td>Red D11 (GPIO14)</td><td>N flashes, pause</td><td>Active fault, N = code</td></tr>
+      <tr><td>Red D11</td><td>Solid</td><td>E-STOP latched</td></tr>
+      <tr><td>Red D11</td><td>Fast blink</td><td>Arming a motor mode (outputs still off)</td></tr>
+      <tr><td>Green D10 (GPIO23)</td><td>Fast blink</td><td>Align / open-loop ramp</td></tr>
+      <tr><td>Green D10</td><td>Slow blink</td><td>Open-loop hold</td></tr>
+      <tr><td>Green D10</td><td>Pulse per event (steady glow when fast)</td><td>Valid zero crossing in closed loop; comparator edge in BEMF test</td></tr>
+      <tr><td>Green D10</td><td>On</td><td>Phase bridge test HIGH half</td></tr>
+      <tr><td>Green D9 (GPIO22)</td><td>Heartbeat (short blip / 1 s)</td><td>RUN waiting, or a test mode idle</td></tr>
+      <tr><td>Green D9</td><td>On</td><td>RUN: motor running · CONFIG: configurator connected</td></tr>
+      <tr><td>Green D9</td><td>2 Hz blink</td><td>CONFIG, no configurator connected yet</td></tr>
+      <tr><td>Green D9</td><td>5 blips / s · 1 blip / 3 s</td><td>SELFTEST · SAFE</td></tr>
+      <tr><td>Green D9</td><td>Heartbeat + pulse on movement</td><td>Encoder test / FOC: I2C and magnet OK, pulses as the rotor turns</td></tr>
+    </tbody></table>
+    <p class="small dim">v1 board: the three user LEDs are fitted reverse-biased; rotate them 180° (setting <span class="mono">led_active_high</span> = 1).</p></div>
+  <div class="card wide"><h2>Notes on the tabs</h2><div class="small" id="notes">
+    <p><b>Home</b> — read-only. RPM comes from the zero-cross interval (closed loop) or the step period (ramp / open loop) and the pole-pair setting; "KV estimate" is KV × bus voltage × duty, an upper bound for an unloaded motor, not a measurement. Current is sampled (a few readings per millisecond, shared between channels), so short spikes are not seen.</p>
+    <p><b>Settings</b> — the groups match the firmware: <i>Run</i> (what DIP 000 does), <i>Motor</i> (pole pairs, duties), <i>PWM</i>, <i>Startup</i> (align and ramp), <i>BEMF</i> (zero-cross detection), <i>FOC</i>, <i>Limits</i> (bus voltage, current trip, sensor scaling), <i>Testing</i>, <i>Board</i>. Badges: <span class="badge b-danger">danger</span> can damage hardware if set wrong; <span class="badge b-unv">unverified</span> not measured on your motor/board yet; <span class="badge b-reboot">reboot</span> applies after a reboot. Write = RAM only (lost at power-off). Save = flash, with read-back check.</p>
+    <p><b>Starting point for the 4120 / 580 KV motor</b> — 7 pole pairs (14 magnets). 4120 motors have about 16 mΩ per phase, so duty sets current very quickly: start duty 5 %, run duty 12 %, ramp 5000 → 1500 µs per step (≈ 290 → 950 RPM), with the bench supply limited to a few amps. Raise duty in small steps while watching current. Check the comparator polarity in DIP 110 before the first closed-loop test.</p>
+    <p><b>Testing</b> — order for a new board: self-test → gate scope test (no motor) → phase bridge test A, B, C (no motor) → open-loop (motor, no load) → closed-loop → FOC (if an AS5600 is fitted).</p>
+    <p><b>CLI</b> — every button on this page sends one of these commands; everything the page can do, the CLI can do. The same commands work on the USB-serial port at 115200 baud.</p>
+  </div></div>
+</section>
+</main>
+</div>
+<div class="toolbar" id="toolbar" style="display:none">
+  <span id="tb-status" class="small dim"></span><span class="spacer"></span>
+  <button id="tb-import">Import file</button><button id="tb-export">Export file</button>
+  <button id="tb-revert">Revert edits</button><button id="tb-reload">Read from controller</button>
+  <button id="tb-load">Load from flash</button><button id="tb-defaults">Defaults (RAM)</button>
+  <button class="pri" id="tb-write">Write parameters</button><button class="pri" id="tb-save">Save to flash</button>
+</div>
+<footer><span id="f-fw">Firmware —</span><span id="f-up">Uptime —</span><span id="f-pk">Packets 0 / errors 0</span><span id="f-rtt">RTT —</span><span>BLDC Controller v1 · Harshal Gawande &amp; Arnav Patil</span></footer>
+<script src="./js/pages/configurator-sim.js?v=20261227a"></script>
+<script src="./js/pages/configurator.js?v=20261227a"></script>
+</body>
+</html>
