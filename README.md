@@ -140,3 +140,11 @@ The site counts page views with [GoatCounter](https://www.goatcounter.com), whic
 - The code lives in one place: the "Visitor counter" block at the end of `js/common.js`. It loads `https://gc.zgo.at/count.js` async and only when the page is on harshalg868.github.io, so a local copy or a preview is never counted.
 - To point it at another GoatCounter account, change `COUNTER` in that block.
 - To remove the counter, delete that block and raise the version number on `js/common.js`.
+
+### Private stats page
+
+`stats.html` (with `css/pages/stats.css` and `js/pages/stats.js`) shows the visitor numbers in the site's own style. No page links to it, search engines are told not to list it, and it does not count its own visits.
+
+- It opens locked. The owner pastes a GoatCounter API key that can only read statistics; the key is kept in that browser's local storage and sent only to `harshal.goatcounter.com`. **Lock** removes it. Never put a key in any file in this repo.
+- It asks GoatCounter's API for the totals, top pages, referrers, countries and systems, a few requests at a time (the API allows 4 a second).
+- Its content-security policy lets it talk only to `harshal.goatcounter.com` and load only its own scripts. If the GoatCounter account name changes, update `API` in `js/pages/stats.js` and `connect-src` in `stats.html`.
