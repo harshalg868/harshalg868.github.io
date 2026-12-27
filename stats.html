@@ -9,8 +9,8 @@
 <title>Site visitors</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/site.css?v=20261227f">
-<link rel="stylesheet" href="./css/pages/stats.css?v=20261227g">
+<link rel="stylesheet" href="./css/site.css?v=20261227h">
+<link rel="stylesheet" href="./css/pages/stats.css?v=20261227h">
 </head>
 <body class="stats">
 <!-- Private visitor dashboard. Linked from nowhere and not counted. It reads GoatCounter's API with a key that is
@@ -30,7 +30,7 @@
       <input id="key" type="password" spellcheck="false" autocapitalize="off" placeholder="Paste your key">
       <button type="submit">Unlock</button>
     </form>
-    <p class="st-help">Make a key in GoatCounter with permission to read statistics only. It stays in this browser and is sent only to GoatCounter. Tap Lock to remove it.</p>
+    <p class="st-help">Paste your key once in each browser you use; after that this page remembers it. Your key is in GoatCounter: open the menu with your email, then <b>API</b>, and tap <b>show</b> next to the key. It stays in this browser, goes only to GoatCounter, and <b>Lock</b> removes it.</p>
   </section>
 
   <section id="dash" hidden>
@@ -39,7 +39,7 @@
       <button type="button" data-days="30" aria-pressed="false">30 days</button>
       <button type="button" data-days="90" aria-pressed="false">90 days</button>
     </div>
-    <p class="st-msg" id="msg" role="status"></p>
+    <div class="st-msgrow"><p class="st-msg" id="msg" role="status"></p><button type="button" class="st-refresh" id="retry" hidden>Try again</button></div>
     <div class="st-nums">
       <div><strong id="n-total">–</strong><span>Visitors</span></div>
       <div><strong id="n-today">–</strong><span>Today</span></div>
@@ -56,9 +56,9 @@
       <section><h2>Countries</h2><ol id="l-loc"></ol></section>
       <section><h2>Devices</h2><ol id="l-sys"></ol></section>
     </div>
-    <p class="st-foot" id="upd"></p>
+    <p class="st-foot"><span id="upd"></span> <button type="button" class="st-refresh" id="refresh">Refresh</button></p>
   </section>
 </main>
-<script src="./js/pages/stats.js?v=20261227f"></script>
+<script src="./js/pages/stats.js?v=20261227h"></script>
 </body>
 </html>

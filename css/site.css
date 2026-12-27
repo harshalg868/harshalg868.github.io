@@ -152,6 +152,7 @@ a.proj:hover .go span{transform:translateX(5px)}
 
 footer{padding:40px 0 56px;border-top:1px solid var(--rule);color:var(--mut);font-size:14px;background:var(--paper)}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a.owner{margin-left:8px;color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)} /* the owner's way in to stats.html, on the home page only */
 
 /* reveal: visible by default, eased in only when scripting runs */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform 1s var(--ease)}

@@ -7,7 +7,7 @@
   let days = 7, busy = 0;
   const getKey = () => { try { return localStorage.getItem(STORE) || ''; } catch { return ''; } };
   const setKey = (k) => { try { k ? localStorage.setItem(STORE, k) : localStorage.removeItem(STORE); } catch {} };
-  const say = (t, bad) => { msg.textContent = t || ''; msg.classList.toggle('bad', !!bad); };
+  const say = (t, bad) => { msg.textContent = t || ''; msg.classList.toggle('bad', !!bad); $('retry').hidden = !bad; };
   const show = (open) => { gate.hidden = open; dash.hidden = !open; lock.hidden = !open; if (!open) $('key').focus(); };
   const iso = (d) => d.toISOString().slice(0, 13) + ':00:00Z'; // rounded to the hour, as the API asks
   const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
@@ -16,7 +16,7 @@
   async function get(path, q) {
     const url = new URL(API + path);
     for (const [k, v] of Object.entries(q || {})) url.searchParams.set(k, v);
-    const r = await (window.GC_FETCH || fetch)(url.href, { headers: { Authorization: 'Bearer ' + getKey(), 'Content-Type': 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    const r = await (window.GC_FETCH || fetch)(url.href, { headers: { Authorization: 'Bearer ' + getKey() }, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
     if (!r.ok) throw new ApiError(r.status);
     return r.json();
   }
@@ -59,25 +59,28 @@
       const stats = tot.stats || [], total = tot.total || 0;
       $('n-total').textContent = fmt(total);
       $('n-today').textContent = fmt(stats.length ? stats[stats.length - 1].daily : 0);
-      $('n-avg').textContent = fmt(Math.round(total / Math.max(days, 1)));
+      const avg = total / Math.max(days, 1); $('n-avg').textContent = avg >= 10 || avg === 0 ? fmt(Math.round(avg)) : avg.toFixed(1);
       chart(stats);
-      const q = { start, limit: 6 };
-      await pause(260); const hits = await get('/stats/hits', q);
-      await pause(260); const refs = await get('/stats/toprefs', q);
-      await pause(260); const loc = await get('/stats/locations', q);
-      await pause(260); const sys = await get('/stats/systems', q);
+      const q = { start, limit: 6 }, lists = [
+        ['/stats/hits', 'l-pages', (d) => d.hits, (h) => h.title || h.path || '/'],
+        ['/stats/toprefs', 'l-refs', (d) => d.stats, (r) => r.name || 'Direct or unknown'],
+        ['/stats/locations', 'l-loc', (d) => d.stats, (r) => r.name || 'Unknown'],
+        ['/stats/systems', 'l-sys', (d) => d.stats, (r) => r.name || 'Unknown'],
+      ];
+      let failed = 0;
+      for (const [path, id, rows, label] of lists) { // one list failing leaves the totals and the other lists in place
+        await pause(260); if (me !== busy) return;
+        try { list(id, rows(await get(path, q)) || [], label, 'No visits yet'); }
+        catch (e) { if (e instanceof ApiError && (e.code === 401 || e.code === 403)) throw e; failed++; list(id, [], label, 'Could not load this list'); }
+      }
       if (me !== busy) return;
-      list('l-pages', hits.hits || [], (h) => h.title || h.path || '/', 'No visits yet');
-      list('l-refs', refs.stats || [], (r) => r.name || 'Direct or unknown', 'No visits yet');
-      list('l-loc', loc.stats || [], (r) => r.name || 'Unknown', 'No visits yet');
-      list('l-sys', sys.stats || [], (r) => r.name || 'Unknown', 'No visits yet');
-      say(total ? '' : 'No visits yet in this range. Open your site once and check back in a minute.');
+      say(failed ? 'Some lists could not load. Tap Refresh to try again.' : total ? '' : 'No visits counted yet in this range. Visits from Brave, or from a browser with an ad blocker, are not counted.', !!failed);
       $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' · counts are visitors, not page reloads';
     } catch (e) {
       if (me !== busy) return;
       if (e instanceof ApiError && (e.code === 401 || e.code === 403)) { setKey(''); show(false); gateSay("That key didn't work. Check that it can read statistics, then paste it again."); return; }
       say(e instanceof ApiError ? (e.code === 429 ? 'GoatCounter asked to slow down. Try again in a moment.' : `GoatCounter answered with an error (${e.code}). Try again later.`)
-        : "Can't reach GoatCounter. Check your internet connection, or an ad blocker may be stopping it.", true);
+        : "Can't reach GoatCounter. In Brave, Shields can block it: tap the lion icon in the address bar, turn Shields off for this site, then tap Try again. Otherwise check your internet connection.", true);
     }
   }
   function gateSay(t) { let p = gate.querySelector('.st-err'); if (!p) { p = document.createElement('p'); p.className = 'st-help st-err'; p.setAttribute('role', 'alert'); gate.append(p); } p.textContent = t; }
@@ -91,5 +94,12 @@
   dash.querySelectorAll('.st-range button').forEach((b) => b.addEventListener('click', () => {
     days = +b.dataset.days; dash.querySelectorAll('.st-range button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); load();
   }));
-  if (getKey()) { show(true); load(); } else show(false);
+  $('refresh').addEventListener('click', () => load());
+  $('retry').addEventListener('click', () => load());
+  // reload the figures when the page comes back into view or is restored by the Back button, and every 2 minutes while open
+  let last = 0; const fresh = () => { if (getKey() && !document.hidden && Date.now() - last > 15000) { last = Date.now(); load(); } };
+  document.addEventListener('visibilitychange', fresh);
+  addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
+  setInterval(fresh, 120000);
+  if (getKey()) { show(true); last = Date.now(); load(); } else show(false);
 })();
