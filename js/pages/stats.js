@@ -11,6 +11,10 @@
   const show = (open) => { gate.hidden = open; dash.hidden = !open; lock.hidden = !open; if (!open) $('key').focus(); };
   const iso = (d) => d.toISOString().slice(0, 13) + ':00:00Z'; // rounded to the hour, as the API asks
   const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
+  // Dates on this phone's own clock, as YYYY-MM-DD, the form GoatCounter uses for its "day" field.
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // The last n local days ending today, oldest first.
+  const lastDays = (n) => { const out = [], d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (n - 1)); for (let i = 0; i < n; i++) { out.push(ymd(d)); d.setDate(d.getDate() + 1); } return out; };
 
   class ApiError extends Error { constructor(code, path, text) { super('api ' + code); this.code = code; this.path = path; this.text = text || ''; } }
   // The server's own short error text, so a screenshot of the page shows what went wrong.
@@ -36,19 +40,19 @@
     }
   }
 
-  // Totals for the range. If /stats/total fails with 404, try it without a start date, then add up /stats/hits.
+  // Day rows for the range. If /stats/total fails, add up /stats/hits, then try /stats/total without a start date.
   async function totals(start, notes) {
     const soft = (e) => e instanceof ApiError && e.code !== 401 && e.code !== 403 && e.code !== 429;
     const note = (e, what) => notes.push(what + ': ' + e.code + (e.text ? ' "' + e.text + '"' : ''));
     try { return await get('/stats/total', { start }); } catch (e) { if (!soft(e)) throw e; note(e, 'totals'); }
     await pause(260);
-    try { return await get('/stats/total'); } catch (e) { if (!soft(e)) throw e; note(e, 'totals, no date'); }
-    await pause(260);
-    try {
-      const h = await get('/stats/hits', { start, limit: 100 }), byDay = new Map(); let total = 0;
-      for (const p of h.hits || []) { total += p.count || 0; for (const d of p.stats || []) byDay.set(d.day, (byDay.get(d.day) || 0) + (d.daily || 0)); }
-      return { total, stats: [...byDay].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([day, daily]) => ({ day, daily })) };
+    try { // add up the per-page numbers day by day
+      const h = await get('/stats/hits', { start, limit: 100 }), byDay = new Map();
+      for (const p of h.hits || []) for (const d of p.stats || []) byDay.set(d.day, (byDay.get(d.day) || 0) + (d.daily || 0));
+      return { stats: [...byDay].map(([day, daily]) => ({ day, daily })) };
     } catch (e) { if (!soft(e)) throw e; note(e, 'pages'); }
+    await pause(260);
+    try { return await get('/stats/total'); } catch (e) { if (!soft(e)) throw e; note(e, 'totals, no date'); }
     return null;
   }
 
@@ -65,11 +69,12 @@
     });
     const d = (s) => s ? new Date(s.day + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
     $('ax-a').textContent = d(stats[0]); $('ax-b').textContent = d(stats[stats.length - 1]);
-    svg.setAttribute('aria-label', `Visitors per day, ${d(stats[0])} to ${d(stats[stats.length - 1])}, highest ${fmt(max)}`);
+    svg.setAttribute('aria-label', `Visits per day, ${d(stats[0])} to ${d(stats[stats.length - 1])}, highest ${fmt(max)}`);
   }
 
   async function load() {
-    const me = ++busy, start = iso(new Date(Date.now() - (days - 1) * 864e5 - new Date().getHours() * 36e5));
+    const me = ++busy, range = lastDays(days), from = new Date(range[0] + 'T00:00:00');
+    const start = iso(from); // local midnight at the start of the range, rounded down to the hour in UTC
     say('Loading…');
     try {
       const notes = [];
@@ -82,10 +87,12 @@
         say((keyOk ? 'GoatCounter accepted your key, but could not give the visitor numbers. ' : 'GoatCounter could not give the visitor numbers. ') + 'Details: ' + notes.join(' · '), true);
         return;
       }
-      const stats = tot.stats || [], total = tot.total || 0;
+      // Exactly the chosen number of local days ending today, missing days as 0, found by date and not by position.
+      const byDay = new Map(); for (const r of tot.stats || []) byDay.set(String(r.day).slice(0, 10), (byDay.get(String(r.day).slice(0, 10)) || 0) + (r.daily || 0));
+      const stats = range.map((day) => ({ day, daily: byDay.get(day) || 0 })), total = stats.reduce((a, r) => a + r.daily, 0);
       $('n-total').textContent = fmt(total);
-      $('n-today').textContent = fmt(stats.length ? stats[stats.length - 1].daily : 0);
-      const avg = total / Math.max(days, 1); $('n-avg').textContent = avg >= 10 || avg === 0 ? fmt(Math.round(avg)) : avg.toFixed(1);
+      $('n-today').textContent = fmt(stats[stats.length - 1].daily);
+      const avg = total / days; $('n-avg').textContent = avg >= 10 || avg === 0 ? fmt(Math.round(avg)) : avg.toFixed(1);
       chart(stats);
       const q = { start, limit: 6 }, lists = [
         ['/stats/hits', 'l-pages', (d) => d.hits, (h) => h.title || h.path || '/'],
@@ -101,7 +108,7 @@
       }
       if (me !== busy) return;
       say(failed ? 'Some lists could not load. Tap Refresh to try again.' : total ? '' : 'No visits counted yet in this range. Visits from Brave, or from a browser with an ad blocker, are not counted.', !!failed);
-      $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' · counts are visitors, not page reloads';
+      $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' · a visit is one person on one page; opening it again within 8 hours is not counted again';
     } catch (e) {
       if (me !== busy) return;
       if (e instanceof ApiError && (e.code === 401 || e.code === 403)) { setKey(''); show(false); gateSay("That key didn't work. Check that it can read statistics, then paste it again."); return; }
