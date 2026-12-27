@@ -78,7 +78,7 @@
 <section class="step r" data-i="5"><div class="wrap"><div class="card">
 <span class="idx">02 · Inverter</span><h2>Six MOSFETs, three phases.</h2>
 <p>Three half-bridges sit on wide copper pours. Each phase has a <b>high-side</b> MOSFET to the bus and a <b>low-side</b> MOSFET to ground, and the point between them drives motor wire P1, P2 or P3. The glow shows current moving through two phases at a time, in six-step order.</p>
-<dl class="spec"><div><dt>Switches</dt><dd>6 × N-MOSFET, D2PAK</dd></div><div><dt>Outputs</dt><dd>P1, P2, P3</dd></div></dl>
+<dl class="spec"><div><dt>Switches</dt><dd>6 × IRFS3607, D2PAK</dd></div><div><dt>Outputs</dt><dd>P1, P2, P3</dd></div></dl>
 <a class="more" href="#six-step">How six-step works ↓</a>
 </div></div></section>
 <section class="step" data-i="6"><div class="wrap"><div class="card">
@@ -89,7 +89,7 @@
 </div></div></section>
 <section class="step r" data-i="7"><div class="wrap"><div class="card">
 <span class="idx">04 · Sensing</span><h2>Reading the motor itself.</h2>
-<p>Three <b>INA240</b> amplifiers measure the current in each phase through a small shunt resistor. An <b>LMV324</b> compares the voltage on the phase that is not being driven. That voltage is the motor's <b>back-EMF</b>, and it tells the controller where the rotor is without Hall sensors.</p>
+<p>Three <b>INA240</b> amplifiers measure the current in each phase through a 1 mΩ shunt resistor. An <b>LMV324</b> compares the voltage on the phase that is not being driven. That voltage is the motor's <b>back-EMF</b>, and it tells the controller where the rotor is without Hall sensors.</p>
 <dl class="spec"><div><dt>Current</dt><dd>3 × INA240A1</dd></div><div><dt>Back-EMF</dt><dd>LMV324 comparators</dd></div></dl>
 <a class="more" href="#bemf">How back-EMF sensing works ↓</a>
 </div></div></section>
@@ -394,7 +394,7 @@
 <article class="ch rv" id="current">
 <p class="tag t">Chapter 13 · Technical</p>
 <h3>Current sensing</h3>
-<p>Each motor wire passes through a tiny resistor called a <strong>shunt</strong>. Current makes a very small voltage across it, and the INA240A1 amplifies that voltage 20 times so the ESP32 can read it.<a class="ref" href="#refs">[6]</a></p>
+<p>Each motor wire passes through a tiny resistor called a <strong>shunt</strong>. Current makes a very small voltage across it, and the INA240A1 amplifies that voltage 20 times so the ESP32 can read it.<a class="ref" href="#refs">[6]</a> On Flux 3D V1 the shunts are 1 mΩ, so each amp of phase current gives 20 mV at the amplifier output.</p>
 <div class="eq">current = amplifier output ÷ (20 × shunt resistance)</div>
 <p>The shunt's voltage jumps up and down with every PWM pulse. The INA240 is built to ignore those jumps and report only the current. The ESP32 uses it to cut the power on a stall or short, and it allows torque control in a later version.</p>
 <div class="plain"><b>In plain words</b><p>Water rushing through a narrow section of pipe makes a small pressure drop. Measure the drop and you know the flow. The shunt is that narrow section for current.</p></div>
@@ -431,7 +431,7 @@
 <div class="cmp"><table>
 <thead><tr><th>Job</th><th>Part on Flux 3D V1</th><th>Chapter</th></tr></thead>
 <tbody>
-<tr><th>Switch the three coils</th><td>6 N-channel MOSFETs, D2PAK, in three half-bridges</td><td><a href="#six-step">6</a></td></tr>
+<tr><th>Switch the three coils</th><td>6 IRFS3607 N-channel MOSFETs, D2PAK, in three half-bridges</td><td><a href="#six-step">6</a></td></tr>
 <tr><th>Set the speed</th><td>PWM from the ESP32's MCPWM</td><td><a href="#pwm">7</a></td></tr>
 <tr><th>Find the rotor</th><td>Dividers, virtual neutral and LMV324 comparators</td><td><a href="#bemf">8</a></td></tr>
 <tr><th>Start the motor</th><td>Align and ramp in the ESP32 firmware</td><td><a href="#start">9</a></td></tr>
@@ -467,7 +467,7 @@
 <div class="vids">
 <figure class="vid rv"><video src="./media/bldc-proto.mp4?v=2" poster="./media/bldc-proto.jpg?v=2" muted loop playsinline controls preload="none" data-auto width="848" height="478"></video><figcaption><b>1 · Perfboard prototype.</b> TO-220 MOSFETs and DIP driver chips, wired to an outrunner BLDC motor. The motor runs on a fixed step sequence here, with no back-EMF feedback yet.</figcaption></figure>
 <figure class="vid rv"><video src="./media/bldc-boards.mp4" poster="./media/bldc-boards.jpg" muted loop playsinline controls preload="none" data-auto width="648" height="708"></video><figcaption><b>2 · Bare boards from the fab.</b> Flux 3D V1, front and back, before assembly.</figcaption></figure>
-<figure class="vid rv"><video src="./media/bldc-powerup.mp4" poster="./media/bldc-powerup.jpg" muted loop playsinline controls preload="none" data-auto width="576" height="1032"></video><figcaption><b>3 · Powered up.</b> The ESP32 side, with a status LED on and both headers connected.</figcaption></figure>
+<figure class="vid rv"><video src="./media/bldc-powerup.mp4" poster="./media/bldc-powerup.jpg" muted loop playsinline controls preload="none" data-auto width="576" height="1032"></video><figcaption><b>3 · Powered up.</b> The ESP32 side, with a status LED on and both headers connected. Filmed before the last parts were fitted.</figcaption></figure>
 </div>
 <h3 class="rv proto-h">More from the bench</h3>
 <p class="rv proto-l">Other hand-built prototypes and tests on the way to Flux 3D V1.</p>
@@ -479,6 +479,13 @@
 <div class="jrow rv">
 <figure style="--a:.562"><video src="./media/bldc-red-motor.mp4" poster="./media/bldc-red-motor.jpg" muted loop playsinline controls preload="none" data-auto width="480" height="854"></video><figcaption>A more compact board spinning a red outrunner motor, also on a fixed step sequence.</figcaption></figure>
 <figure style="--a:1.774"><video src="./media/bldc-scope.mp4" poster="./media/bldc-scope.jpg" muted loop playsinline controls preload="none" data-auto width="848" height="478"></video><figcaption>Pulses on the oscilloscope during testing.</figcaption></figure>
+</div>
+<h3 class="rv proto-h">The finished board</h3>
+<p class="rv proto-l">Flux 3D V1 assembled, with the heatsink on and the battery leads soldered.</p>
+<div class="jrow rv">
+<figure style="--a:1.483"><img src="./img/flux3d-heatsink.jpg" alt="The assembled Flux 3D V1 board at an angle: an aluminium heatsink over the MOSFETs, the buck section with its inductors and capacitors, and red and black battery leads on B+ and B−" width="860" height="580" loading="lazy" decoding="async"><figcaption>Flux 3D V1 assembled, with the heatsink over the MOSFETs and the battery leads on B+ and B−.</figcaption></figure>
+<figure style="--a:1.032"><img src="./img/flux3d-power-side.jpg" alt="The power side from above: six D2PAK MOSFETs in three half-bridges on soldered copper, 1 milliohm shunts by the P1 to P3 pads, and the buck section with two inductors and two electrolytic capacitors" width="805" height="780" loading="lazy" decoding="async"><figcaption>The power side: six IRFS3607 MOSFETs in three half-bridges, 1 mΩ phase shunts, and the buck stages for 12 V and 3.3 V.</figcaption></figure>
+<figure style="--a:.7625"><img src="./img/flux3d-control-side.jpg" alt="The control side from above: the ESP32 module, three IR2110 gate drivers, the current amplifiers, two connectors and the DIP switch footprint" width="610" height="800" loading="lazy" decoding="async"><figcaption>The control side: the ESP32 and three IR2110 gate drivers. Taken before the DIP switch was fitted.</figcaption></figure>
 </div>
 </div></section>
 
@@ -511,11 +518,12 @@
 <div class="tbl-wrap rv"><table class="tbl">
 <tr><th>Control</th><td>Six-step (trapezoidal), sensorless back-EMF zero crossing</td></tr>
 <tr><th>Controller</th><td>ESP32-WROOM-32E, MCPWM with hardware dead time</td></tr>
-<tr><th>Power stage</th><td>6 × N-channel MOSFET, D2PAK, three half-bridges</td></tr>
+<tr><th>Power stage</th><td>6 × IRFS3607 N-channel MOSFET, D2PAK, three half-bridges</td></tr>
 <tr><th>Gate drivers</th><td>3 × IR2110, bootstrap high side</td></tr>
-<tr><th>Current sensing</th><td>3 × INA240A1 (gain 20), in-line phase shunts</td></tr>
+<tr><th>Current sensing</th><td>3 × INA240A1 (gain 20), 1 mΩ in-line phase shunts (marked R001)</td></tr>
 <tr><th>Back-EMF sensing</th><td>Dividers to a virtual neutral, RC filter, LMV324 comparators</td></tr>
 <tr><th>Supply</th><td>DC bus about 24 V; 12 V and 3.3 V rails on board</td></tr>
+<tr><th>Buck parts</th><td>47 µF 35 V and 100 µF 25 V electrolytic capacitors; 47 µH and 22 µH inductors (marked 470 and 220)</td></tr>
 <tr><th>Interfaces</th><td>UART header, 2-GPIO header, DIP switch, BOOT and RESET, status LEDs</td></tr>
 <tr><th>Board</th><td>2 layers, about 71 × 87 mm; 469 pads, 100 vias, 717 tracks, 102 nets</td></tr>
 <tr><th>Tools</th><td>KiCad</td></tr>
