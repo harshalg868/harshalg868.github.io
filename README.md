@@ -58,6 +58,7 @@ Open the page's `.html` file, find the sentence and change it. Text sits in norm
 
 1. Get the photo ready (see the size limits), and give the new file the same name as the old one in `img/`. Then nothing else needs to change.
 2. If you use a new name, change the `src="./img/..."` in the page and the `width` and `height` beside it, so the page does not jump while it loads.
+3. Some big photos also have smaller copies for phones, named `<photo>-800.jpg` and `<photo>-1200.jpg`, listed in the image's `srcset`. When you replace such a photo, make new smaller copies too (same name, 800 and 1200 px wide), or delete the `srcset` and `sizes` from that image. The DC motor driver's top photo (`img/dcm-1.jpg`) has no smaller copy on purpose: the flyover zooms into it, so phones need the full size.
 3. Write a short `alt` text that says what the photo shows.
 4. Raise the version number (see below), so phones load the new photo.
 
